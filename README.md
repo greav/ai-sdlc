@@ -346,7 +346,7 @@ An idea, a bug or a task that comes up during a feature but is not in its plan g
 into the current branch. So does an idea of your own that you are not taking on yet.
 
 ```
-.scratch/backlog/BACKLOG.md    the list, in your order: the top row is the next to take on
+.scratch/backlog/BACKLOG.md    the list: number, priority, one line per item
 .scratch/backlog/<slug>.md     one item: what, where it came from, what blocks it, when it is done
 ```
 
@@ -354,10 +354,14 @@ into the current branch. So does an idea of your own that you are not taking on 
   `CLAUDE.md` tells it to.
 - **Adding an idea of your own.** Say "put it in the backlog: <the idea>". An idea not thought through
   yet needs only its title and what you want; `/grill-with-docs` settles the rest when you take it on.
-- **Choosing what is next.** Move the rows of `BACKLOG.md`, by hand or by asking the agent.
+- **Choosing what is next.** Say "B42 is high priority", or "low". The next item is the first `high`
+  from the top, then the first unmarked one. The agent never sets a priority itself.
+- **Referring to an item.** By its number: "take B42". A number is never reused.
+- **Similar items.** Before adding one, the agent looks for the same work and adds to it instead; items
+  that are close get each other's number in `Related:`, and taking one on asks about the others.
 - **Taking an item on.** Start its route from the file, for example
-  `/grill-with-docs @.scratch/backlog/<slug>.md`. When you ask the agent to create the branch, ask it to
-  mark the item as taken too.
+  `/grill-with-docs @.scratch/backlog/<slug>.md`. Once the work has its slug — after `/to-spec`, or
+  with `/implement` on the Short route — ask the agent to mark the item as taken.
 - **After the merge.** `/cleanup` asks whether the work finished each item it took on, and deletes the
   finished ones.
 

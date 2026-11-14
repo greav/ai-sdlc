@@ -24,8 +24,8 @@ and many steps must start in a new session, which only the user can open.
 - **Git.** Uncommitted changes, commits ahead of the default branch, and the branch's PR on the hosting
   service: none, open or merged.
 - **The project.** `docs/agents/issue-tracker.md` missing means the flow is not set up. Whether there is
-  any product code yet, beyond the files the setup wrote. The top row of
-  `.scratch/backlog/BACKLOG.md`, if there is one, is the next piece of work the user picked.
+  any product code yet, beyond the files the setup wrote. In `.scratch/backlog/BACKLOG.md`, if there is
+  one, the next piece of work is the first `high` row not taken; with no `high` row, the first `—` row.
 
 ## 2. Decide
 
@@ -55,7 +55,7 @@ Take the first row that fits. What happened in this conversation outranks the fi
 | ------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
 | no `docs/agents/issue-tracker.md`                             | `/setup-ai-sdlc`; if the flow's skills are installed already, `/setup-matt-pocock-skills` (choose **Local markdown**), then `/setup-ai-sdlc` again |
 | no product code yet: only what the setup wrote                | `/grill-with-docs <what the project is for, who uses it, what its first version must do>`; when the stack is still open and needs comparing, `/research <which stack fits …>` first |
-| default branch, nothing in progress                           | the top backlog item, `/grill-with-docs @.scratch/backlog/<slug>.md`, or the route table below |
+| default branch, nothing in progress                           | the next backlog item, `/grill-with-docs @.scratch/backlog/<slug>.md`, or the route table below |
 | a map with open questions                                     | `/wayfinder @.scratch/<slug>/map.md`                                                        |
 | a map with no open question and no spec                       | `/to-spec @.scratch/<slug>/map.md`                                                          |
 | a spec and no `PLAN.md`                                       | `/to-tickets @.scratch/<slug>/spec.md and propose a model for each ticket, then write PLAN.md` |
