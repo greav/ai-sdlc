@@ -76,12 +76,14 @@ cannot tell you what an API allows or whether an approach works.
 ```
 /grill-with-docs <what you want, not how to build it>
 /to-spec
-/to-tickets then write PLAN.md
+/to-tickets and propose a model for each ticket, then write PLAN.md
 /clear
 ```
 
 - The agent stops three times for your approval: the shared understanding, where the tests will sit, the
   list of tickets. These are your only checkpoints, so read them carefully.
+- The list of tickets comes with a model for each: Sonnet by default, Opus for a ticket that is hard to
+  get right. Change it when you approve the list; it goes into `PLAN.md`.
 - Put only a space after a command's name. With a comma there, as in `/to-tickets, then…`, the command is
   not recognised and the skill does not load.
 - You get `GLOSSARY.md` and ADRs — in git, unless the flow is personal in this project — and three kinds
@@ -102,6 +104,7 @@ PLAN.md              which pieces are done and which is next — updated after e
 
 - Repeat the same prompt until `PLAN.md` shows every ticket as `done`.
 - The first session creates the feature's branch; the later ones find it.
+- Start each session on the ticket's model from `PLAN.md`: `/model sonnet` or `/model opus`.
 - Each session commits its ticket to the branch.
 - If a session went badly — the agent searched for a long time or lacked information — run `/retro`
   in it before `/clear`.
@@ -115,12 +118,15 @@ whole plan instead of you starting a session per ticket:
 /implement-spec @.scratch/<slug>/spec.md
 Work on the branch named in @.scratch/<slug>/PLAN.md, not a new one. If it does not exist, fetch, create it from the branch the work will be merged into and commit GLOSSARY.md and docs/adr/ on it unless git ignores them.
 Keep the plan up to date yourself. Leave the criteria only I can check unticked and list them at the end; they do not block the next ticket.
+Run each implementer on the model PLAN.md gives its ticket, or on your own model if it gives none; resolve merge conflicts and run the final review on Opus.
 Do not put ticket numbers in commit messages.
 Final review: fix plain defects only, and list the findings that need my decision.
 ```
 
 - It hands each ticket to a subagent in a working copy of its own, runs at the same time the tickets that
   do not block each other, merges them into the branch and reviews the whole of it at the end.
+- Start the run on Opus: the session itself orders the tickets, merges them and reviews the result. The
+  implementers run on the models `PLAN.md` gives them.
 - `/implement-spec` creates a branch of its own. The line about the branch makes it the one `PLAN.md`
   names, grown from a fresh copy of the branch the work will be merged into: usually the default branch,
   `develop` in a git-flow project.
@@ -149,6 +155,7 @@ Final review: fix plain defects only, and list the findings that need my decisio
 <ask the agent to fix what the review found>
 ```
 
+- Run it on Opus: `/model opus` first. A review is where saving on the model costs most.
 - `/implement` already reviews each ticket before committing it. This review covers the whole branch and
   catches what no single ticket shows: a file nobody committed, a requirement that fell between tickets.
 - The Notes in `PLAN.md` hold the deviations already decided during Build. Naming them keeps the review

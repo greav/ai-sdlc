@@ -12,10 +12,10 @@ of the file, so a session that opens it knows how to keep it:
 
 Branch: `<type>/<feature-slug>` · Spec: [spec.md](spec.md)
 
-| #  | Ticket                         | Blocked by | Status |
-| -- | ------------------------------ | ---------- | ------ |
-| 01 | [<title>](issues/01-<slug>.md) | —          | todo   |
-| 02 | [<title>](issues/02-<slug>.md) | 01         | todo   |
+| #  | Ticket                         | Blocked by | Model  | Status |
+| -- | ------------------------------ | ---------- | ------ | ------ |
+| 01 | [<title>](issues/01-<slug>.md) | —          | sonnet | todo   |
+| 02 | [<title>](issues/02-<slug>.md) | 01         | opus   | todo   |
 
 ## Notes
 
@@ -24,6 +24,9 @@ Branch: `<type>/<feature-slug>` · Spec: [spec.md](spec.md)
 - Status is `todo`, `in-progress` or `done`. Set `in-progress` when you start a ticket and `done` once its
   commit lands; tick the ticket's acceptance criteria in its own file.
 - The next ticket is the first `todo` whose blockers are all `done` or wait only for the user's checks.
+- Model is the one the ticket is built on: `sonnet` by default, `opus` for a ticket that is hard to get
+  right — vague requirements, a change across many modules, concurrency, subtle domain logic.
+  `/to-tickets` proposes it with the list of tickets; the user may change it at any time.
 - A ticket with a check only the user can do, such as granting a permission or trying a real device, stays
   `in-progress` after its commit lands, until the user has done the check. A check the user drops is
   removed from the ticket and noted here with what it leaves unverified.

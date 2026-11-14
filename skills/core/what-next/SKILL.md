@@ -39,7 +39,7 @@ Take the first row that fits. What happened in this conversation outranks the fi
 | `/grill-with-docs` settled one piece of work                        | Short route, same session: `/implement on a new branch <type>/<slug>`                                   |
 | `/grill-with-docs` settled several pieces, each testable on its own | Full route, same session: `/to-spec`                                                                    |
 | the interview outgrew the session, or kept needing a prototype      | `/handoff the next session charts a /wayfinder map`, move the file into `.scratch/`, `/clear`, then `/wayfinder @.scratch/<file>` |
-| `/to-spec` wrote the spec                                           | same session: `/to-tickets then write PLAN.md`                                                          |
+| `/to-spec` wrote the spec                                           | same session: `/to-tickets and propose a model for each ticket, then write PLAN.md`                     |
 | `/to-tickets` wrote `PLAN.md`                                       | `/clear`, then the rows for a plan below: the first build step creates the branch                       |
 | `/wayfinder` wrote or advanced the map                              | `/clear`, then the row for a map below                                                                  |
 | `/implement` committed a ticket of a plan                           | `/clear`, then the rows for a plan below                                                                |
@@ -58,7 +58,7 @@ Take the first row that fits. What happened in this conversation outranks the fi
 | default branch, nothing in progress                           | the top backlog item, `/grill-with-docs @.scratch/backlog/<slug>.md`, or the route table below |
 | a map with open questions                                     | `/wayfinder @.scratch/<slug>/map.md`                                                        |
 | a map with no open question and no spec                       | `/to-spec @.scratch/<slug>/map.md`                                                          |
-| a spec and no `PLAN.md`                                       | `/to-tickets @.scratch/<slug>/spec.md then write PLAN.md`                                   |
+| a spec and no `PLAN.md`                                       | `/to-tickets @.scratch/<slug>/spec.md and propose a model for each ticket, then write PLAN.md` |
 | Notes marked `Open:`                                          | answer them first, in the session that asked if it is still open; have the answers written into `PLAN.md` |
 | a ticket `in-progress` waiting for the user's own check       | the check: a real device, a permission; then tell the agent the result                     |
 | tickets still `todo`                                          | `/implement the next ticket from @.scratch/<slug>/PLAN.md on the branch named in it and update the plan; if that branch does not exist, create it from the branch the work will be merged into and commit GLOSSARY.md and docs/adr/ on it unless git ignores them`, or the one-run prompt below when every ticket is `todo` |
@@ -86,6 +86,7 @@ Whether a review already ran is not in the files. Ask, or give both steps with t
 /implement-spec @.scratch/<slug>/spec.md
 Work on the branch named in @.scratch/<slug>/PLAN.md, not a new one. If it does not exist, fetch, create it from the branch the work will be merged into and commit GLOSSARY.md and docs/adr/ on it unless git ignores them.
 Keep the plan up to date yourself. Leave the criteria only I can check unticked and list them at the end; they do not block the next ticket.
+Run each implementer on the model PLAN.md gives its ticket, or on your own model if it gives none; resolve merge conflicts and run the final review on Opus.
 Do not put ticket numbers in commit messages.
 Final review: fix plain defects only, and list the findings that need my decision.
 ```
@@ -110,6 +111,8 @@ condition.
 - **What to type**, in a code block, ready to paste: the real slug, branch and paths in place of the
   placeholders. Leave a placeholder only for what only the user knows, such as what they want.
 - **Two options at most**, each with the condition that picks it, when the state allows both.
+- **The model comes first.** A review runs on Opus, `/implement-spec` too; `/implement` on the model
+  `PLAN.md` gives the ticket. When the next step is one of these, put `/model <name>` before it.
 
 Keep commands and prompts in English, as written above; the rest in the user's language.
 
