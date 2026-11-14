@@ -64,8 +64,7 @@ cannot tell you what an API allows or whether an approach works.
 ### 2. The Short route
 
 1. `/grill-with-docs <what you want>`
-1. Ask the agent to create a branch.
-1. `/implement`
+1. `/implement on a new branch <type>/<slug>`
 1. In a new session: `/code-review <default-branch>`, then ask the agent to fix what it found. Skip this
    for a trivial change.
 1. `/ship`, merge the PR, `/cleanup` — the same as Stage 5 of the Full route.
@@ -78,7 +77,6 @@ cannot tell you what an API allows or whether an approach works.
 /grill-with-docs <what you want, not how to build it>
 /to-spec
 /to-tickets then write PLAN.md
-<ask the agent to create the branch for this feature and commit the glossary and ADRs on it>
 /clear
 ```
 
@@ -98,11 +96,12 @@ PLAN.md              which pieces are done and which is next — updated after e
 **Stage 2 — Build.** Write the code. A new session for every ticket.
 
 ```
-/implement the next ticket from @.scratch/<slug>/PLAN.md and update the plan
+/implement the next ticket from @.scratch/<slug>/PLAN.md on the branch named in it and update the plan; if that branch does not exist, create it from the branch the work will be merged into and commit GLOSSARY.md and docs/adr/ on it unless git ignores them
 /clear
 ```
 
 - Repeat the same prompt until `PLAN.md` shows every ticket as `done`.
+- The first session creates the feature's branch; the later ones find it.
 - Each session commits its ticket to the branch.
 - If a session went badly — the agent searched for a long time or lacked information — run `/retro`
   in it before `/clear`.
@@ -114,7 +113,7 @@ whole plan instead of you starting a session per ticket:
 
 ```
 /implement-spec @.scratch/<slug>/spec.md
-Work on the branch named in @.scratch/<slug>/PLAN.md, not a new one; if it does not exist, stop and tell me.
+Work on the branch named in @.scratch/<slug>/PLAN.md, not a new one. If it does not exist, fetch, create it from the branch the work will be merged into and commit GLOSSARY.md and docs/adr/ on it unless git ignores them.
 Keep the plan up to date yourself. Leave the criteria only I can check unticked and list them at the end; they do not block the next ticket.
 Do not put ticket numbers in commit messages.
 Final review: fix plain defects only, and list the findings that need my decision.
@@ -122,17 +121,25 @@ Final review: fix plain defects only, and list the findings that need my decisio
 
 - It hands each ticket to a subagent in a working copy of its own, runs at the same time the tickets that
   do not block each other, merges them into the branch and reviews the whole of it at the end.
-- `/implement-spec` creates a branch of its own. The line about the branch keeps it on the feature's
-  branch from Stage 1, and stops it if that branch was never created.
+- `/implement-spec` creates a branch of its own. The line about the branch makes it the one `PLAN.md`
+  names, grown from a fresh copy of the branch the work will be merged into: usually the default branch,
+  `develop` in a git-flow project.
+- If another session works in this clone, add:
+  `Create the branch in a new git worktree beside the repo; do not switch the main working tree.`
+  `Copy into it the files listed in .worktreeinclude, CLAUDE.local.md and .claude/skills/, if they exist.`
+  A worktree made by git holds only tracked files; the second line brings the rest. Afterwards, either
+  run `/ship` in a session opened there, or remove the worktree, switch the main working tree to the
+  branch and go on there. When the flow is personal, prefer the second: changes `/ship` makes to the
+  glossary and ADRs in the worktree stay there.
 - You do not see each ticket as it lands, only the result. Stage 3 is your first look at the code.
 - A check only you can do — a real device, a permission — reaches you only through the list at the end
   of the run.
 - Tickets built at the same time can clash when merged. If two of them touch the same file, make one
   block the other when you approve the list of tickets.
 - The ticket files are deleted at the end, so a ticket number in a commit message would point at nothing.
-- Commit the project's instructions, glossary and ADRs before the run. A subagent's working copy holds
-  only committed files. When the flow is personal, `.worktreeinclude` copies the glossary and ADRs in
-  instead.
+- Commit the project's instructions before the run; the line about the branch commits the glossary and
+  ADRs. A subagent's working copy holds only committed files and those `.worktreeinclude` lists, which
+  is how the glossary and ADRs reach it when the flow is personal.
 - Without the last line it fixes every review finding itself, including the ones that are yours to decide.
 
 **Stage 3 — Review.** Check the whole feature. A new session.
@@ -297,8 +304,8 @@ a test, or when `/retro` keeps pointing at the same part of the code.
 
 1. `/improve-codebase-architecture <the area, if you know it>`
 1. Read the report it opens in the browser, pick one candidate, and answer its interview.
-1. Continue in the same session as after `/grill-with-docs`: ask for a branch `refactor/<slug>` and run
-   `/implement` for one piece of work, or `/to-spec` for several.
+1. Continue in the same session as after `/grill-with-docs`: `/implement on a new branch refactor/<slug>`
+   for one piece of work, or `/to-spec` for several.
 
 - **Without an area, it looks at the code that changed most** in the recent commits.
 - **The report is written to the temp folder**, not to the project. Each candidate has the files, the

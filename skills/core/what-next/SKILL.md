@@ -36,15 +36,15 @@ Take the first row that fits. What happened in this conversation outranks the fi
 | What just happened                                                  | Next                                                                                                    |
 | ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
 | `/setup-ai-sdlc` finished                                           | what its last message names: a restart with `claude -c`, `/setup-matt-pocock-skills`, `/setup-ai-sdlc` again. Once it has written the project files: the row for a project with no code yet, or the route table |
-| `/grill-with-docs` settled one piece of work                        | Short route, same session: `Create the branch <type>/<slug>`, then `/implement`                          |
+| `/grill-with-docs` settled one piece of work                        | Short route, same session: `/implement on a new branch <type>/<slug>`                                   |
 | `/grill-with-docs` settled several pieces, each testable on its own | Full route, same session: `/to-spec`                                                                    |
 | the interview outgrew the session, or kept needing a prototype      | `/handoff the next session charts a /wayfinder map`, move the file into `.scratch/`, `/clear`, then `/wayfinder @.scratch/<file>` |
 | `/to-spec` wrote the spec                                           | same session: `/to-tickets then write PLAN.md`                                                          |
-| `/to-tickets` wrote `PLAN.md`                                       | same session: `Create the branch named in @.scratch/<slug>/PLAN.md and commit GLOSSARY.md and docs/adr/ on it`, then `/clear` |
+| `/to-tickets` wrote `PLAN.md`                                       | `/clear`, then the rows for a plan below: the first build step creates the branch                       |
 | `/wayfinder` wrote or advanced the map                              | `/clear`, then the row for a map below                                                                  |
 | `/implement` committed a ticket of a plan                           | `/clear`, then the rows for a plan below                                                                |
 | `/implement` finished the Short route, or `/diagnosing-bugs` a fix  | a new session: `/code-review <default-branch>`                                                          |
-| `/improve-codebase-architecture` ended its interview                | same session: `Create the branch refactor/<slug>`, then `/implement` for one piece or `/to-spec` for several |
+| `/improve-codebase-architecture` ended its interview                | same session: `/implement on a new branch refactor/<slug>` for one piece, or `/to-spec` for several      |
 | `/code-review` reported findings                                    | same session: `Fix the findings that are not mine to decide; list the rest`. If they were real problems, `/retro` after the fixes |
 | the session searched long, lacked information or went badly         | `/retro` here, before `/clear`                                                                          |
 | a test fails and the agent cannot say why after a try or two        | `/diagnosing-bugs` in this session                                                                      |
@@ -59,10 +59,10 @@ Take the first row that fits. What happened in this conversation outranks the fi
 | a map with open questions                                     | `/wayfinder @.scratch/<slug>/map.md`                                                        |
 | a map with no open question and no spec                       | `/to-spec @.scratch/<slug>/map.md`                                                          |
 | a spec and no `PLAN.md`                                       | `/to-tickets @.scratch/<slug>/spec.md then write PLAN.md`                                   |
-| `PLAN.md`, but its branch does not exist                      | `Create the branch named in @.scratch/<slug>/PLAN.md and commit GLOSSARY.md and docs/adr/ on it` |
 | Notes marked `Open:`                                          | answer them first, in the session that asked if it is still open; have the answers written into `PLAN.md` |
 | a ticket `in-progress` waiting for the user's own check       | the check: a real device, a permission; then tell the agent the result                     |
-| tickets still `todo`                                          | `/implement the next ticket from @.scratch/<slug>/PLAN.md and update the plan`, or the one-run prompt below when every ticket is `todo` |
+| tickets still `todo`                                          | `/implement the next ticket from @.scratch/<slug>/PLAN.md on the branch named in it and update the plan; if that branch does not exist, create it from the branch the work will be merged into and commit GLOSSARY.md and docs/adr/ on it unless git ignores them`, or the one-run prompt below when every ticket is `todo` |
+| the plan's branch is checked out in another worktree          | `/ship` in a session opened in that worktree; or `git worktree remove <path>`, then `git switch <branch>` in the main working tree and the row below |
 | every ticket `done`                                           | `/code-review <default-branch>, spec: @.scratch/<slug>/spec.md, already decided: the Notes in @.scratch/<slug>/PLAN.md` — or `/ship` if the review already ran |
 | a feature branch with commits and no folder (Short, Bug)      | `/code-review <default-branch>` — or `/ship` if the review already ran                     |
 | an open PR                                                    | merge it: a squash merge, or a merge commit for a branch built by `/implement-spec`        |
@@ -84,11 +84,21 @@ Whether a review already ran is not in the files. Ask, or give both steps with t
 
 ```
 /implement-spec @.scratch/<slug>/spec.md
-Work on the branch named in @.scratch/<slug>/PLAN.md, not a new one; if it does not exist, stop and tell me.
+Work on the branch named in @.scratch/<slug>/PLAN.md, not a new one. If it does not exist, fetch, create it from the branch the work will be merged into and commit GLOSSARY.md and docs/adr/ on it unless git ignores them.
 Keep the plan up to date yourself. Leave the criteria only I can check unticked and list them at the end; they do not block the next ticket.
 Do not put ticket numbers in commit messages.
 Final review: fix plain defects only, and list the findings that need my decision.
 ```
+
+If another session works in this clone, add to it:
+
+```
+Create the branch in a new git worktree beside the repo; do not switch the main working tree.
+Copy into it the files listed in .worktreeinclude, CLAUDE.local.md and .claude/skills/, if they exist.
+```
+
+Whether another session works there is not in the files: give the prompt with this addition and its
+condition.
 
 **A change wanted after the review**, in a new session:
 `I just implemented @.scratch/<slug>/PLAN.md. One last change I need: <the change>. Note it in PLAN.md.`
@@ -108,4 +118,5 @@ Keep commands and prompts in English, as written above; the rest in the user's l
 - **Name only installed skills.** Check `.claude/skills/`. A missing one means `/setup-ai-sdlc` has to run
   again; say so instead of naming the skill.
 - **Uncommitted changes come first.** Name them before the next step: a new session does not see what was
-  never written down or committed.
+  never written down or committed. Except `GLOSSARY.md` and `docs/adr/` while the plan's branch does not
+  exist yet: the first build step commits them there.
