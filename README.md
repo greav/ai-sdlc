@@ -682,9 +682,17 @@ files.
 What a project chose does not belong here: that is the project's ADR. When a decision comes up, copy the
 practice into the project's `docs/`, adapt it, and let the ADR link to that copy.
 
-### Hooks
+### Tools
 
-`hooks/` holds scripts that Claude Code runs on events of a session. They are not part of the flow: they
+The [tools](tools/) directory contains optional utilities for your local setup.
+
+- [Status lines](tools/statusline/) for Claude Code and Codex CLI show context usage, limits and Git status.
+- [Claude Code profiles](tools/setup-claude-profiles.sh) let you use separate logins while sharing history,
+  skills and plugins. Run `./tools/setup-claude-profiles.sh --help` from the repository root for options.
+
+#### Claude Code hooks
+
+`tools/hooks/` holds scripts that Claude Code runs on events of a session. They are not part of the flow: they
 are personal tools for one machine, kept here so they have a history.
 
 | Hook                  | What it does                                                                        |
@@ -694,7 +702,7 @@ are personal tools for one machine, kept here so they have a history.
 To install or update them:
 
 ```
-hooks/install.sh
+tools/hooks/install.sh
 ```
 
 It copies each hook to `~/.claude/hooks/`, and only if the script parses: a hook with a syntax error can
