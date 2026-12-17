@@ -57,12 +57,12 @@ on GitHub, a merge request on GitLab. Use the command-line tool for the service 
 
 ## Open the pull request
 
-10. **Say which branch is about to be pushed and what it contains** — its name and its commits since the
-   default branch. Without a plan the branch name is the only thing identifying the work, so this is where
-   a wrong branch gets caught.
+10. **Confirm the PR target before pushing.** Use the user's stated target, plan Notes and project
+    rules. For stacked changes, use the immediate parent branch. If unclear or conflicting, ask.
+    Show the source, target and commits since the target.
 1. **Push the branch with upstream tracking.** Never force-push.
-1. **Open the PR against the default branch.** Title in the project's domain language, describing what a
-   user can now do. Let the `pr` skill shape the body.
+1. **Open the PR against that target and follow the project's merge policy.** Describe what a user
+   can now do in the title, using the project's domain language. Let the `pr` skill shape the body.
 1. **Nothing in the PR points into `.scratch/`.** It is ignored by git, so a link to it is broken for
    everyone, and it is about to be deleted.
 1. **Stop at the open PR.** Report its URL. Do not merge it and do not touch `.scratch/`.

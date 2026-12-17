@@ -21,8 +21,9 @@ and many steps must start in a new session, which only the user can open.
   folder, if it has one, is `.scratch/<slug>/`.
 - **The work's folder.** Which of `map.md`, `spec.md`, `PLAN.md` exist. In `PLAN.md`: each ticket's
   status, the `Branch:` line, and Notes marked `Open:`. In `map.md`: whether questions are still open.
-- **Git.** Uncommitted changes, commits ahead of the default branch, and the branch's PR on the hosting
-  service: none, open or merged.
+- **Git.** Check the working tree and PR status. When needed, resolve `<target-branch>` from the PR base, the user's
+  stated target, plan Notes or project rules. For a stacked PR use its immediate base. If unclear or
+  conflicting, ask. Compare commits against the target and use its actual name in review commands.
 - **The project.** `docs/agents/issue-tracker.md` missing means the flow is not set up. Whether there is
   any product code yet, beyond the files the setup wrote. In `.scratch/backlog/BACKLOG.md`, if there is
   one, the next piece of work is the first `high` row not taken; with no `high` row, the first `—` row.
@@ -43,7 +44,8 @@ Take the first row that fits. What happened in this conversation outranks the fi
 | `/to-tickets` wrote `PLAN.md`                                       | `/clear`, then the rows for a plan below: the first build step creates the branch                       |
 | `/wayfinder` wrote or advanced the map                              | `/clear`, then the row for a map below                                                                  |
 | `/implement` committed a ticket of a plan                           | `/clear`, then the rows for a plan below                                                                |
-| `/implement` finished the Short route, or `/diagnosing-bugs` a fix  | a new session: `/code-review <default-branch>`                                                          |
+| `/diagnosing-bugs` fixed a standalone bug and verified the original scenario, fix still uncommitted | same session: `Run the project's required checks. If they pass, commit only the changes for this fix. Explain the root cause in the commit message.` |
+| Short change or standalone Bug fix committed | new session: `/code-review <target-branch>`. Skip review for a trivial change and use `/ship`. |
 | `/improve-codebase-architecture` ended its interview                | same session: `/implement on a new branch refactor/<slug>` for one piece, or `/to-spec` for several      |
 | `/code-review` reported findings                                    | same session: `Fix the findings that are not mine to decide; list the rest`. If they were real problems, `/retro` after the fixes |
 | the session searched long, lacked information or went badly         | `/retro` here, before `/clear`                                                                          |
@@ -60,15 +62,19 @@ Take the first row that fits. What happened in this conversation outranks the fi
 | a map with no open question and no spec                       | `/to-spec @.scratch/<slug>/map.md`                                                          |
 | a spec and no `PLAN.md`                                       | `/to-tickets @.scratch/<slug>/spec.md and propose a model for each ticket, then write PLAN.md` |
 | Notes marked `Open:`                                          | answer them first, in the session that asked if it is still open; have the answers written into `PLAN.md` |
-| a ticket `in-progress` waiting for the user's own check       | the check: a real device, a permission; then tell the agent the result                     |
+| a merged PR, the branch still here | `/cleanup` |
+| the plan's branch is checked out in another worktree | continue in that worktree and apply the matching row below |
+| a ticket `in-progress` waiting for the user's own check and no ready tickets | do the check and tell the agent the result |
 | tickets still `todo`                                          | `/implement the next ticket from @.scratch/<slug>/PLAN.md on the branch named in it and update the plan; if that branch does not exist, create it from the branch the work will be merged into and commit GLOSSARY.md and docs/adr/ on it unless git ignores them`, or the one-run prompt below when every ticket is `todo` |
-| the plan's branch is checked out in another worktree          | `/ship` in a session opened in that worktree; or `git worktree remove <path>`, then `git switch <branch>` in the main working tree and the row below |
-| every ticket `done`                                           | `/code-review <default-branch>, spec: @.scratch/<slug>/spec.md, already decided: the Notes in @.scratch/<slug>/PLAN.md` — or `/ship` if the review already ran |
-| a feature branch with commits and no folder (Short, Bug)      | `/code-review <default-branch>` — or `/ship` if the review already ran                     |
-| an open PR                                                    | merge it: a squash merge, or a merge commit for a branch built by `/implement-spec`        |
-| a merged PR, the branch still here                            | `/cleanup`                                                                                 |
+| an open PR with all work finished and reviewed | follow the project's merge policy once the PR is ready and required checks pass |
+| every ticket `done`                                           | `/code-review <target-branch> spec: @.scratch/<slug>/spec.md, already decided: the Notes in @.scratch/<slug>/PLAN.md` — or `/ship` if the review already ran |
+| a feature branch with commits and no folder (Short, Bug)      | `/code-review <target-branch>` — or `/ship` if the review already ran                     |
 
-Whether a review already ran is not in the files. Ask, or give both steps with the condition for each.
+If a PR already exists, update it instead of opening a second one.
+Count a review only if it covered the changes being shipped. The pinned `/implement` calls `code-review`
+before committing, and `git diff <base>...HEAD` misses uncommitted work. If unsure, ask or give both steps
+with the condition for each. For a standalone bug with an uncommitted fix, finish the checks and commit
+before suggesting review. For a bug found inside a ticket, resume that ticket instead.
 
 **Choosing a route** when the user has only an idea:
 
@@ -80,26 +86,29 @@ Whether a review already ran is not in the files. Ask, or give both steps with t
 | needs a fact first: what an API allows, whether an idea works | `/research <the question>` or `/prototype <the question>`, then the interview |
 | anything else                                                | `/grill-with-docs <what you want, not how to build it>`                  |
 
-**The one-run prompt**, for a plan that is large but not critical:
+**The one-run prompt**, for independent tickets. Prefer one at a time for critical or overlapping work.
 
 ```
 /implement-spec @.scratch/<slug>/spec.md
-Work on the branch named in @.scratch/<slug>/PLAN.md, not a new one. If it does not exist, fetch, create it from the branch the work will be merged into and commit GLOSSARY.md and docs/adr/ on it unless git ignores them.
-Keep the plan up to date yourself. Leave the criteria only I can check unticked and list them at the end; they do not block the next ticket.
-Run each implementer on the model PLAN.md gives its ticket, or on your own model if it gives none; resolve merge conflicts and run the final review on Opus.
-Do not put ticket numbers in commit messages.
-Final review: fix plain defects only, and list the findings that need my decision.
+Use the branch in @.scratch/<slug>/PLAN.md as the integration branch.
+If missing, fetch <target-branch> and create the plan branch from its latest tip.
+On creation, commit this feature's GLOSSARY.md and docs/adr/ changes unless private or ignored.
+Record the target branch in Notes. Keep local ticket numbers out of commit messages.
+Run independent tickets in parallel and serialize overlapping edits.
+Use each ticket's assigned model, falling back to your own.
+Verify each worker can access the project instructions, skills, tickets and domain docs.
+Update PLAN.md as tickets start and merge. Leave manual checks unticked and their tickets in progress.
+Continue work that waits only on those checks. List outstanding checks at the end.
+Use Opus for merge conflicts and the final review against <target-branch>.
+Fix only clear defects. List findings that require my decision.
 ```
 
-If another session works in this clone, add to it:
+If another session uses the checkout, append the following. If unsure, show it as a conditional addition.
 
 ```
-Create the branch in a new git worktree beside the repo; do not switch the main working tree.
-Copy into it the files listed in .worktreeinclude, CLAUDE.local.md and .claude/skills/, if they exist.
+Use a separate git worktree without switching the current checkout.
+Follow the project's worktree setup rules and preserve local-only files.
 ```
-
-Whether another session works there is not in the files: give the prompt with this addition and its
-condition.
 
 **A change wanted after the review**, in a new session:
 `I just implemented @.scratch/<slug>/PLAN.md. One last change I need: <the change>. Note it in PLAN.md.`
@@ -116,8 +125,7 @@ condition.
 
 Keep commands and prompts in English, as written above; the rest in the user's language.
 
-- **Nothing after the command's name but a space.** `/to-tickets, then…` is not recognised as a command,
-  and the skill does not load.
+- Separate a command from its arguments with a space.
 - **Name only installed skills.** Check `.claude/skills/`. A missing one means `/setup-ai-sdlc` has to run
   again; say so instead of naming the skill.
 - **Uncommitted changes come first.** Name them before the next step: a new session does not see what was

@@ -1,0 +1,101 @@
+# Project setup and updates
+
+[Back to ai-sdlc](../README.md#reference)
+
+Start with the [installation steps](../README.md#setting-up-a-project). See the [skill reference](skills.md) for the installed commands.
+
+## Files created or updated by setup
+
+| What it sets up                | In a new project                          | In a project that already has instructions                          |
+| ------------------------------ | ----------------------------------------- | ------------------------------------------------------------------- |
+| agent instructions             | creates `CLAUDE.md` from a template       | adds only the branch and backlog rules and the guidance-skill lines |
+| `CODING_STANDARDS.md`          | creates it                                | creates it, pointing at the project's own rules                     |
+| `docs/agents/issue-tracker.md` | appends the `PLAN.md` and backlog formats | the same                                                            |
+| `.gitignore`                   | adds `.scratch/`                          | the same; when the flow is personal, `.git/info/exclude` instead    |
+
+Afterwards it tells you what is left for you: placeholders to fill in a new `CLAUDE.md`, or instructions
+that do not name the checks required before a change is done (`/ship` runs what they name).
+
+Two things depend on the kind of project, and the skill asks when it cannot tell:
+
+- **Python**: it adds a `## Tooling` section telling the agent to use `uv`, unless the project already
+  uses another tool.
+- **Python built as ports and adapters**: a new `CLAUDE.md` also gets the architecture sections — layers,
+  ports, naming, errors. Any other new project gets a `## Structure` placeholder for you to fill in.
+
+`CLAUDE.md` is for the agent writing code. `CODING_STANDARDS.md` is for the agent reviewing it: it points
+at the same rules, so they are checked even if nobody invoked the skill while writing.
+
+## Shared project layout
+
+```
+CLAUDE.md or AGENTS.md           rules for writing code, plus the Agent skills block
+CODING_STANDARDS.md              pointers for the reviewer
+.gitignore                       contains .scratch/
+skills-lock.json                 written by the installer: which skills are installed, and from where
+.claude/skills/                  the skills from mattpocock/skills and from here, your guidance skills
+docs/agents/issue-tracker.md     how tickets are tracked, with the PLAN.md and backlog formats at the end
+docs/agents/domain.md            how the skills use the glossary and ADRs
+```
+
+## File lifetimes in a shared project
+
+| Lives as long as | Files                                                                          | Where                               |
+| ---------------- | ------------------------------------------------------------------------------ | ----------------------------------- |
+| the feature      | `spec.md`, `PLAN.md`, tickets                                                  | `.scratch/<slug>/`, ignored by git  |
+| until taken on   | backlog items, `BACKLOG.md`                                                    | `.scratch/backlog/`, ignored by git |
+| the project      | `CLAUDE.md`, `CODING_STANDARDS.md`, `GLOSSARY.md`, `docs/adr/`, `docs/agents/` | the project's git                   |
+| this repository  | skills, practices                                                              | here                                |
+
+Before a feature's files are deleted, anything still worth knowing moves to a longer-lived file: a new term goes to
+`GLOSSARY.md`, a decision that must not be undone goes to an ADR, work left for later goes to the
+backlog. `/ship` checks this for you.
+
+An ADR is one short paragraph, written only for a decision that is hard to reverse, surprising without
+context, and a real trade-off. The `domain-modeling` skill writes it, in its own format.
+
+## Keeping the flow to yourself
+
+Choose **personal** in `/setup-ai-sdlc` to keep the flow local to your clone. The agent can read
+skills and instructions from disk without adding them to version control.
+
+- **Files are hidden through `.git/info/exclude`, not `.gitignore`.** It works the same way, but it is not
+  committed, so nobody else sees it. The skills, `skills-lock.json`, `.scratch/`, `docs/agents/`,
+  `CODING_STANDARDS.md`, `GLOSSARY.md` and `docs/adr/` go there. A file the team has already committed
+  stays shared. Claude Code asks your permission before writing there: it treats every file in `.git/`
+  as sensitive.
+- **The rules go into `CLAUDE.local.md`**, which Claude Code loads next to `CLAUDE.md` and keeps out of
+  git: the branch and backlog rules, the guidance-skill lines, and the `## Agent skills` block, which the
+  setup moves out of the shared file after `/setup-matt-pocock-skills` writes it there. There is no
+  `AGENTS.local.md`: with only `AGENTS.md`, `CLAUDE.local.md` starts with the line `@AGENTS.md`.
+- **`.worktreeinclude` copies the glossary, the ADRs, `docs/agents/` and `CODING_STANDARDS.md`** into the
+  working copy of each subagent `/implement-spec` starts. The rules and the skills reach a subagent
+  without it.
+- **`/ship` writes the glossary and ADRs but does not commit them.**
+
+What this costs:
+
+- No history of the glossary, the ADRs or the rules. A fresh clone or another machine needs the setup
+  again, and `git clean -x` removes all of it.
+- A change a subagent makes to the glossary or an ADR in its working copy is lost when its branch is
+  merged.
+- Re-running `/setup-matt-pocock-skills` writes the `## Agent skills` block into the shared file again.
+  Run `/setup-ai-sdlc` after it to move the block back.
+
+## Updating the skills later
+
+```
+npx skills update -g    # /setup-ai-sdlc itself, first
+/setup-ai-sdlc          # then in each project
+```
+
+- In a project, `/setup-ai-sdlc` compares the skills from this repository with the repository and
+  reinstalls the ones that changed. It also shows how each section it wrote earlier differs from the
+  current template, as a diff per section, and replaces only the ones you accept. It cannot tell your own
+  edit of a line from a change in the flow, so read each diff before you accept it.
+- If `/setup-ai-sdlc` itself is older than this repository, it says so and stops: update it first.
+- The skills from mattpocock/skills stay at their pinned commit; `update` does not move them.
+- `npx skills update -g` does not update a skill installed from a local folder: run its `add` command
+  again.
+- Run `/setup-ai-sdlc` again also after re-running `/setup-matt-pocock-skills` or when the project needs
+  another guidance skill.
