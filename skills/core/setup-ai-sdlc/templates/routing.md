@@ -1,0 +1,130 @@
+# Choosing the next step
+
+Use the first matching next step below. Current conversation outcomes can clarify stale files.
+Verify actual progress against Git and the PR host. Respect explicit scope and project gates.
+Ask about conflicting evidence, ambiguous ownership or work spanning repositories.
+
+## After a command
+
+| Outcome | Next action |
+| --- | --- |
+| Setup stopped early | Follow its last message (restart with `claude -c`, upstream setup or setup again). After installation use project state below. |
+| Interview or architecture discussion settled the design | Summarize decisions. Offer Implementation for one ready change or Specification for several, in this session. Use a refactor branch for architecture work. |
+| Interview outgrew context or repeatedly needed prototypes | Handoff, move the file into shared scratch, reset context and Map from it. |
+| Specification written | Tickets here. |
+| Tickets approved, Map advanced or a plan ticket committed | Fresh session in the intended checkout. Use project state below. |
+| Standalone bug fixed and reproduction verified but changes uncommitted | Commit here. Inside a ticket resume that ticket instead. |
+| Standalone change committed | Fresh Review, or Ship for a trivial change if project rules permit. |
+| Review found problems | Resolve here. For real defects follow fixes with Retro. Recheck review coverage. |
+| Session went badly, searched too long or lacked information | Retro before clearing context. |
+| Test failure still unexplained after one or two attempts | Diagnosis here. |
+
+## Project state
+
+| Evidence | Next action |
+| --- | --- |
+| Missing docs/agents/issue-tracker.md | Setup. If flow skills are already installed, Upstream setup with Local markdown first, then Setup again. |
+| No product code yet | Design around purpose, users and first version. Research first if comparing stacks. |
+| Merged PR with local branch remaining | Cleanup. |
+| Branch checked out elsewhere | Continue there after checking ownership, then apply the following rows. |
+| Open plan decisions | Answer first, preferably in the session that asked. Record answers in the plan. |
+| Map with open questions | Map. |
+| Settled map without spec | Specification from map. |
+| Spec awaiting decomposition, even with a ticketless plan | Tickets from spec. |
+| In-progress ticket awaiting manual verification and none ready | User checks and reports back. |
+| Ready approved tickets | Implementation of next eligible ticket. Offer One run for independent todo tickets when workers can be isolated. Prefer sequential for overlapping or critical edits. |
+| Other unfinished tickets | Identify blockers or resume confirmed unfinished work. Never restart workers blindly. |
+| Finished work (all tickets done or verified standalone commits) | Fresh Review unless already covered or exempt. Then Ship, updating any existing PR. For a ready reviewed PR with checks passed, leave merge to the user. |
+| Idle default branch | First eligible backlog item in priority order, Design from its file for an unsettled idea. Otherwise use readiness below. |
+
+Count review only if it covers the changes to ship. Pinned implement reviews before committing.
+A three-dot comparison against HEAD misses uncommitted edits. If unsure, ask or explain both
+conditions. Use Revision in a fresh session for a requested change after review.
+
+## Readiness
+
+Inspect relevant code, tests and history first. Routine reading needs no separate action.
+Reassess after discoveries. Choose ordinary engineering details locally.
+
+| Evidence | Action |
+| --- | --- |
+| One or two facts only the user knows | Ask directly. |
+| Requested investigation or decision depends on local evidence | Explore. Report evidence and stop at the requested boundary or decision. |
+| Unknown or unconfirmed cause of a defect | Diagnosis. A Bug label alone is insufficient. |
+| Working code is hard to change | Architecture. |
+| Substantial external question or experiment needed | Research or Prototype with explicit prototype consent, then interview. |
+| Unsettled behaviour or costly design choice | Interview or manual Design with domain docs. |
+| Unambiguous, local, low-risk, easily verified edit | Direct. Skip planning and implementation skills. If unsure use Implementation. |
+| One ready change | Implementation. |
+| Several independently testable outcomes or dependencies | Sketch split, reuse existing artifacts and offer Specification or Tickets as appropriate. |
+
+For a bare reference stop after diagnosis, clean up probes and propose a fix. An explicit fix
+request or `--auto` permits a full diagnosis and fix unless scope is limited. For diagnosis only,
+constrain the skill or investigate directly. After an interview stop unless continuation was
+requested. Never bypass decisions, manual invocations, publication or cleanup approvals.
+
+## Prompts
+
+The action names above map to the skills and arguments below. Render leading slash skill names
+as `/implement` in Claude Code, `$implement` in Codex CLI or `/skill:implement` in Pi, substituting
+the selected skill name. Plain requests need no command. Fill real references, paths and names.
+Check only selected skills in the active harness. Respect installed restrictions. Setup, Design,
+Specification, Tickets, Implementation, One run, Ship and Cleanup require user invocation here.
+Only the user can invoke start. For missing skills offer setup-ai-sdlc repair or a permitted
+alternative and wait for a choice. Never auto-publish, even as a draft.
+
+| Action | Prompt |
+| --- | --- |
+| Setup | `/setup-ai-sdlc` |
+| Upstream setup | `/setup-matt-pocock-skills` |
+| Interview | `/grilling <task and open decisions>` |
+| Design | `/grill-with-docs <desired outcome or @backlog-file>` |
+| Explore | `Investigate <question>. Report evidence and remaining uncertainty.` |
+| Diagnosis | `/diagnosing-bugs <steps, expected and actual results, scope and stopping point>` |
+| Architecture | `/improve-codebase-architecture <area>` |
+| Research | `/research <question>` |
+| Prototype | `/prototype <question>` |
+| Direct | `Make <change> in isolation. Run applicable checks and commit only this change.` |
+| Handoff | `/handoff The next session will chart a wayfinder map.` |
+| Map | `/wayfinder @<handoff or map path>` |
+| Specification | `/to-spec <agreed design or @map-file>` |
+| Tickets | `/to-tickets @<spec> Propose a model per ticket and update or create PLAN.md.` |
+| Implementation | `/implement <change or next ready ticket from @plan> on <branch>. Update the plan if present.` |
+| Commit | `Run required checks. If they pass, commit only this fix and explain the root cause in the message.` |
+| Review | `/code-review <target-branch> <if applicable: spec @spec, decisions in @plan Notes>` |
+| Resolve | `Fix findings that need no decision from me. List the rest.` |
+| Revision | `I just implemented @<plan>. Make <change> and note it in the plan.` |
+| Retro | `/retro` |
+| Ship | `/ship` |
+| Cleanup | `/cleanup` |
+
+Use Opus for Review and One run, the assigned ticket model for Implementation. If unavailable,
+use the coordinator's model and say so. Put the native model selector first when needed and
+supported (Claude Code `/model <name>`).
+
+Append task references, relevant evidence, constraints and required checks to handoffs.
+Include the confirmed absolute checkout and branch for prepared work. Instruct the next session
+to verify both before edits and stop on mismatch. Reuse prepared work after a reset or restart.
+If planning happened elsewhere, recommend user-invoked start with the plan to prepare isolation
+before building. For direct skill use without preparation, specify the intended new branch and
+verified target. If occupied, require a separate worktree following project setup rules without
+switching the current checkout. On branch creation commit only relevant glossary and ADR changes
+unless private or ignored. Recheck backlog claims and set Taken by to the stable slug at branching.
+
+### One run
+
+```
+/implement-spec @.scratch/<slug>/spec.md
+Reuse <absolute-worktree> on <branch> from @.scratch/<slug>/PLAN.md for integration.
+Verify checkout and branch before edits. Stop on mismatch. Never create a second integration tree.
+Confirm <target-branch> in the plan. Keep local ticket numbers out of commit messages.
+Run independent tickets in parallel and serialize overlapping edits.
+Use each ticket's assigned model, falling back to your own.
+Before edits verify each worker's actual checkout, branch, current integration base and access
+to instructions, skills, tickets, evidence and domain docs. Keep edits and tests in its tree.
+Only the coordinator updates PLAN.md as tickets start and merge. Verify integration before done.
+Leave manual checks unticked and their tickets in progress. Continue other eligible work.
+List outstanding checks at the end. Use Opus for merge conflicts and final review against
+<target-branch> when available, otherwise your own model.
+Fix only clear defects. List findings that require my decision. Do not publish.
+```
