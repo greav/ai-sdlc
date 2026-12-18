@@ -23,7 +23,7 @@ restoring it via setup-ai-sdlc in the active CLI. Do not invent defaults.
   Nothing ran yet: what the user wants to do.
 - **The branch.** The current one and the default one. Match the repository and branch to the plan’s
   Implementation row or explicit links before falling back to legacy branch and slug conventions.
-- **The work's folder.** Which of `map.md`, `spec.md`, `PLAN.md` exist. In `PLAN.md`: each ticket's
+- **The work's folder.** Check `investigation.md` for evidence. Which of `map.md`, `spec.md`, `PLAN.md` exist. In `PLAN.md`: each ticket's
   status, any legacy `Branch:` line, and Notes marked `Open:`. In `map.md`: whether questions are still open.
 - **Git.** Check the working tree and PR status. When needed, resolve `<target-branch>` from the PR base, the user's
   stated target, plan Notes or project rules. For a stacked PR use its immediate base. If unclear or
@@ -31,7 +31,7 @@ restoring it via setup-ai-sdlc in the active CLI. Do not invent defaults.
 - **The project.** `docs/agents/issue-tracker.md` missing means the flow is not set up. Whether there is
   any product code yet, beyond the files the setup wrote. In `.scratch/backlog/BACKLOG.md`, if there is
   one, the next piece of work is the first eligible row in priority order.
-  Skip blocked or claimed items.
+  Use the tracker document’s lookup and priority rules. Skip blocked or claimed items.
 
 ## 2. Answer
 

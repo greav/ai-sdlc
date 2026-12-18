@@ -58,9 +58,9 @@ Reassess after discoveries. Choose ordinary engineering details locally.
 | One ready change | Implementation. |
 | Several independently testable outcomes or dependencies | Sketch split, reuse existing artifacts and offer Specification or Tickets as appropriate. |
 
-For a bare reference stop after diagnosis, clean up probes and propose a fix. An explicit fix
+For a bare reference stop after diagnosis and propose a fix. An explicit fix
 request or `--auto` permits a full diagnosis and fix unless scope is limited. For diagnosis only,
-constrain the skill or investigate directly. After an interview stop unless continuation was
+constrain the skill or investigate directly. Always remove probes. After an interview stop unless continuation was
 requested. Never bypass decisions, manual invocations, publication or cleanup approvals.
 
 ## Prompts
@@ -109,7 +109,9 @@ If planning happened elsewhere, recommend user-invoked start with the plan to pr
 before building. For direct skill use without preparation, specify the intended new branch and
 verified target. If occupied, require a separate worktree following project setup rules without
 switching the current checkout. On branch creation commit only relevant glossary and ADR changes
-unless private or ignored. Recheck backlog claims and set Taken by to the stable slug at branching.
+unless private or ignored. For a backlog item append
+`Recheck <IDs> before claiming. Set Taken by to <stable slug> on creating or adopting the first
+work branch and maintain its plan per docs/agents/issue-tracker.md.`
 
 ### One run
 
