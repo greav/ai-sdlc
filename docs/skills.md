@@ -44,5 +44,10 @@ The agent can select a skill from its description. A dash means there is no dire
 
 | Skills                                | When                                                                         |
 | ------------------------------------- | ---------------------------------------------------------------------------- |
-| `ship`, `cleanup`, `what-next`        | always                                                                       |
+| `start`, `ship`, `cleanup`, `what-next`        | always                                                                       |
 | `sql-persistence`, `http-integration` | only in a project built as ports and adapters, and only the ones its code needs |
+
+Use `/start` in Claude Code or `$start` in Codex CLI. The [skill](../skills/core/start/SKILL.md)
+requires explicit invocation through Claude frontmatter and the [Codex policy](../skills/core/start/agents/openai.yaml).
+Ask “what next?” for advice without starting a task. Use `/ship` explicitly and confirm cleanup
+separately. In Pi the equivalent handoff uses `/skill:implement`. Pi remains unverified.
