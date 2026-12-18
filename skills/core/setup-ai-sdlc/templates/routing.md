@@ -35,7 +35,7 @@ Ask about conflicting evidence, ambiguous ownership or work spanning repositorie
 | Ready approved tickets | Implementation of next eligible ticket. Offer One run for independent todo tickets when workers can be isolated. Prefer sequential for overlapping or critical edits. |
 | Other unfinished tickets | Identify blockers or resume confirmed unfinished work. Never restart workers blindly. |
 | Finished work (all tickets done or verified standalone commits) | Fresh Review unless already covered or exempt. Then Ship, updating any existing PR. For a ready reviewed PR with checks passed, leave merge to the user. |
-| Idle default branch | First eligible backlog item in priority order, Design from its file for an unsettled idea. Otherwise use readiness below. |
+| Idle default branch with no explicit or contextual task | First eligible backlog item in priority order, Design from its file for an unsettled idea. Otherwise use readiness below. |
 
 Count review only if it covers the changes to ship. Pinned implement reviews before committing.
 A three-dot comparison against HEAD misses uncommitted edits. If unsure, ask or explain both

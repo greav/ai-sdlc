@@ -46,7 +46,13 @@ uncertain ownership or interrupted work. Never restart workers automatically.
 
 Reuse the existing checkout. Restore a missing one only from the verified existing branch
 using its current tip for the helper base. Never recreate it from today's target or silently
-replace a missing branch. Reuse the stable scratch folder even after late issue binding.
+replace a missing branch. If Git still registers a missing path, stop automatic recovery.
+Check the exact registration, locks, mounts, possible moves, worktree index and active sessions
+with the user. Repair a moved checkout at its real location. Only after manually verifying the
+path is gone and no work or session depends on it, obtain approval to remove that single stale
+registration with `git worktree remove "<missing-path>"` from main. If Git refuses, stop.
+Never prune globally or force reuse. Recheck the branch tip and registrations before retrying.
+Reuse the stable scratch folder even after late issue binding.
 Record confirmed issue IDs on existing items and plans when linked, including on resume.
 An external issue alone creates neither a backlog item nor a plan.
 
@@ -92,7 +98,10 @@ switch. Leave worker creation and merging to the one-run coordinator.
    for Git creation, then run project setup in the target. Run the normal helper to fill
    missing resources for any creation method and repeat with `--check` to verify.
    Use only needed dependencies. No implicit secret copies, costly jobs or shared services.
-   Verify access to assigned inputs and bind any required issue in the intended worktree.
+   Verify access to assigned inputs and resolve relative instruction imports from their actual
+   locations in the target, including nested references outside the helper's supported paths.
+   Report missing or inaccessible imports and stop before edits until resolved. Bind any required
+   issue in the intended worktree.
 4. Switch the actual session natively when possible (e.g. EnterWorktree). A shell subprocess
    changing directory does not switch sessions. Without a switch, stop with a paste-ready
    idle Codex CLI `/cd <absolute-worktree>` or shell `cd '<absolute-worktree>' && claude`

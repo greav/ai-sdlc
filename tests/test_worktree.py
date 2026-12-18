@@ -260,3 +260,78 @@ class CheckoutTest(unittest.TestCase):
             stream.write("\ndata\n")
         self.helper(fails=True)
         self.assertFalse(self.tree.exists())
+
+    def test_independent_copy_cannot_share_source_through_links(self):
+        self.helper("--checkout-only")
+        with (self.main / ".git/info/exclude").open("a") as stream:
+            stream.write("\n/cache\n")
+        (self.main / ".worktreeinclude").write_text("cache/\n")
+        (self.main / "cache").mkdir()
+        source = self.main / "cache/input"
+        source.write_text("main")
+        dest = self.tree / "cache/input"
+        dest.parent.symlink_to(source.parent)
+        self.helper("--check", fails=True)
+        dest.parent.unlink()
+        dest.parent.mkdir()
+        dest.symlink_to(source)
+        self.helper(fails=True)
+        dest.unlink()
+        os.link(source, dest)
+        self.helper("--check", fails=True)
+        self.assertEqual(source.read_text(), "main")
+
+    def test_common_credentials_require_literal_paths(self):
+        names = (".npmrc", "credentials.json", "id_ed25519", "private.pem", "client.key")
+        with (self.main / ".git/info/exclude").open("a") as stream:
+            stream.write("\n" + "\n".join(names) + "\n")
+        for name in names:
+            (self.main / name).write_text("local")
+        (self.main / ".worktreeinclude").write_text("*\n/credentials.json\n")
+        self.helper()
+        for name in names:
+            self.assertEqual((self.tree / name).exists(), name == "credentials.json")
+
+    def test_redirected_worktree_parent_and_system_aliases(self):
+        (self.main / ".worktrees").symlink_to(self.main.parent)
+        self.helper(path=".worktrees/redirected", fails=True)
+        self.assertFalse((self.main.parent / "redirected").exists())
+        self.assertFalse(git(self.main, "branch", "--list", "task"))
+        if sys.platform == "darwin":
+            for alias in ("/var", "/tmp"):
+                with tempfile.TemporaryDirectory(dir=alias + "/tmp" if alias == "/var" else alias) as root:
+                    self.helper("--dry-run", path=Path(root) / "checkout")
+
+    @unittest.skipUnless(os.name == "posix", "requires POSIX file size limits")
+    def test_interrupted_copy_cannot_leave_partial_file_on_retry(self):
+        self.helper("--checkout-only")
+        with (self.main / ".git/info/exclude").open("a") as stream:
+            stream.write("\n/data\n")
+        (self.main / ".worktreeinclude").write_text("data\n")
+        source = self.main / "data"
+        source.write_bytes(b"x" * 100000)
+        result = subprocess.run(
+            [sys.executable, "-c",
+             "import resource,runpy,sys; resource.setrlimit(resource.RLIMIT_FSIZE, (4096,4096)); "
+             "sys.argv.pop(0); runpy.run_path(sys.argv[0], run_name='__main__')",
+             SCRIPT, "--base", "base", "--path", self.tree, "--branch", "task"],
+            cwd=self.main, capture_output=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertFalse((self.tree / "data").exists())
+        self.helper()
+        self.assertEqual((self.tree / "data").read_bytes(), source.read_bytes())
+
+    def test_personal_relative_import_in_mixed_rules_directory(self):
+        root = self.main / ".claude/rules"
+        root.mkdir(parents=True)
+        (root / "team.md").write_text("team")
+        git(self.main, "add", ".claude/rules/team.md")
+        git(self.main, "commit", "-qm", "main-only rules")
+        (root / "local.md").write_text("local")
+        (self.main / "CLAUDE.local.md").write_text("@.claude/rules/local.md")
+        with (self.main / ".git/info/exclude").open("a") as stream:
+            stream.write("\nCLAUDE.local.md\n.claude/rules/local.md\n")
+        self.helper()
+        self.helper("--check")
+        self.assertTrue((self.tree / ".claude/rules/local.md").samefile(root / "local.md"))
+        self.assertFalse((self.tree / ".claude/rules/team.md").exists())

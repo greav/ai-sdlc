@@ -176,6 +176,15 @@ taking the template's text would undo it.
 
 Only after the user confirms.
 
+Before any project writes in personal mode, check whether Git tracks `skills-lock.json`.
+If tracked, run all skill add commands in an isolated temporary project outside this repository
+using absolute paths for local sources. Inspect the staged result. Install only approved personal
+skill directories into ignored destinations, preserving relative links between the two skill
+roots and leaving no links into the temporary project. Never copy the temporary lockfile or
+run add, update or remove against the real project in this case. Leave any project copy of
+setup-ai-sdlc in place and report it. If safe staging or ownership is uncertain, stop before
+writing to the project.
+
 - In personal mode, first add to `.git/info/exclude` the paths "Shared or personal" lists, so neither the
   installed skills nor what Matt's setup writes ever shows up in `git status`.
 - Run the install commands for the missing and not-current skills only. Never remove a skill the user
@@ -184,7 +193,7 @@ Only after the user confirms.
 - Verify both roots expose `start/SKILL.md` with `disable-model-invocation: true`,
   `start/agents/openai.yaml` with `policy.allow_implicit_invocation` false and the bundled
   helper. Keep what-next available for implicit use. Report missing prerequisites.
-- A project copy of `setup-ai-sdlc`: remove it with `npx -y skills@latest remove setup-ai-sdlc -y`.
+- Outside the tracked-lockfile exception above, remove an approved project copy of `setup-ai-sdlc` with `npx -y skills@latest remove setup-ai-sdlc -y`.
 
 ## 4. Hand over to Matt's setup
 
