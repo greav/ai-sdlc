@@ -36,7 +36,7 @@ domain-modeling  tdd  codebase-design  research  prototype  pr  writing-for-agen
 
 **From ai-sdlc (`greav/ai-sdlc`):**
 
-- `ship`, `cleanup`, `what-next` — always.
+- `start`, `ship`, `cleanup`, `what-next` — always.
 - `sql-persistence` — only in a project built as ports and adapters whose code talks to a database.
 - `http-integration` — only in a project built as ports and adapters whose code calls a remote API.
 
@@ -45,9 +45,13 @@ Not `setup-ai-sdlc` itself: it is installed once per machine, globally.
 The commands, with a `-s <name>` for each skill to install:
 
 ```
-npx -y skills@latest add "mattpocock/skills#49dd158d1076134a641b33efb035946536778336" -y -a claude-code -s <name> …
-npx -y skills@latest add greav/ai-sdlc -y -a claude-code -s <name> …
+npx -y skills@latest add "mattpocock/skills#49dd158d1076134a641b33efb035946536778336" -y -a claude-code -a codex -s <name> …
+npx -y skills@latest add greav/ai-sdlc -y -a claude-code -a codex -s <name> …
 ```
+
+Install locally for Claude Code and Codex. Preserve existing project settings and additional
+agent targets. Keep the entire start directory, including `scripts/worktree.py` and
+`agents/openai.yaml`. The helper has no separate skill registration.
 
 When the user asks to install ai-sdlc from a local folder, or `skills-lock.json` already gives one as the
 source of `ship`, put its path in place of `greav/ai-sdlc`.
@@ -64,10 +68,11 @@ neither does, ask.
 
 In personal mode:
 
-- **Hide from git through `.git/info/exclude`**, one line per path: `.claude/skills/`, `skills-lock.json`,
+- **Hide from git through `.git/info/exclude`**, one line per path: `.claude/skills/`, `.agents/skills/`,
+  `skills-lock.json`,
   `.scratch/`, `docs/agents/`, `CODING_STANDARDS.md`, `GLOSSARY.md`, `docs/adr/`, `CLAUDE.local.md`,
   `.worktreeinclude`, and a `CLAUDE.md` this skill creates. Leave out a path git already tracks: the team
-  committed it, and it stays shared. If git tracks skills of the project's own in `.claude/skills/`,
+  committed it, and it stays shared. If git tracks skills of the project's own in either root,
   list the flow's skill folders one by one instead. Claude Code treats every file in `.git/` as
   sensitive and asks the user before writing to it: append all the lines with one shell command, and say
   beforehand that this prompt is coming. If the user declines, give them the lines to add themselves.
@@ -81,9 +86,9 @@ In personal mode:
   to `CLAUDE.local.md`, replacing the copy already there. A block git already has belongs to the team:
   leave it.
 - **List in `.worktreeinclude`** those of `GLOSSARY.md`, `docs/adr/`, `docs/agents/` and
-  `CODING_STANDARDS.md` that git does not track. Claude Code copies them into the working copy of a
-  subagent run in isolation, such as each of `/implement-spec`'s; the instructions and the skills reach
-  the subagent without it. Never list `.scratch/`: a subagent must update the one `PLAN.md`, not a copy.
+  `CODING_STANDARDS.md` that git does not track. Verify instructions, skills and assigned
+  inputs in every worker checkout. Never list `.scratch/`. Share the original directory.
+  Workers report progress to the coordinator who updates the single `PLAN.md`.
   If git tracks `.worktreeinclude`, change nothing in it and tell the user which lines it lacks.
 
 ## 1. Look
@@ -95,7 +100,8 @@ Read what is there; assume nothing.
 - **Installed skills.** `skills-lock.json` lists each skill with its source and, when one was given, its
   `ref`. A skill from mattpocock/skills is current only when its `ref` is the pinned commit; one with no
   `ref` or another one is not. Note which of the skills above are missing or not current, and whether
-  `.claude/skills/` exists at all.
+  `.claude/skills/` existed before setup. Check both it and `.agents/skills/` for actual skill
+  files and broken links. A lock entry alone does not establish availability.
 - **The ai-sdlc source.** An ai-sdlc skill comes from `greav/ai-sdlc` or from a local folder: for the
   project's skills `skills-lock.json` says which, for this one the `source` that
   `npx -y skills@latest list -g --json` gives for `setup-ai-sdlc`. Make a shallow clone of the repository
@@ -173,7 +179,11 @@ Only after the user confirms.
 - In personal mode, first add to `.git/info/exclude` the paths "Shared or personal" lists, so neither the
   installed skills nor what Matt's setup writes ever shows up in `git status`.
 - Run the install commands for the missing and not-current skills only. Never remove a skill the user
-  installed, from mattpocock/skills or elsewhere.
+  installed, from mattpocock/skills or elsewhere. In personal mode preserve tracked team skills
+  in both roots and report any collision before writing.
+- Verify both roots expose `start/SKILL.md` with `disable-model-invocation: true`,
+  `start/agents/openai.yaml` with `policy.allow_implicit_invocation` false and the bundled
+  helper. Keep what-next available for implicit use. Report missing prerequisites.
 - A project copy of `setup-ai-sdlc`: remove it with `npx -y skills@latest remove setup-ai-sdlc -y`.
 
 ## 4. Hand over to Matt's setup
