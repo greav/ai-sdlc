@@ -1,3 +1,4 @@
+import os
 import subprocess
 import sys
 import tempfile
@@ -115,3 +116,147 @@ class CheckoutTest(unittest.TestCase):
         self.assertFalse(link.exists())
         self.helper(path=".git/checkout", fails=True)
         self.assertFalse(git(self.main, "branch", "--list", "task"))
+
+    def test_resources_partial_project_setup_and_shared_scratch(self):
+        scratch = self.main / ".scratch"
+        scratch.mkdir()
+        (scratch / "notes").write_text("private")
+        skill = self.main / ".agents/skills/local"
+        skill.mkdir(parents=True)
+        (skill / "SKILL.md").write_text("my skill")
+        with (self.main / ".git/info/exclude").open("a") as stream:
+            stream.write("\n.scratch/\n.agents/skills/local/\n")
+        self.helper("--checkout-only")
+        indirect = self.tree.parent / "indirect"
+        indirect.symlink_to(scratch)
+        link = self.tree / ".scratch"
+        link.symlink_to(indirect)
+        self.helper("--check", fails=True)
+        self.assertFalse((self.tree / ".agents").exists())
+        self.helper()
+        self.assertEqual(Path(os.readlink(link)), indirect)
+        installed = self.tree / ".agents/skills/local"
+        self.assertTrue(installed.samefile(skill))
+        before = installed.lstat().st_ino
+        self.helper()
+        self.helper("--check", cwd=self.tree)
+        self.assertEqual(installed.lstat().st_ino, before)
+        self.assertFalse(git(self.tree, "status", "--porcelain"))
+        git(self.main, "worktree", "remove", self.tree)
+        self.assertEqual((scratch / "notes").read_text(), "private")
+
+    def test_resources_mixed_ownership_on_both_branches(self):
+        for root in (".claude/skills", "docs/agents"):
+            for item in ("team", "removed"):
+                folder = self.main / root / item
+                folder.mkdir(parents=True)
+                (folder / "data").write_text("main")
+            (self.main / root / "personal").mkdir()
+            (self.main / root / "personal/data").write_text("personal")
+            git(self.main, "add", root + "/team", root + "/removed")
+        git(self.main, "commit", "-qm", "shared")
+        git(self.main, "branch", "task", "HEAD")
+        self.helper("--checkout-only")
+        for root in (".claude/skills", "docs/agents"):
+            git(self.tree, "rm", "-qr", root + "/removed")
+            (self.tree / root / "team/data").write_text("target")
+        git(self.tree, "commit", "-qam", "customize")
+        with (self.main / ".git/info/exclude").open("a") as stream:
+            stream.write("\n.claude/skills/personal/\ndocs/agents/personal/\nCLAUDE.local.md\n")
+        (self.main / "CLAUDE.local.md").write_text("@docs/agents/personal/data")
+        self.helper()
+        self.helper("--check")
+        self.assertEqual((self.tree / "CLAUDE.local.md").read_text(), "@docs/agents/personal/data")
+        for root in (".claude/skills", "docs/agents"):
+            self.assertFalse((self.tree / root / "removed").exists())
+            self.assertEqual((self.tree / root / "team/data").read_text(), "target")
+            self.assertEqual((self.tree / root / "personal/data").read_text(), "personal")
+
+    def test_resources_git_patterns_link_precedence_and_dry_run(self):
+        (self.main / ".claude").mkdir()
+        for name, directory in (("settings", "assets"), ("settings.local", "local")):
+            (self.main / f".claude/{name}.json").write_text(
+                '{"worktree":{"symlinkDirectories":["' + directory + '"]}}')
+            (self.main / directory).mkdir()
+            (self.main / directory / "data").write_text("untouched")
+        (self.main / ".worktreeinclude").write_text("assets/\nlocal/\n*.txt\n!secret.txt\n")
+        with (self.main / ".git/info/exclude").open("a") as stream:
+            stream.write("\nassets/\nlocal/\ncopy.txt\nsecret.txt\n.env\n")
+        for file in ("copy.txt", "secret.txt", "visible.txt", ".env"):
+            (self.main / file).write_text("source")
+        preview = self.helper("--dry-run")
+        self.assertIn("link assets", preview)
+        self.assertIn("copy copy.txt", preview)
+        self.assertNotIn("copy assets/data", preview)
+        self.assertFalse(self.tree.exists())
+        self.helper()
+        for directory in ("assets", "local"):
+            self.assertTrue((self.tree / directory).samefile(self.main / directory))
+        for file in ("secret.txt", "visible.txt", ".env"):
+            self.assertFalse((self.tree / file).exists())
+        copied = self.tree / "copy.txt"
+        self.assertFalse(copied.is_symlink())
+        self.assertEqual(copied.read_text(), "source")
+        copied.write_text("edited")
+        self.helper()
+        self.assertEqual(copied.read_text(), "edited")
+        self.assertEqual((self.main / "copy.txt").read_text(), "source")
+
+    def test_resources_refuse_redirects_broken_links_and_configuration_escape(self):
+        self.helper("--checkout-only")
+        (self.main / ".claude").mkdir()
+        config = self.main / ".claude/settings.json"
+        config.write_text('{"worktree":{"symlinkDirectories":["../escape"]}}')
+        self.helper(fails=True)
+        self.assertFalse((self.main.parent / "escape").is_symlink())
+        config.unlink()
+        (self.main / ".scratch").mkdir()
+        link = self.tree / ".scratch"
+        link.symlink_to("missing")
+        self.helper(fails=True)
+        self.assertTrue(link.is_symlink())
+        link.unlink()
+        link.mkdir()
+        self.helper(fails=True)
+        self.assertFalse(link.is_symlink())
+        link.rmdir()
+        (self.main / ".scratch").rmdir()
+        (self.main / "docs/agents").mkdir(parents=True)
+        (self.main / "docs/agents/local").write_text("private")
+        with (self.main / ".git/info/exclude").open("a") as stream:
+            stream.write("\n/docs\n")
+        outside = self.main.parent / "outside"
+        outside.mkdir()
+        (self.tree / "docs").symlink_to(outside)
+        self.helper(fails=True)
+        self.assertFalse(list(outside.iterdir()))
+
+    def test_resources_reject_unsafe_rules_before_linking_and_require_named_env(self):
+        self.helper("--checkout-only")
+        (self.main / ".scratch").mkdir()
+        (self.main / ".claude").mkdir()
+        config = self.main / ".claude/settings.json"
+        import json
+        for entry in ("../main", str(self.main), ".git", "glob*", "bad\nrule"):
+            if entry.startswith(("glob", "bad")):
+                (self.main / entry).mkdir()
+            config.write_text(json.dumps({"worktree": {"symlinkDirectories": [entry]}}))
+            self.helper(fails=True)
+            self.assertFalse((self.tree / ".scratch").exists())
+        config.unlink()
+        with (self.main / ".git/info/exclude").open("a") as stream:
+            stream.write("\n.scratch/\n.env\n.env.local\n")
+        (self.main / ".env").write_text("secret")
+        (self.main / ".env.local").write_text("explicit")
+        (self.main / ".worktreeinclude").write_text(".env*\n.env.local\n")
+        self.helper()
+        self.assertFalse((self.tree / ".env").exists())
+        self.assertEqual((self.tree / ".env.local").read_text(), "explicit")
+
+    def test_resources_unsafe_copy_cannot_create_a_checkout(self):
+        (self.main / "data").symlink_to(self.main / "file")
+        (self.main / ".worktreeinclude").write_text("data\n")
+        with (self.main / ".git/info/exclude").open("a") as stream:
+            stream.write("\ndata\n")
+        self.helper(fails=True)
+        self.assertFalse(self.tree.exists())
