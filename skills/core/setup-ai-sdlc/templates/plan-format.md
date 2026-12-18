@@ -42,6 +42,21 @@ Investigation: [investigation.md](investigation.md)
 - Open: <decision needed>
 ```
 
+### Agreeing on checks with the tickets
+
+For local decomposition, include verification in the breakdown review. For each ticket
+that needs tests, name the public interface, the behaviour to check and what it misses.
+Reuse explicit decisions in the spec. Ask for approval of the proposed checks together
+with the split and blockers. Approval of a split alone does not approve unseen checks.
+
+After approval, include a short **Verification** note in the ticket alongside its
+acceptance criteria. For example, “Approved: exercise the public export API and check
+the document text. This does not cover visual layout.” Keep the tracker template and
+the plan table unchanged. Do not infer approval from ticket status or a test command.
+
+Before writing tests, use only the approved boundaries. For missing, changed or unclear
+coverage, ask about the affected boundary first. Keep existing tickets usable as written.
+
 ### Finding and maintaining a plan
 
 Read these rules from the active repository root before each update, even for shared scratch.

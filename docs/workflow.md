@@ -58,12 +58,14 @@ feature checkout.
 ```
 /grill-with-docs <what you want, not how to build it>
 /to-spec
-/to-tickets propose a model per ticket and update PLAN.md per docs/agents/issue-tracker.md
+/to-tickets Propose models and test boundaries with the split. Follow docs/agents/issue-tracker.md for tickets and PLAN.md.
 /clear
 ```
 
-- The agent stops three times for your approval: the shared understanding, where the tests will sit, the
-  list of tickets. These are your only checkpoints, so read them carefully.
+- Review the split, dependencies and test boundaries together. Each ticket that needs tests
+  records the approved public interface and coverage under **Verification**. For example,
+  an export API test can check document text while leaving visual layout untested.
+  Workers reuse approved decisions and ask about missing or changed boundaries before testing.
 - The list of tickets comes with a model for each: Sonnet by default, Opus for a ticket that is hard to
   get right. Change it when you approve the list; it goes into `PLAN.md`.
 - You get `GLOSSARY.md` and ADRs — in git, unless the flow is personal in this project — and three kinds
@@ -85,6 +87,9 @@ after any restart or context reset.
 - For independent tickets, run `/implement-spec` with the full prompt only if the harness
   supports isolated workers. Reuse the integration tree. Only the coordinator updates the
   plan. Keep manual checks unticked and continue other eligible work.
+  Approval of test coverage does not grant shell access. For unattended runs, verify
+  workers can run the project checks in their assigned directories. If blocked, resume
+  in the existing trees with the required permissions.
 - Use Opus for coordination and review where configured and available. Fall back to the
   coordinator's model if a requested model is unavailable. Keep publication separate.
 

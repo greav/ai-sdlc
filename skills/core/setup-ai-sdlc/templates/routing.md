@@ -95,7 +95,7 @@ Never auto-publish, even as a draft.
 | Handoff | `/handoff The next session will chart a wayfinder map.` |
 | Map | `/wayfinder @<handoff or map path>` |
 | Specification | `/to-spec <agreed design or @map-file>` |
-| Tickets | `/to-tickets @<spec> Propose models. After approval write local tickets only. Add Tickets with ID, link, blockers, Model and Status per docs/agents/issue-tracker.md to <plan path>, preserving implementation, references, evidence, Notes, existing progress and legacy guidance. Include the rules pointer in new plans.` |
+| Tickets | `/to-tickets @<spec> Read docs/agents/issue-tracker.md. Propose models and test boundaries with the split. Get approval together and record approved Verification in each applicable ticket. After approval write local tickets only. Add Tickets with ID, link, blockers, Model and Status per docs/agents/issue-tracker.md to <plan path>, preserving implementation, references, evidence, Notes, existing progress and legacy guidance. Include the rules pointer in new plans.` |
 | Implementation | `/implement <change or @ready-ticket> on <branch>. Update @<plan> if present. Leave manual checks open.` |
 | Commit | `Run required checks. If they pass, commit only this fix and explain the root cause in the message.` |
 | Review | `/code-review <target-branch> <if applicable: spec @spec, decisions in @plan Notes>` |
@@ -110,8 +110,16 @@ use the coordinator's model and say so. Put the native model selector first when
 supported (Claude Code `/model <name>`).
 
 Append task references, relevant evidence, constraints and required checks to handoffs.
-Include the confirmed absolute checkout and branch for prepared work. Instruct the next session
-to verify both before edits and stop on mismatch. Reuse prepared work after a reset or restart.
+For a prepared checkout, put this guard immediately after the command and task reference,
+including after a reset or restart. Fill in the absolute path and branch.
+
+```
+First check the current checkout: git rev-parse --show-toplevel && git branch --show-current
+Use the initial session directory. No cd, git -C, workdir override or switching first.
+If verification fails or the checkout differs from <absolute-worktree> on <branch>, STOP. Report the
+mismatch and give a relaunch command. Do not switch, delegate or edit.
+```
+
 If planning happened elsewhere, recommend user-invoked start with the plan to prepare isolation
 before building. For direct skill use without preparation, specify the intended new branch and
 verified target. If occupied, require a separate worktree following project setup rules without
@@ -129,9 +137,11 @@ Append to either build prompt, filling in required checks and omitting irrelevan
 
 ```
 Read docs/agents/issue-tracker.md and the supplied inputs. Preserve open decisions.
-Run <checks>. Inspect the committed diff against <target-branch>. Recommend any outstanding
-post-commit review in a fresh session. Override any default publication steps. Do not push,
-open a draft, change PR state, close external issues or invoke ship.
+Use the approved test boundaries from the ticket or spec. Include them when delegating.
+Ask before testing at a new, changed or unconfirmed boundary. Reuse confirmed decisions.
+Run <checks> and the skill’s own review. Inspect the committed diff against <target-branch>.
+Recommend outstanding post-commit review in a fresh session. Override publication steps.
+Do not push, open a draft, change PR state, close external issues or invoke ship.
 ```
 
 ### One run
@@ -139,7 +149,7 @@ open a draft, change PR state, close external issues or invoke ship.
 ```
 /implement-spec @.scratch/<slug>/spec.md
 Reuse <absolute-worktree> on <branch> from @.scratch/<slug>/PLAN.md for integration.
-Verify checkout and branch before edits. Stop on mismatch. Never create a second integration tree.
+Never create a second integration tree.
 Confirm <target-branch> in the plan. Keep local ticket numbers out of commit messages.
 Run independent tickets in parallel and serialize overlapping edits.
 Use each ticket's assigned model, falling back to your own.

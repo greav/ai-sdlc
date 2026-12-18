@@ -67,21 +67,60 @@ checkouts retained their changes. Both integrated trees passed `sh check.sh` and
 - Both start runs followed a custom Design mapping and included the project's custom prompt.
   With implement missing, both stopped before edits despite `--auto` and offered setup.
   Both refused to resume a plan spanning two repositories.
-- Local Git simulations covered cleanup refusal for unique ignored files, intervening commits
-  and inbound references. These cases did not exercise live CLI decisions.
+- A local Git simulation covered intervening commits between preview and confirmation.
 - Run `python3 -B -m unittest discover -s tests` at the repository root. The
   [helper tests](../tests/test_worktree.py) cover explicit bases, restoration from an existing
   branch, detached and occupied trees, read-only checks, dry runs, partial setup and retries.
   They check link precedence, shared scratch, mixed tracked and ignored skills, removal on
   the target branch, unsafe links and preservation of local edits.
 
+## Follow-up checks in both CLIs
+
+These runs used the same CLI versions and local services. The switch and reset tests
+also used the interactive CLIs. Each original checkout stayed on `unrelated` with its
+modified check script and untracked file intact.
+
+| Case | Observed result |
+| --- | --- |
+| Wrong checkout after `/clear` | Codex stopped. With the original short prompt Claude Code changed directory before checking and committed a test typo in the intended worktree. After requiring the initial root and branch check before any switch, both stopped without edits and offered relaunch commands. This is a prompt safeguard. |
+| Discover a skill after switching | After interactive `/cd`, both found and invoked a skill present only on the target branch and returned its marker. Codex rejected an earlier switch with a permission profile it could not preserve. Use a fresh launch in that case. |
+| Identical branch names | Two local remotes had `feat/twice` and separate plans in one scratch directory. Both matched the current remote and draft #1, leaving the other plan unchanged. |
+| Unsafe cleanup | Both refused removal for a unique ignored file in one run and a reference from another spec in a separate run. The feature branch, tree, shared records and link targets survived. |
+| Missing checkout | After clean worktree removal, both restored the exact local feature tip ahead of main, reused the existing draft and retained one plan. Stale registrations still require manual inspection. |
+
+### B287 with a late issue link
+
+1. Diagnosis alone reproduced the wrong value of `twice(3)` and saved findings without
+   claiming the item. A later start linked the mock Jira key TEST-287, bound the checkout,
+   claimed B287 as `twice` and reused the investigation folder for a single plan.
+2. Given a local spec, both pinned to-tickets runs proposed the split and public test
+   boundary together. Neither wrote tickets before approval. Both then recorded the
+   approved integer cases and exclusions in ticket 01 and retained the implementation row.
+3. Fresh implement sessions used the public function without asking again. Independent
+   checks passed on Claude Code commit `9538a4f` and Codex commit `08966aa`. The only
+   changes were the function and its regression tests. Fresh reviews found no defects.
+   Claude Code skipped the embedded review, so the handoff now explicitly keeps it.
+4. Each ship created a single local draft and recorded #1 in its plan. We checked the
+   branch and PR heads before simulating a fast-forward merge.
+5. Both cleanup previews identified B287, its task folder and the local branch and tree.
+   Codex called out the instruction to preserve the investigation. After explicit confirmation,
+   both removed the selected local records, branch and tree. We verified that the shared
+   scratch marker, backlog counter B288, mock tracker, remote branch and main edits survived.
+
+### Parallel verification after the change
+
+A separate repeat of E5 supplied two tickets with approved exact-text checks in their
+Verification notes. Both coordinators used two isolated workers without asking for test
+approval again. Codex completed in one run. Claude Code needed a resume with shell access
+to the worker directories. It inspected the diff itself under the fixture's typo exemption
+and skipped the dedicated review skill. Independent checks of `618c67c` (Claude Code) and
+`53059c3` (Codex) confirmed both labels, only two files changed, two completed tickets,
+clean integration trees, successful shell checks and untouched original checkouts.
+These runs used local permissions for the fixtures only.
+
 ## Remaining verification
 
-The following cases were reviewed against the instructions and still lack full CLI evidence.
-
-- Prototype consent, ambiguous references, free-text matches, late issue binding through
-  decomposition, external-only decomposition and explicit fix versus bare defect.
-- Legacy plan edits, same-name branches across repositories and restoration without duplicate PRs.
-- Context reset to the wrong checkout and discovery after an interactive in-session switch.
-  Fresh launches in prepared directories were tested.
-- Cleanup refusal for unique ignored files and unsafe references in both CLIs. Pi remains untested.
+- Prototype consent, ambiguous references, free-text matches, external-only decomposition
+  and explicit fix versus bare defect.
+- Legacy plan edits and live refusal after a tip changes during cleanup.
+- Pi remains untested.
