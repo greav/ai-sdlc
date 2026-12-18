@@ -30,12 +30,11 @@ Each skill is a directory:
 
 Skills come in two kinds, one folder each, split the way mattpocock/skills splits them:
 
-- **Core skills** (`skills/core/`) are steps of the flow itself — `setup-ai-sdlc`, `ship`, `cleanup`,
-  `what-next`. Each is a workflow the user starts; they carry `disable-model-invocation: true`, so only
-  typing them runs them. `what-next` is the exception: it only answers, so it also fires on "what next?".
-  Every project using the flow gets `ship`, `cleanup` and `what-next`; `setup-ai-sdlc` is installed once
-  per machine. `what-next` holds a copy of the flow as tables of "state → command": when a route, a
-  stage or a prompt changes in the [README](../README.md), change it in `skills/core/what-next/SKILL.md` too.
+- **Core skills** (`skills/core/`) implement the workflow. Install `setup-ai-sdlc` globally
+  and `start`, `what-next`, `ship` and `cleanup` per project. Keep `start` manual in both
+  CLIs. Its [worktree helper](../skills/core/start/scripts/README.md) ships inside the skill.
+  Edit the [routing template](../skills/core/setup-ai-sdlc/templates/routing.md) for shared
+  stage choices and prompts. Both callers read the installed project copy.
 - **Guidance skills** (`skills/guidance/`) are rules for a kind of code — `sql-persistence`,
   `http-integration`. The agent loads them itself when the code fits; they hold no workflow, because the
   code they govern is written inside `/implement`'s. A project gets the ones its code needs. Both assume
@@ -44,7 +43,7 @@ Skills come in two kinds, one folder each, split the way mattpocock/skills split
   must define them in its own instructions.
 
 A rule goes in `guidance/` even when every project would want it; `core/` holds only the flow's steps.
-The folders exist only here: in a project, skills sit flat in `.claude/skills/`.
+The folders exist only here: in a project, skills sit flat in `.claude/skills/` and `.agents/skills/`.
 
 Write the description for the situation, not for the request. A core skill triggers on what the user
 asks for; a guidance skill triggers on the shape of the code being written or reviewed ("a port whose

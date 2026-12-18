@@ -11,6 +11,7 @@ Start with the [installation steps](../README.md#setting-up-a-project). See the 
 | agent instructions             | creates `CLAUDE.md` from a template       | adds only the branch and backlog rules and the guidance-skill lines |
 | `CODING_STANDARDS.md`          | creates it                                | creates it, pointing at the project's own rules                     |
 | `docs/agents/issue-tracker.md` | appends the `PLAN.md` and backlog formats | the same                                                            |
+| `docs/agents/routing.md` | installs stage choices, skill names and prompts | offers a diff and preserves declined changes |
 | `.gitignore`                   | adds `.scratch/`                          | the same; when the flow is personal, `.git/info/exclude` instead    |
 
 Afterwards it tells you what is left for you: placeholders to fill in a new `CLAUDE.md`, or instructions
@@ -33,7 +34,9 @@ CLAUDE.md or AGENTS.md           rules for writing code, plus the Agent skills b
 CODING_STANDARDS.md              pointers for the reviewer
 .gitignore                       contains .scratch/
 skills-lock.json                 written by the installer: which skills are installed, and from where
-.claude/skills/                  the skills from mattpocock/skills and from here, your guidance skills
+.agents/skills/                  project skills for Codex CLI
+.claude/skills/                  Claude Code skills, including links to the shared installation
+docs/agents/routing.md           project routes and prompts for start and what-next
 docs/agents/issue-tracker.md     how tickets are tracked, with the PLAN.md and backlog formats at the end
 docs/agents/domain.md            how the skills use the glossary and ADRs
 ```
@@ -42,8 +45,8 @@ docs/agents/domain.md            how the skills use the glossary and ADRs
 
 | Lives as long as | Files                                                                          | Where                               |
 | ---------------- | ------------------------------------------------------------------------------ | ----------------------------------- |
-| the feature      | `spec.md`, `PLAN.md`, tickets                                                  | `.scratch/<slug>/`, ignored by git  |
-| until taken on   | backlog items, `BACKLOG.md`                                                    | `.scratch/backlog/`, ignored by git |
+| the feature      | `investigation.md`, `spec.md`, `PLAN.md`, tickets                                                  | `.scratch/<slug>/`, ignored by git  |
+| until resolved   | backlog items, `BACKLOG.md`                                                    | `.scratch/backlog/`, ignored by git |
 | the project      | `CLAUDE.md`, `CODING_STANDARDS.md`, `GLOSSARY.md`, `docs/adr/`, `docs/agents/` | the project's git                   |
 | this repository  | skills, practices                                                              | here                                |
 
@@ -68,17 +71,16 @@ skills and instructions from disk without adding them to version control.
   git: the branch and backlog rules, the guidance-skill lines, and the `## Agent skills` block, which the
   setup moves out of the shared file after `/setup-matt-pocock-skills` writes it there. There is no
   `AGENTS.local.md`: with only `AGENTS.md`, `CLAUDE.local.md` starts with the line `@AGENTS.md`.
-- **`.worktreeinclude` copies the glossary, the ADRs, `docs/agents/` and `CODING_STANDARDS.md`** into the
-  working copy of each subagent `/implement-spec` starts. The rules and the skills reach a subagent
-  without it.
-- **`/ship` writes the glossary and ADRs but does not commit them.**
+- **Prepare each checkout.** The [helper](../skills/core/start/scripts/README.md) honors
+  `.worktreeinclude` and configured directory links. It shares the original scratch directory,
+  keeps tracked team files and links individual personal skills. Verify worker access before edits.
+- Keep private glossary and ADR changes local. Copy any useful updates back from private
+  worktree copies before cleanup.
 
 What this costs:
 
 - No history of the glossary, the ADRs or the rules. A fresh clone or another machine needs the setup
   again, and `git clean -x` removes all of it.
-- A change a subagent makes to the glossary or an ADR in its working copy is lost when its branch is
-  merged.
 - Re-running `/setup-matt-pocock-skills` writes the `## Agent skills` block into the shared file again.
   Run `/setup-ai-sdlc` after it to move the block back.
 
