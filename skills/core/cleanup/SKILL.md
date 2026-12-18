@@ -1,52 +1,81 @@
 ---
 name: cleanup
-description: >-
-  Remove what a merged piece of work left behind: switch to the default branch, update it, delete the
-  feature branch, its `.scratch/<slug>/` folder if it has one, and the backlog items it finished. Refuses
-  while the PR is open, closed unmerged, or missing. Run after the merge of a PR opened by `/ship`.
+description: On explicit request, verify one merged task, preview removals and wait for confirmation before cleaning up its checkout, branches and records.
 disable-model-invocation: true
 ---
 
-# Clean up after a merge
+# Clean up one merged task
 
-`.scratch/` is ignored by git, so deleting it cannot be undone, and a branch deleted by force is gone with
-any commit that was only on it. Every step below exists to make sure nothing is lost.
+Start from either checkout. Read project instructions and `docs/agents/issue-tracker.md` in
+the active repository. Keep discovery read-only. On uncertainty stop and explain what must
+be verified. Never switch or pull the main checkout to remove a separate tree.
 
-"PR" here means whatever the project's hosting service calls a request to merge a branch: a pull request
-on GitHub, a merge request on GitLab. Use the command-line tool for the service the remote points at.
+## Resolve the task and leave its checkout
 
-## Find the feature
+1. Inspect `git worktree list --porcelain`, the actual root, branch, repository and remotes.
+   Identify the main checkout and real shared scratch root. Use the explicit backlog ID,
+   external issue key, slug or current feature. From main without a clear task, ask.
+2. Follow exact links and claims. Match plans by repository and branch first, then explicit
+   links and unambiguous legacy `Branch:` headers or slug claims. A standalone fix may have
+   no plan. Ignore same-name branches and records in other repositories. A tracker key or
+   branch suffix alone cannot establish ownership. Ask on competing matches. Stop on a
+   multi-repository plan and preserve its records and claims.
+3. Move the actual session to the main checkout before removal. If it is inside a candidate
+   path and cannot move natively, stop with an exact directory switch or relaunch command and
+   continuation naming the repository, task, branch and remaining checks. A shell subprocess
+   changing directories does not move the session. Verify the session location after switching.
+   Never remove the main or active checkout or a branch still checked out elsewhere.
 
-1. **The slug comes from the branch** `<type>/<slug>`. If the default branch is checked out, list the local
-   feature branches and the folders in `.scratch/`, and ask which one; never pick one yourself.
-1. **See whether the work has a folder.** `.scratch/<slug>/` exists for work done with a plan and is absent
-   for work done without one. Both are fine; only the branch is always there.
+## Prove that removal is safe
 
-## Prove the work is in the default branch
+- Fetch the exact target without updating any checkout. Use the host integration to verify
+  the merged PR, source and target repositories and branches, original PR head commit and
+  merge result on the target. Stop for open, closed-unmerged, missing, ambiguous or unavailable
+  evidence. Compare local feature tip and checkout HEAD with the recorded PR head, **including
+  for squash merges**. The squash commit is a different object. Verify the host's merge result
+  is in the target history. Stop on mismatch or unique work. Inspect any remaining remote
+  source tip separately. Never infer a merge from an absent branch.
+- Inspect the selected checkout, not unrelated edits in main. Check staged, unstaged, untracked
+  and submodule changes (`git status --porcelain --untracked-files=all --ignore-submodules=none`).
+  Inventory ignored files separately (`git ls-files -z --others --ignored --exclude-standard`)
+  and inspect hidden directories, nested repositories and links without following them.
+  Stop for changes, unique ignored data, inaccessible files, uncertain copies, broken or
+  unsafe links, worktree locks, ongoing Git operations or signs of another active session.
+  Distinguish verified shared links and identical disposable copies from local-only data.
+  Ensure no retained link target lives inside the removal set.
+- Independently verify exclusive ownership of documents. Inspect the exact task folder and
+  backlog rows whose `Taken by` matches its stable slug. Verify resolved items against the
+  merged change and acceptance evidence. Keep unresolved items and propose releasing them.
+  Search outside the removal set for inbound links, relative paths, dependencies and references
+  to affected records in shared scratch and project docs. Preserve shared or referenced records.
+  Stop on uncertain ownership or if removal would break references. Never traverse a task
+  folder symlink to delete its target.
 
-3. **The PR for the branch is merged.** Look it up on the hosting service by its head branch. Open, closed
-   without merging, no PR at all, or no way to ask the service: stop and report. Work abandoned on purpose
-   is the user's to clean up by hand.
-1. **The local branch holds nothing the PR did not.** Its tip must equal the PR's head commit. If the local
-   branch has commits beyond it, stop: they were never merged.
-1. **The working tree is clean.** Stop and show any uncommitted change.
+## Preview once and wait
 
-## Delete, with confirmation
+Present one concrete preview identifying the repository, merged PR, verified commits, exact
+checkout paths, ignored entries, links and retained targets, branches, task files, backlog
+rows and files to remove or release, and everything relevant to retain. Preserve remote branches
+under retention rules. When policy is silent, retain by default unless the user explicitly
+opts into deletion. Only include a permitted remote deletion for the verified source tip.
+Ask for explicit confirmation of this preview and wait. On refusal or cancellation change
+nothing. A cleanup invocation alone is not confirmation.
 
-6. **See whether anything else still reads the folder.** Search the rest of `.scratch/` for the path
-   `.scratch/<slug>/`: a handoff or another feature's plan may point at this spec or plan instead of
-   repeating it. Name every file that does, and say that its pointers will break.
-1. **Find the backlog items this work took on**: the rows of `.scratch/backlog/BACKLOG.md` whose
-   `Taken by` is the slug. Ask about each whether this work finished it.
-1. **Show exactly what will be removed** — the local branch, the remote branch if it still exists, the
-   `.scratch/<slug>/` folder with its files if there is one, and the backlog items the user called
-   finished — and wait for the user to confirm.
-1. **Switch to the default branch and update it** with a fast-forward-only pull.
-1. **Delete `.scratch/<slug>/` if it exists, and nothing else in `.scratch/` but the next step's backlog
-   items.** Other folders belong to other features.
-1. **Settle the backlog items from step 7.** Delete each finished one, its file and its row. Set
-   `Taken by` back to `—` for the others; they wait for the next piece of work.
-1. **Delete the local branch by force** once step 4 has passed: a squash merge leaves its commits
-   unreachable from the default branch, so a safe delete always refuses.
-1. **Delete the remote branch only if it still exists**, then prune remote-tracking references.
-1. **Report what was removed.**
+## After confirmation
+
+1. Repeat the checks and compare against the preview, including session location, host state,
+   refs, working files, ignored contents, links, shared records, claims and references. If
+   anything material changed, stop without removal. A stale confirmation cannot be reused.
+2. From main remove only the confirmed linked tree with `git worktree remove` without force.
+   Never follow links or delete their targets. Recheck retained targets and branch ownership.
+   Delete only the confirmed local feature branch. Prefer safe deletion. If squash ancestry
+   prevents it, reverify the exact PR head and merged result, then use a guarded deletion
+   `git update-ref -d "refs/heads/<branch>" "<verified-head>"` only for that unchecked-out branch.
+3. Delete a remote branch only if included and confirmed. Verify repository and tip again
+   and require a conditional deletion matching that tip. Never prune unrelated refs.
+4. Re-read shared files before targeted edits. Remove only confirmed exclusively owned task
+   files and their empty task directory. Keep the shared scratch root. Remove confirmed resolved
+   backlog files with their rows. Release confirmed unfinished claims to `—` without changing
+   their files, priority, order or numbering. Preserve other claims and concurrent edits.
+5. Verify the result including retained paths and refs. On any failure stop immediately.
+   Report what changed, what remains and any partial completion.
