@@ -25,9 +25,11 @@ restoring it via setup-ai-sdlc in the active CLI. Do not invent defaults.
   Implementation row or explicit links before falling back to legacy branch and slug conventions.
 - **The work's folder.** Check `investigation.md` for evidence. Which of `map.md`, `spec.md`, `PLAN.md` exist. In `PLAN.md`: each ticket's
   status, any legacy `Branch:` line, and Notes marked `Open:`. In `map.md`: whether questions are still open.
-- **Git.** Check the working tree and PR status. When needed, resolve `<target-branch>` from the PR base, the user's
-  stated target, plan Notes or project rules. For a stacked PR use its immediate base. If unclear or
-  conflicting, ask. Compare commits against the target and use its actual name in review commands.
+- **Git.** Check the working tree and PR status. Use the matching PR base (the immediate base for a
+  stacked PR). Before a PR exists, resolve `<target-branch>` from explicit intent, the matching
+  Implementation row's `Target`, legacy plan Notes, project rules, then the remote default.
+  Skip missing values and dashes. Ask about conflicts or uncertainty before comparing commits.
+  Use the resolved branch in review commands.
 - **The project.** `docs/agents/issue-tracker.md` missing means the flow is not set up. Whether there is
   any product code yet, beyond the files the setup wrote. In `.scratch/backlog/BACKLOG.md`, if there is
   one, the next piece of work is the first eligible row in priority order.

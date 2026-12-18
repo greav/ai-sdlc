@@ -335,3 +335,90 @@ class CheckoutTest(unittest.TestCase):
         self.helper("--check")
         self.assertTrue((self.tree / ".claude/rules/local.md").samefile(root / "local.md"))
         self.assertFalse((self.tree / ".claude/rules/team.md").exists())
+
+    def test_ignored_alias_follows_target_team_skill_and_skips_removed_skill(self):
+        for name in ("team", "removed"):
+            skill = self.main / ".agents/skills" / name
+            skill.mkdir(parents=True)
+            (skill / "SKILL.md").write_text("main")
+        git(self.main, "add", "-f", ".agents")
+        git(self.main, "commit", "-qm", "team skills")
+        git(self.main, "branch", "task")
+        self.helper("--checkout-only")
+        git(self.tree, "rm", "-qr", ".agents/skills/removed")
+        (self.tree / ".agents/skills/team/SKILL.md").write_text("target")
+        git(self.tree, "commit", "-qam", "target skills")
+        aliases = self.main / ".claude/skills"
+        aliases.mkdir(parents=True)
+        for name in ("team", "removed"):
+            (aliases / name).symlink_to("../../.agents/skills/" + name)
+        with (self.main / ".git/info/exclude").open("a") as f:
+            f.write("\n/.claude/skills/\n")
+        git(self.main, "worktree", "remove", self.tree)
+        self.assertIn("checkout-local .agents/skills/team", self.helper("--dry-run"))
+        self.helper()
+        self.helper("--check")
+        self.assertFalse(os.path.lexists(self.tree / ".claude/skills/removed"))
+        alias = self.tree / ".claude/skills/team"
+        self.assertTrue(alias.samefile(self.tree / ".agents/skills/team"))
+        self.assertEqual((alias / "SKILL.md").read_text(), "target")
+        removed = alias.parent / "removed"
+        removed.symlink_to(aliases / "removed")
+        self.helper("--check", fails=True)
+        self.helper(fails=True)
+        self.assertTrue(removed.samefile(aliases / "removed"))
+        removed.unlink()
+        alias.unlink()
+        alias.symlink_to(aliases / "team")
+        for flags in (("--check",), ()):
+            self.helper(*flags, fails=True)
+        self.assertTrue(alias.samefile(aliases / "team"))
+
+    def test_locked_detached_and_attached_worktrees_are_not_reused(self):
+        git(self.main, "worktree", "add", "-q", "--detach", self.tree, "base")
+        for attached in (False, True):
+            if attached:
+                git(self.tree, "switch", "-qc", "task")
+            git(self.main, "worktree", "lock", "--reason", "reserved", self.tree)
+            for flags in (("--dry-run",), ("--check",), ("--checkout-only",), ()):
+                self.helper(*flags, fails=True)
+            self.assertEqual(git(self.tree, "branch", "--show-current"), "task" if attached else "")
+            git(self.main, "worktree", "unlock", self.tree)
+
+    def test_clean_unfinished_merge_blocks_reuse(self):
+        self.helper()
+        git(self.tree, "merge", "-q", "--no-ff", "--no-commit", "triage")
+        self.assertFalse(git(self.tree, "status", "--porcelain"))
+        for flags in (("--dry-run",), ("--check",), ()):
+            self.helper(*flags, fails=True)
+        self.assertEqual(git(self.tree, "rev-parse", "MERGE_HEAD"),
+                         git(self.main, "rev-parse", "triage"))
+
+    def test_nonignored_resource_blocks_preview_and_creation(self):
+        (self.main / "CLAUDE.local.md").write_text("personal")
+        exclude = self.main / ".git/info/exclude"
+        before = exclude.read_bytes()
+        for flags in (("--dry-run",), ()):
+            self.helper(*flags, path=".worktrees/task", fails=True)
+            self.assertFalse((self.main / ".worktrees").exists())
+            self.assertFalse(git(self.main, "branch", "--list", "task"))
+            self.assertEqual(exclude.read_bytes(), before)
+
+    def test_exclusions_are_safe_and_deduplicated_across_worktrees(self):
+        exclude = self.main / ".git/info/exclude"
+        before = exclude.read_bytes()
+        exclude.unlink()
+        external = self.main.parent / "external"
+        external.write_bytes(before)
+        exclude.symlink_to(external)
+        self.helper("--dry-run", path=".worktrees/task", fails=True)
+        self.helper(path=".worktrees/task", fails=True)
+        self.assertEqual(external.read_bytes(), before)
+        exclude.unlink()
+        exclude.write_bytes(before + b"\n.scratch/\n")
+        (self.main / ".scratch").mkdir()
+        for branch in ("one", "two"):
+            self.helper(path=".worktrees/" + branch, branch=branch)
+        lines = exclude.read_text().splitlines()
+        for rule in ("/.worktrees/", "/.scratch"):
+            self.assertEqual(lines.count(rule), 1)

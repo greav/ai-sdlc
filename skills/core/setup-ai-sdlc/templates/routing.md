@@ -137,6 +137,8 @@ Append to either build prompt, filling in required checks and omitting irrelevan
 
 ```
 Read docs/agents/issue-tracker.md and the supplied inputs. Preserve open decisions.
+After checkout verification, complete any required pending issue binding there before edits.
+Reuse a matching binding. Stop if a required binding fails or conflicts.
 Use the approved test boundaries from the ticket or spec. Include them when delegating.
 Ask before testing at a new, changed or unconfirmed boundary. Reuse confirmed decisions.
 Run <checks> and the skill’s own review. Inspect the committed diff against <target-branch>.

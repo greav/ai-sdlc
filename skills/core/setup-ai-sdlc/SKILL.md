@@ -97,11 +97,17 @@ Read what is there; assume nothing.
 
 - **Git.** Is the project a git repository. If not, stop: tell the user to run `git init` and start
   again.
-- **Installed skills.** `skills-lock.json` lists each skill with its source and, when one was given, its
-  `ref`. A skill from mattpocock/skills is current only when its `ref` is the pinned commit; one with no
-  `ref` or another one is not. Note which of the skills above are missing or not current, and whether
-  `.claude/skills/` existed before setup. Check both it and `.agents/skills/` for actual skill
-  files and broken links. A lock entry alone does not establish availability.
+- **The mode**, shared or personal, as above. Check whether Git tracks `skills-lock.json`.
+- **Installed skills.** Check both `.claude/skills/` and `.agents/skills/` for actual files
+  and broken links. Record whether the Claude root existed before setup.
+  - In personal mode with a tracked `skills-lock.json`, the team lockfile cannot establish
+    personal versions. For personal Matt skills, compare installed contents with a temporary
+    snapshot of the pinned commit outside the project. Compare complete skill directories
+    through their root links, including scripts and policies. Skip unchanged skills even
+    without a lock entry. Report missing or differing skills for approval. If comparison
+    fails, report an unknown version and defer replacement. Never replace tracked team skills.
+  - Otherwise a Matt skill is current only if installed and its `skills-lock.json` source
+    is mattpocock/skills with the pinned `ref`. Report missing or outdated skills.
 - **The ai-sdlc source.** An ai-sdlc skill comes from `greav/ai-sdlc` or from a local folder: for the
   project's skills `skills-lock.json` says which, for this one the `source` that
   `npx -y skills@latest list -g --json` gives for `setup-ai-sdlc`. Make a shallow clone of the repository
@@ -115,7 +121,6 @@ Read what is there; assume nothing.
 - **A project copy of `setup-ai-sdlc`.** If `.claude/skills/setup-ai-sdlc/` exists, it is a leftover
   from before this skill was installed globally.
 - **Matt's setup.** It has run when `docs/agents/issue-tracker.md` exists.
-- **The mode**, shared or personal, as above.
 - **Agent instructions.** `CLAUDE.md`, `AGENTS.md` and `CLAUDE.local.md` at the project root, and any file
   one of them imports. Do they say how branches are named, and where work found outside the plan goes? Do they name
   the checks required before a change is done?
@@ -177,8 +182,8 @@ taking the template's text would undo it.
 Only after the user confirms.
 
 Before any project writes in personal mode, check whether Git tracks `skills-lock.json`.
-If tracked, run all skill add commands in an isolated temporary project outside this repository
-using absolute paths for local sources. Inspect the staged result. Install only approved personal
+If tracked, stage only approved additions and updates in an isolated temporary project
+outside this repository. Use absolute paths for local sources. Inspect the staged result. Install only approved personal
 skill directories into ignored destinations, preserving relative links between the two skill
 roots and leaving no links into the temporary project. Never copy the temporary lockfile or
 run add, update or remove against the real project in this case. Leave any project copy of

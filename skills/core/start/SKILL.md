@@ -100,19 +100,23 @@ switch. Leave worker creation and merging to the one-run coordinator.
    Use only needed dependencies. No implicit secret copies, costly jobs or shared services.
    Verify access to assigned inputs and resolve relative instruction imports from their actual
    locations in the target, including nested references outside the helper's supported paths.
-   Report missing or inaccessible imports and stop before edits until resolved. Bind any required
-   issue in the intended worktree.
+   Report missing or inaccessible imports and stop before edits until resolved.
 4. Switch the actual session natively when possible (e.g. EnterWorktree). A shell subprocess
    changing directory does not switch sessions. If the user must switch, stop and offer
    `/cd <absolute-worktree>` in an idle CLI that supports it. If switching fails (including
    a permission profile conflict) or skills disappear, offer a fresh launch before reinstalling:
    `codex -C '<absolute-worktree>'` or `cd '<absolute-worktree>' && claude`. Keep permissions
    intact. Include a continuation with task, route, evidence, constraints, expected root
-   and branch, checks and remaining steps. Reuse the prepared tree.
+   and branch, checks, remaining steps and any pending binding (issue key and project procedure).
+   Reuse the prepared tree.
    Only an explicit user choice permits working via absolute paths from the original session.
 5. Before edits, including after a restart, verify the real session location, Git root and
    branch, write permissions, applicable instructions and required skills. Stop on mismatch.
-   Skip repeated setup when already verified.
+   For explicitly authorized per-command work, verify the same details in the assigned
+   directory. Skip repeated setup when already verified.
+6. Bind the confirmed issue only if required, in that verified worktree before implementation.
+   Check for an existing binding first. Reuse a match and stop on a conflict. If verification
+   or binding fails, report what remains blocked.
 
 ## Investigation and diagnosis
 
