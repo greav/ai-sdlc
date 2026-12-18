@@ -4,7 +4,7 @@ Work found along the way that no feature's plan covers — an idea, a bug, a tas
 `.scratch/backlog/` until the user takes it on: one file per item, plus the index
 `.scratch/backlog/BACKLOG.md`. `.scratch/` is ignored by git, so the backlog lives only on this machine.
 
-An item is `.scratch/backlog/<slug>.md`; its number, such as `B42`, is in the index only. The tickets a
+An item is `.scratch/backlog/<slug>.md`; look up its number, such as `B42`, in the index. The tickets a
 feature cuts from it get numbers of their own. Write it so a session that never saw the work it came from
 can act on it:
 
@@ -26,8 +26,8 @@ The user's own idea, not yet thought through, needs only the title, **What:** �
 in their words — and **From:** `idea, <date>`. Leave out **Blocked by:** and the criteria rather than
 guess them: the interview that takes the idea on settles them.
 
-The index lists every item. The next to take on is the first `high` row from the top that is not taken;
-when there is none, the first `—` row. A `low` row waits until the user asks for it. The first item added
+The index lists every item. Skip blocked or claimed items. Choose the first eligible `high` row,
+otherwise the first eligible `—` row. A `low` row waits until the user asks for it. The first item added
 creates the index:
 
 ```markdown
@@ -51,10 +51,15 @@ Next number: B2
 - Before adding an item, look for one about the same thing. The same work: add the finding under that
   item's `## Comments` instead. Close but different: add each one's number to the other's `Related:`.
 - Detail lives in the item's file; the row holds only the number, the link, the priority and one line.
-- An item taken on stays where it is: its row's `Taken by` gets the slug of the work, `<type>/<slug>`
-  without the type. When an item is taken on, name the items in its `Related:` and ask whether the work
-  takes them on too. `/cleanup` asks about it after that work is merged; an item finished is deleted, one
-  not finished goes back to `—`.
+- Before taking an item, name its Related items and ask which to include, if any. Keep independent
+  outcomes separate. When creating or adopting the first work branch, including for diagnosis,
+  re-read the index and check for competing claims. Set `Taken by` on each agreed row to the
+  stable plan slug and record its ID in that plan. This applies to direct skill use too.
+  Verify the claim on resume. Never overwrite another claim. Keep it through pauses, branch
+  renames and late issue binding. Reading and saved findings alone leave an item unclaimed.
+  During confirmed cleanup remove resolved items with their rows and release unfinished ones to `—`.
+- Record confirmed external IDs on existing items and plans using `External issue:` or the project's
+  field. Never copy descriptions or create a backlog entry just because an issue exists.
 - An item the user drops is deleted with its row.
 - A new finding about an item goes under a `## Comments` heading at the bottom of its file, dated.
 - An index without the `#` or `Priority` column, or with a `From` column, comes from an earlier version:

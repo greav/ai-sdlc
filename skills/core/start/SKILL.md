@@ -10,11 +10,45 @@ Use the user's arguments or a clear task from this conversation. If unclear, ask
 Respect scope limits and project gates. Read project instructions and `docs/agents/routing.md`
 from the project root. If the guide is missing, recommend setup-ai-sdlc and stop.
 
-Inspect relevant code, tests, history and existing work before choosing the guide's route.
+## Resolve one outcome
+
+Read `docs/agents/issue-tracker.md` from the active repository root for plan lookup, backlog
+and maintenance rules. Interpret natural language and hints such as `--diagnose`. Explicit limits
+win over `--auto`. Clarify contradictory instructions first.
+
+- Resolve backlog IDs through `.scratch/backlog/BACKLOG.md`. For `next`, scan eligible rows
+  in priority order, checking blockers and claims as you go. Report if none qualify. For
+  explicit IDs check dependencies, claims and Related items before taking work.
+- Resolve tracker IDs and URLs via the project integration. If unavailable, immediately state
+  what could not be verified, what can continue locally and what is blocked. Continue permitted
+  local work only. Never infer absence or create duplicates. If a required issue is genuinely
+  missing, suggest candidates and let the user choose or approve creation. Respect project
+  ordering and approval gates. No automatic transitions or external subtasks.
+- Follow exact links from item, issue, plan, ticket, investigation or spec to relevant records
+  and Git work. Search narrowly. A shared issue key alone cannot identify a task. Confirm
+  multiple references describe one outcome before claiming. For independent tasks suggest
+  separate sessions and ask which to start. For another required repository report the
+  dependency and ask whether a separately verifiable local task can proceed.
+
+Use tracker requirements, agreed spec, plan decisions, investigation evidence and backlog
+context within the requested scope. Ask about material conflicts. Inspect code, tests and history.
 For free text check titles, summaries and branches for duplicates. Ask before equating similar
 work. Leave read-only questions in place. Show the task, route, reason, target and worktree
 when known. Proceed without routine approval. Use the guide's native prompts and model rules.
-Only Direct implements here. Respect manual skill restrictions and never invoke start yourself.
+Only Direct implements here without a specialist skill. Respect manual skill restrictions and never invoke start yourself.
+
+## Resume before creating anything
+
+Apply the tracker document's repository and branch lookup rules. Verify claims, worktrees,
+commits and actual PR status. Resume at the last verified stage. For merged work offer Cleanup,
+clarifying the issue link if symptoms persist. Preserve dirty or occupied trees and ask about
+uncertain ownership or interrupted work. Never restart workers automatically.
+
+Reuse the existing checkout. Restore a missing one only from the verified existing branch
+using its current tip for the helper base. Never recreate it from today's target or silently
+replace a missing branch. Reuse the stable scratch folder even after late issue binding.
+Record confirmed issue IDs on existing items and plans when linked, including on resume.
+An external issue alone creates neither a backlog item nor a plan.
 
 ## Prepare for edits
 
@@ -28,12 +62,16 @@ Only Direct implements here. Respect manual skill restrictions and never invoke 
    history and ownership. Reuse a clean unclaimed pre-created checkout (even detached) only
    at the expected location and tip. Stop on unexpected commits, edits or occupancy.
    Never reset, stash or switch the original checkout to make room.
-3. Prefer native creation if it honors the exact base, path and branch. Otherwise run the
+3. If records are needed ensure the main checkout's ignored `.scratch/` exists before linking.
+   Prefer native creation if it honors the exact base, path and branch. Otherwise run the
    bundled helper from the original checkout with actual quoted values:
 
    ```sh
    python3 "<absolute-installed-start-directory>/scripts/worktree.py" --base "<commit>" --branch "<branch>" --path "<absolute-worktree>"
    ```
+
+   As soon as the work branch exists or is adopted, follow the backlog rules to recheck
+   and claim agreed backlog items with one minimal plan. Stop on competing claims.
 
    If project setup is required first, use its creation mechanism or add `--checkout-only`
    for Git creation, then run project setup in the target. Run the normal helper to fill
@@ -50,6 +88,16 @@ Only Direct implements here. Respect manual skill restrictions and never invoke 
 5. Before edits, including after a restart, verify the real session location, Git root and
    branch, write permissions, applicable instructions and required skills. Stop on mismatch.
    Skip repeated setup when already verified.
+
+## Investigation and diagnosis
+
+Follow the guide's scope and stopping rules. Isolate instrumentation before writing probes.
+For diagnosis use the selected skill within scope or investigate directly if necessary
+to avoid an unintended fix. For an authorized full cycle include a regression test, fix and
+verification. Always remove temporary probes, preserving unrelated edits. Report evidence,
+cause or remaining uncertainty. Save useful findings per tracker rules in shared scratch.
+Reading or saving findings alone needs no branch or claim. Reassess on material discoveries.
+After exploration or diagnosis, continue only when requested or permitted by `--auto`.
 
 ## Direct
 

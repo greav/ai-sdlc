@@ -220,7 +220,7 @@ In personal mode, what this part adds to an existing shared file goes into `CLAU
   leave everything else as it is.
 - The project already names its branches some other way — in its instructions or in a skill of its own:
   keep its rule. Add a `## Branches` section only if nothing says that a branch is `<type>/<slug>` and
-  that the slug is the name of the work's folder in `.scratch/`; then add just that.
+  explains how to choose the initial slug. Keep existing scratch names stable.
 - The project already says where work found outside the plan goes: keep its rule. Add the `## Backlog`
   section only if nothing does.
 - A Python project whose instructions name no tool for installing and running: add the sections of
@@ -249,8 +249,11 @@ a second guide, add a pointer to agent instructions or alter upstream skills to 
 
 **`docs/agents/issue-tracker.md`**
 
-- The tracker is not local markdown: write nothing here. Tell the user that `PLAN.md` and the `.scratch/`
-  layout assume the local tracker.
+- Keep external tracker rules intact. These sections govern local records only. In personal
+  mode with a tracked file, leave it untouched and report any missing or outdated sections.
+- Compare and replace whole accepted sections only, including nested headings and fenced
+  examples. Headings inside code fences never delimit a section. Preserve declined sections,
+  existing plans and backlog data. Never append a duplicate on upgrade.
 - No `## Feature plan` section: append `templates/plan-format.md` to the end of the file.
 - No `## Backlog` section: append `templates/backlog-format.md` to the end of the file.
 

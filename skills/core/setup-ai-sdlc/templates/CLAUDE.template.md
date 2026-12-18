@@ -10,7 +10,7 @@
 
 Name a branch `<type>/<slug>`: type is `feat`, `fix`, `refactor`, `docs`, `test` or `chore`; the slug is a
 few lowercase words joined by hyphens, in the glossary's terms. When the work has a folder in `.scratch/`,
-the slug is that folder's name. A single ticket may be built on a short-lived branch of its own, which is
+use its name as the initial slug. Keep the folder stable on rename. A single ticket may be built on a short-lived branch of its own, which is
 merged into the feature's branch and then deleted. Never commit feature work to the default branch.
 
 ## Backlog

@@ -1,16 +1,35 @@
 ## Feature plan
 
-Alongside its tickets, every feature folder holds `.scratch/<feature-slug>/PLAN.md`: the one place that says
-which tickets are done. Each build session starts from it, and `/ship` reads it to decide whether the
-feature is finished.
+Use one `.scratch/<slug>/PLAN.md` for a backlog claim, decomposition or decisions and state
+needed after a restart. Keep the slug unique across shared scratch and stable across branch
+renames and late issue binding. Reuse the investigation folder. Reading an issue, preliminary
+discussion and a small standalone fix recoverable from Git need no plan.
 
-`/to-tickets` writes it once the ticket files exist, exactly in this shape — the rules at the end are part
-of the file, so a session that opens it knows how to keep it:
+Save useful findings alone in `.scratch/<slug>/investigation.md` with source IDs, evidence,
+reproduction, cause or uncertainty, options and open questions as applicable. Link from an
+existing plan. For a preliminary backlog finding a dated item comment can suffice.
+
+Start new plans with the title and pointer below. Omit absent references and empty sections.
+Include one Implementation row once the repository is known. Use a stable, unambiguous repository
+ID across worktrees and `—` for missing cells. Add Tickets only on decomposition.
 
 ```markdown
 # <Feature title>
 
-Branch: `<type>/<feature-slug>` · Spec: [spec.md](spec.md)
+Follow the plan maintenance rules in `docs/agents/issue-tracker.md`.
+
+Backlog: B287
+External issue: TEAM-123
+Spec: [spec.md](spec.md)
+Investigation: [investigation.md](investigation.md)
+
+## Implementation
+
+| Repository | Branch | Target | PR |
+| --- | --- | --- | --- |
+| org/repo | fix/example | main | — |
+
+## Tickets
 
 | #  | Ticket                         | Blocked by | Model  | Status |
 | -- | ------------------------------ | ---------- | ------ | ------ |
@@ -19,20 +38,29 @@ Branch: `<type>/<feature-slug>` · Spec: [spec.md](spec.md)
 
 ## Notes
 
-## How to keep this plan
-
-- Status is `todo`, `in-progress` or `done`. Set `in-progress` when you start a ticket and `done` once its
-  commit lands; tick the ticket's acceptance criteria in its own file.
-- The next ticket is the first `todo` whose blockers are all `done` or wait only for the user's checks.
-- Model is the one the ticket is built on: `sonnet` by default, `opus` for a ticket that is hard to get
-  right — vague requirements, a change across many modules, concurrency, subtle domain logic.
-  `/to-tickets` proposes it with the list of tickets; the user may change it at any time.
-- A ticket with a check only the user can do, such as granting a permission or trying a real device, stays
-  `in-progress` after its commit lands, until the user has done the check. A check the user drops is
-  removed from the ticket and noted here with what it leaves unverified.
-- Notes hold what a later session must know and the code does not show: a deviation from the spec, a seam
-  that moved, a change made after the review. Not a log of what happened.
-- A question waiting for the user's decision goes into the Notes, marked `Open:`, and stays there until it
-  is answered. A question left only in the chat is lost with the session.
-- Ticket files keep the `Status:` line `/to-tickets` wrote; progress is tracked here only.
+- Open: <decision needed>
 ```
+
+### Finding and maintaining a plan
+
+Read these rules from the active repository root before each update, even for shared scratch.
+Match repository and branch first, then explicit links, then unambiguous legacy `Branch:`
+headers or slug claims. Keep inline guidance and tables without a Tickets heading usable
+without migration. Ask about collisions. Skip other repositories. Report multi-repository
+plans as unsupported and preserve them and their claims. All tickets inherit one repository.
+Verify progress and merge state with Git and the PR host. Missing branches, unavailable hosts
+and absent ticket tables prove no completion.
+
+- Re-read shared files before targeted edits. Coordinate changes to the same entry and reconcile
+  concurrent edits. Preserve implementation details, links, Notes and existing ticket IDs, paths,
+  blockers, models and progress when adding tickets.
+- The single-ticket agent or coordinator updates progress here. Workers report changes, tests,
+  checks and decisions to the coordinator. Keep ticket file Status lines unchanged. Tick acceptance
+  criteria there. Start as `todo`, set `in-progress` on start and `done` only after integration
+  and verification. Keep outstanding manual checks unticked and tickets in progress. Record waived
+  checks and remaining uncertainty in Notes.
+- Continue with the first todo ticket whose blockers are done or await only manual checks.
+  During decomposition propose sonnet by default or opus for difficult tickets (unclear requirements,
+  cross-module changes, concurrency, subtle domain logic). The user may override assignments.
+- Keep durable decisions, deviations and unresolved questions marked `Open:` in Notes. Resolve
+  them when answered. Omit activity logs and derived status.
