@@ -1,6 +1,9 @@
 """Create or inspect one linked checkout from within the same repository."""
 
 import argparse
+import json
+import os
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -12,6 +15,140 @@ def git(root, *args):
     if result.returncode:
         raise ValueError(result.stderr.strip() or f"git {args[0]} failed in {root}: {args[1:]}")
     return result.stdout.rstrip("\n")
+
+
+def paths(root, *args):
+    return {Path(p) for p in git(root, *args).split("\0") if p}
+
+
+def resources(main, target_files):
+    tracked = paths(main, "ls-files", "-z")
+    owned = tracked | target_files
+    occupied = owned | {parent for item in owned for parent in item.parents}
+    links = set()
+    scratch = Path(".scratch")
+    if (main / scratch).exists() or (main / scratch).is_symlink():
+        links.add(scratch)
+    for name in ("settings.json", "settings.local.json"):
+        config = main / ".claude" / name
+        if not config.exists():
+            continue
+        settings = json.loads(config.read_text())
+        if not isinstance(settings, dict) or not isinstance(settings.get("worktree", {}), dict):
+            raise ValueError(f"Invalid worktree configuration in {config}")
+        entries = settings.get("worktree", {}).get("symlinkDirectories", [])
+        if not isinstance(entries, list) or not all(isinstance(p, str) for p in entries):
+            raise ValueError(f"Invalid symlinkDirectories in {config}")
+        for entry in entries:
+            rel = Path(entry)
+            if (not rel.parts or rel.is_absolute() or ".." in rel.parts or ".git" in rel.parts
+                    or not (main / rel).is_dir()):
+                raise ValueError(f"Unsafe or missing directory in {config}: {entry}")
+            links.add(rel)
+
+    for root in (".agents", ".claude", ".pi", ".codex"):
+        folder = main / root / "skills"
+        if folder.is_dir():
+            for item in folder.iterdir():
+                rel = item.relative_to(main)
+                if (item.is_dir() or item.is_symlink()) and rel not in occupied:
+                    links.add(rel)
+
+    copies = set()
+    include = main / ".worktreeinclude"
+    if include.exists():
+        ignored = paths(main, "ls-files", "-z", "-oi", "--exclude-standard")
+        selected = paths(main, "ls-files", "-z", "-oi", f"--exclude-from={include}")
+        named = {line.lstrip("/") for line in include.read_text().splitlines()}
+        copies = {rel for rel in (ignored & selected) - occupied
+                  if not rel.name.startswith(".env") or str(rel) in named}
+    for name in ("CLAUDE.md", "CLAUDE.local.md", "AGENTS.md", "AGENTS.override.md",
+                 "CODING_STANDARDS.md", "GLOSSARY.md"):
+        item = main / name
+        if (item.exists() or item.is_symlink()) and Path(name) not in occupied | copies:
+            links.add(Path(name))
+    for root in ("docs/agents", "docs/adr"):
+        for item in (main / root).rglob("*"):
+            rel = item.relative_to(main)
+            if (item.is_file() or item.is_symlink()) and rel not in occupied | copies:
+                links.add(rel)
+
+    for rel in sorted(links | copies):
+        if (any(c in str(rel) for c in "*?[]\\") or not str(rel).isprintable()
+                or str(rel).endswith(" ") or ".git" in rel.parts):
+            raise ValueError(f"Unsafe resource path: {rel!r}")
+        if any(parent in links for parent in rel.parents):
+            continue
+        if rel in occupied or any(parent in owned for parent in rel.parents):
+            raise ValueError(f"Tracked path conflict: {rel}")
+        yield rel, "link" if rel in links else "copy"
+
+
+def prepare(main, path, metadata, args, preview=None):
+    target_files = (paths(main, "ls-tree", "-rz", "--name-only", preview) if preview
+                    else paths(path, "ls-files", "-z"))
+    plan = dict(resources(main, target_files))
+    if not preview:
+        changes = git(path, "status", "--porcelain", "-z", "--untracked-files=all",
+                      "--ignore-submodules=none").split("\0")
+        allowed = {"?? " + str(rel) for rel in plan if (path / rel).is_symlink()}
+        if any(change and change not in allowed for change in changes):
+            raise ValueError(f"Uncommitted work at {path}")
+
+    pending = []
+    excludes = set()
+    exclude = metadata / "info/exclude"
+    for rel, action in plan.items():
+        dest = path / rel
+        source = main / rel
+        resolved = source.resolve(strict=True)
+        if metadata in (resolved, *resolved.parents) or resolved == main or resolved in main.parents:
+            raise ValueError(f"Unsafe source: {source}")
+        if not os.access(source, os.R_OK | (os.X_OK if source.is_dir() else 0)):
+            raise ValueError(f"Unreadable source: {source}")
+        if action == "copy" and (source.is_symlink() or not source.is_file()):
+            raise ValueError(f"Expected regular file: {source}")
+        if any((path / parent).is_symlink() for parent in rel.parents):
+            if dest.resolve(strict=True) == resolved:
+                continue
+            raise ValueError(f"Redirected destination: {dest}")
+        if not preview and subprocess.run(
+                ["git", "-C", path, "check-ignore", "-q", "--", rel]).returncode:
+            if args.check:
+                raise ValueError(f"Not ignored: {rel}")
+            git(main, "check-ignore", "-q", "--", rel)
+            if exclude.is_symlink() or exclude.parent.is_symlink():
+                raise ValueError(f"Unsafe exclude path: {exclude}")
+            excludes.add(rel)
+        if dest.is_symlink():
+            if dest.resolve(strict=True) != source.resolve(strict=True):
+                raise ValueError(f"Conflicting link: {dest}")
+        elif dest.exists():
+            if action != "copy" or not dest.is_file():
+                raise ValueError(f"Occupied destination: {dest}")
+        elif args.check:
+            raise ValueError(f"Missing {action}: {dest}")
+        elif args.dry_run:
+            print(f"Would {action} {rel}")
+        else:
+            pending.append((rel, action))
+    if args.dry_run or preview:
+        return
+    if excludes:
+        exclude.parent.mkdir(exist_ok=True)
+        with exclude.open("ab") as output:
+            output.write(("\n" + "".join(f"/{rel}\n" for rel in sorted(excludes))).encode())
+        for rel in excludes:
+            git(path, "check-ignore", "-q", "--", rel)
+    for rel, action in pending:
+        dest = path / rel
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        if action == "link":
+            dest.symlink_to(main / rel)
+        else:
+            fd = os.open(dest, os.O_CREAT | os.O_WRONLY | os.O_EXCL, 0o600)
+            with os.fdopen(fd, "wb") as output, (main / rel).open("rb") as source:
+                shutil.copyfileobj(source, output)
 
 
 def checkout(args):
@@ -47,6 +184,8 @@ def checkout(args):
             raise ValueError(f"No registered worktree at {path}")
         if path.exists() and (not path.is_dir() or any(path.iterdir())):
             raise ValueError(f"Occupied destination: {path}")
+        if not args.checkout_only:
+            prepare(main, path, metadata, args, ref if exists else base)
         if args.dry_run:
             print(f"Would create {path} on {branch} from {ref if exists else base}")
             return
@@ -65,12 +204,14 @@ def checkout(args):
     if (Path(git(path, "rev-parse", "--show-toplevel")) != path
             or Path(common) != metadata):
         raise ValueError(f"Wrong repository or checkout root at {path}")
-    if git(path, "status", "--porcelain", "--untracked-files=all", "--ignore-submodules=none"):
+    if (args.checkout_only or "detached" in trees.get(path, [])) and git(path, "status", "--porcelain", "--untracked-files=all", "--ignore-submodules=none"):
         raise ValueError(f"Uncommitted work at {path}")
     if "detached" in trees.get(path, []) and not args.check:
         expected = git(main, "rev-parse", ref) if exists else base
         if git(path, "rev-parse", "HEAD") != expected:
             raise ValueError(f"Detached HEAD at {path} differs from expected tip {expected}")
+        if not args.checkout_only:
+            prepare(main, path, metadata, args, expected)
         if args.dry_run:
             print(f"Would attach {path} to {branch} at {expected}")
             return
@@ -79,6 +220,8 @@ def checkout(args):
     if git(path, "symbolic-ref", "HEAD") != ref:
         raise ValueError(f"Expected {path} on {branch}")
     git(path, "merge-base", "--is-ancestor", base, "HEAD")
+    if not args.checkout_only:
+        prepare(main, path, metadata, args)
     print(f"{path} on {args.branch} (base {base})")
 
 
@@ -87,6 +230,7 @@ if __name__ == "__main__":
     parser.add_argument("--base", required=True, help="required ancestor or new branch starting point")
     parser.add_argument("--path", required=True, help="absolute or relative to main checkout")
     parser.add_argument("--branch", required=True, help="local branch name")
+    parser.add_argument("--checkout-only", action="store_true", help="defer resource setup")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--dry-run", action="store_true", help="preview without writing")
     mode.add_argument("--check", action="store_true", help="verify without writing")
