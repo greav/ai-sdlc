@@ -11,7 +11,8 @@ existing plan. For a preliminary backlog finding a dated item comment can suffic
 
 Start new plans with the title and pointer below. Omit absent references and empty sections.
 Include one Implementation row once the repository is known. Use a stable, unambiguous repository
-ID across worktrees and `—` for missing cells. Add Tickets only on decomposition.
+ID across worktrees, such as normalized `host/org/repo` or an absolute local remote path.
+Never use a remote alias or checkout folder name alone. Use `—` for missing cells. Add Tickets only on decomposition.
 
 ```markdown
 # <Feature title>
@@ -27,7 +28,7 @@ Investigation: [investigation.md](investigation.md)
 
 | Repository | Branch | Target | PR |
 | --- | --- | --- | --- |
-| org/repo | fix/example | main | — |
+| host/org/repo | fix/example | main | — |
 
 ## Tickets
 

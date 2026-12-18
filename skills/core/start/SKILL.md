@@ -50,6 +50,21 @@ replace a missing branch. Reuse the stable scratch folder even after late issue 
 Record confirmed issue IDs on existing items and plans when linked, including on resume.
 An external issue alone creates neither a backlog item nor a plan.
 
+## Design and build handoff
+
+For planning alone defer isolation until project edits. When taking on a known task with
+branch prerequisites settled, prepare the integration worktree before interviewing. Reuse
+prior findings, decisions, specs and tickets. Do not decompose again on resume.
+
+Use the routing guide's readiness and invocation rules. Ask focused questions directly.
+Run eligible specialist stages within scope.
+Summarize agreement after an interview. For manual stages give the guide's next prompt and
+stop. Invoking it confirms the route. Never run it for the user, even with `--auto`.
+
+When ready to build, hand off in a fresh session in the prepared tree. Include the actual
+Implementation or One run prompt in the switch instructions, even if this session cannot
+switch. Leave worker creation and merging to the one-run coordinator.
+
 ## Prepare for edits
 
 1. Resolve required issue and approval gates first. For new work choose the target in order

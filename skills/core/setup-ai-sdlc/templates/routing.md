@@ -53,6 +53,7 @@ Reassess after discoveries. Choose ordinary engineering details locally.
 | Unknown or unconfirmed cause of a defect | Diagnosis. A Bug label alone is insufficient. |
 | Working code is hard to change | Architecture. |
 | Substantial external question or experiment needed | Research or Prototype with explicit prototype consent, then interview. |
+| Domain terms need agreement | Terminology. |
 | Unsettled behaviour or costly design choice | Interview or manual Design with domain docs. |
 | Unambiguous, local, low-risk, easily verified edit | Direct. Skip planning and implementation skills. If unsure use Implementation. |
 | One ready change | Implementation. |
@@ -68,15 +69,21 @@ requested. Never bypass decisions, manual invocations, publication or cleanup ap
 The action names above map to the skills and arguments below. Render leading slash skill names
 as `/implement` in Claude Code, `$implement` in Codex CLI or `/skill:implement` in Pi, substituting
 the selected skill name. Plain requests need no command. Fill real references, paths and names.
-Check only selected skills in the active harness. Respect installed restrictions. Setup, Design,
-Specification, Tickets, Implementation, One run, Ship and Cleanup require user invocation here.
-Only the user can invoke start. For missing skills offer setup-ai-sdlc repair or a permitted
-alternative and wait for a choice. Never auto-publish, even as a draft.
+Check only the selected skill. Read its installed `SKILL.md` directly through symlinks
+(e.g. `.claude/skills/<name>/SKILL.md` or `.agents/skills/<name>/SKILL.md`) and check the
+active CLI's policy and discovery. A glob miss does not prove absence. If installed but
+undiscovered after switching, try a fresh launch there before suggesting repair.
+Respect installed restrictions. Setup, Design, Specification, Tickets, Implementation,
+One run, Ship and Cleanup require user invocation here.
+Only the user can invoke start. For missing skills explain the gap, recommend setup-ai-sdlc
+and also offer an alternative where permitted. Wait for a choice before substituting.
+Never auto-publish, even as a draft.
 
 | Action | Prompt |
 | --- | --- |
 | Setup | `/setup-ai-sdlc` |
 | Upstream setup | `/setup-matt-pocock-skills` |
+| Terminology | `/domain-modeling <unsettled terms>` |
 | Interview | `/grilling <task and open decisions>` |
 | Design | `/grill-with-docs <desired outcome or @backlog-file>` |
 | Explore | `Investigate <question>. Report evidence and remaining uncertainty.` |
@@ -88,8 +95,8 @@ alternative and wait for a choice. Never auto-publish, even as a draft.
 | Handoff | `/handoff The next session will chart a wayfinder map.` |
 | Map | `/wayfinder @<handoff or map path>` |
 | Specification | `/to-spec <agreed design or @map-file>` |
-| Tickets | `/to-tickets @<spec> Propose a model per ticket and update or create PLAN.md.` |
-| Implementation | `/implement <change or next ready ticket from @plan> on <branch>. Update the plan if present.` |
+| Tickets | `/to-tickets @<spec> Propose models. After approval write local tickets only. Add Tickets with ID, link, blockers, Model and Status per docs/agents/issue-tracker.md to <plan path>, preserving implementation, references, evidence, Notes, existing progress and legacy guidance. Include the rules pointer in new plans.` |
+| Implementation | `/implement <change or @ready-ticket> on <branch>. Update @<plan> if present. Leave manual checks open.` |
 | Commit | `Run required checks. If they pass, commit only this fix and explain the root cause in the message.` |
 | Review | `/code-review <target-branch> <if applicable: spec @spec, decisions in @plan Notes>` |
 | Resolve | `Fix findings that need no decision from me. List the rest.` |
@@ -113,6 +120,20 @@ unless private or ignored. For a backlog item append
 `Recheck <IDs> before claiming. Set Taken by to <stable slug> on creating or adopting the first
 work branch and maintain its plan per docs/agents/issue-tracker.md.`
 
+### Build handoff
+
+After approval recommend a fresh session or context reset in the verified integration tree.
+No second start there. Use Implementation for a single change or ticket. Choose One run
+for independent tickets only if the harness can isolate workers. Give one complete prompt.
+Append to either build prompt, filling in required checks and omitting irrelevant clauses:
+
+```
+Read docs/agents/issue-tracker.md and the supplied inputs. Preserve open decisions.
+Run <checks>. Inspect the committed diff against <target-branch>. Recommend any outstanding
+post-commit review in a fresh session. Override any default publication steps. Do not push,
+open a draft, change PR state, close external issues or invoke ship.
+```
+
 ### One run
 
 ```
@@ -122,11 +143,16 @@ Verify checkout and branch before edits. Stop on mismatch. Never create a second
 Confirm <target-branch> in the plan. Keep local ticket numbers out of commit messages.
 Run independent tickets in parallel and serialize overlapping edits.
 Use each ticket's assigned model, falling back to your own.
-Before edits verify each worker's actual checkout, branch, current integration base and access
-to instructions, skills, tickets, evidence and domain docs. Keep edits and tests in its tree.
+Create a separate worktree and branch per implementer at the current integration tip.
+Before edits each worker verifies its actual root, branch, starting commit, project binding
+and access to instructions, skills, tickets, evidence and domain docs. Follow project setup.
+Use <absolute start helper path> only when needed or required. Stop on mismatch, never reset.
+Workers alone may use explicit per-command directories. Keep edits and tests in assigned trees.
+Merge the integration tip into each worker branch before reporting back. Merge verified work
+into the prepared integration tree. Leave the main checkout untouched.
 Only the coordinator updates PLAN.md as tickets start and merge. Verify integration before done.
 Leave manual checks unticked and their tickets in progress. Continue other eligible work.
 List outstanding checks at the end. Use Opus for merge conflicts and final review against
 <target-branch> when available, otherwise your own model.
-Fix only clear defects. List findings that require my decision. Do not publish.
+Fix only clear defects. List findings that require my decision.
 ```
