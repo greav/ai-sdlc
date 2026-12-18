@@ -16,9 +16,12 @@ Look at the project, show what you would change, wait for a yes, then act. Add w
 to bring up to date what an earlier version of the flow installed or wrote; leave the project's own text
 alone. Running this twice with the same answers must change nothing the second time.
 
+Show skill commands in the active CLI's syntax (`/name` in Claude Code, `$name` in Codex CLI).
+Only the user invokes either setup skill.
+
 The project files come from `templates/`: [CLAUDE.template.md](./templates/CLAUDE.template.md),
 [CODING_STANDARDS.template.md](./templates/CODING_STANDARDS.template.md),
-[routing.md](./templates/routing.md), [plan-format.md](./templates/plan-format.md), [backlog-format.md](./templates/backlog-format.md) and, for
+[routing.md](./templates/routing.md), [build-prompts.md](./templates/build-prompts.md), [plan-format.md](./templates/plan-format.md), [backlog-format.md](./templates/backlog-format.md) and, for
 a Python project only,
 [python.md](./templates/python.md) and
 [python-ports-and-adapters.md](./templates/python-ports-and-adapters.md).
@@ -68,14 +71,17 @@ neither does, ask.
 
 In personal mode:
 
-- **Hide from git through `.git/info/exclude`**, one line per path: `.claude/skills/`, `.agents/skills/`,
-  `skills-lock.json`,
-  `.scratch/`, `docs/agents/`, `CODING_STANDARDS.md`, `GLOSSARY.md`, `docs/adr/`, `CLAUDE.local.md`,
-  `.worktreeinclude`, and a `CLAUDE.md` this skill creates. Leave out a path git already tracks: the team
-  committed it, and it stays shared. If git tracks skills of the project's own in either root,
-  list the flow's skill folders one by one instead. Claude Code treats every file in `.git/` as
-  sensitive and asks the user before writing to it: append all the lines with one shell command, and say
-  beforehand that this prompt is coming. If the user declines, give them the lines to add themselves.
+- **Exclude only personal paths.** Resolve the local exclude file with
+  `git rev-parse --git-path info/exclude` (also in linked worktrees). Append only missing
+  rules, preserving existing entries. Use literal root-relative paths without a trailing slash
+  so they match directories and symlinks, e.g. `/.agents/skills/start` and `/.claude/skills/start`.
+  Check both the link and its actual destination inside the repository. For a linked root,
+  check the root itself and its resolved paths. Never hide a shared root or unrelated files.
+- Cover approved personal skill paths, `skills-lock.json`, `.scratch`, `docs/agents`,
+  `CODING_STANDARDS.md`, `GLOSSARY.md`, `docs/adr`, `CLAUDE.local.md`, a personal
+  `.worktreeinclude` and any new private `CLAUDE.md`. Skip tracked paths. In mixed directories
+  exclude individual personal entries. Verify each with `git check-ignore -v` before writing
+  and after creation. If exclusions cannot be applied safely, stop before installation.
 - **Write the agent instructions into `CLAUDE.local.md`**, which Claude Code loads next to `CLAUDE.md`:
   the sections step 5 would add to the shared file go there. If the project has `AGENTS.md` and no
   `CLAUDE.md`, start `CLAUDE.local.md` with the line `@AGENTS.md`: once `CLAUDE.local.md` exists, Claude
@@ -85,11 +91,11 @@ In personal mode:
   or `AGENTS.md`. When git does not have it there yet — `git diff` shows it as added — move it unchanged
   to `CLAUDE.local.md`, replacing the copy already there. A block git already has belongs to the team:
   leave it.
-- **List in `.worktreeinclude`** those of `GLOSSARY.md`, `docs/adr/`, `docs/agents/` and
-  `CODING_STANDARDS.md` that git does not track. Verify instructions, skills and assigned
-  inputs in every worker checkout. Never list `.scratch/`. Share the original directory.
-  Workers report progress to the coordinator who updates the single `PLAN.md`.
-  If git tracks `.worktreeinclude`, change nothing in it and tell the user which lines it lacks.
+- **Share personal documentation through the start helper.** Leave `.worktreeinclude` unchanged,
+  including on upgrades. Report existing rules that copy personal documents and explain how to
+  opt into links by removing those rules. Never copy `.scratch/`. Verify instructions, skills
+  and assigned inputs in worker checkouts. Only the coordinator updates the plan and domain docs.
+  Workers report progress and proposed changes.
 
 ## 1. Look
 
@@ -98,8 +104,13 @@ Read what is there; assume nothing.
 - **Git.** Is the project a git repository. If not, stop: tell the user to run `git init` and start
   again.
 - **The mode**, shared or personal, as above. Check whether Git tracks `skills-lock.json`.
+- **Personal baseline.** Before writes record `git status --porcelain=v1 -z -uall`, staged
+  and unstaged diffs and the tracked lockfile content if present. Record pre-existing edits
+  and untracked files that planned writes or exclusions could affect. Keep snapshots private
+  outside the repository. Do not print sensitive contents.
 - **Installed skills.** Check both `.claude/skills/` and `.agents/skills/` for actual files
-  and broken links. Record whether the Claude root existed before setup.
+  and broken links. Follow links to compare contents. Distinguish a missing CLI entry from
+  a missing skill. Preserve working project layouts and flag divergent copies before replacement.
   - In personal mode with a tracked `skills-lock.json`, the team lockfile cannot establish
     personal versions. For personal Matt skills, compare installed contents with a temporary
     snapshot of the pinned commit outside the project. Compare complete skill directories
@@ -120,7 +131,12 @@ Read what is there; assume nothing.
     `skills/guidance/`. One that differs is not current.
 - **A project copy of `setup-ai-sdlc`.** If `.claude/skills/setup-ai-sdlc/` exists, it is a leftover
   from before this skill was installed globally.
-- **Matt's setup.** It has run when `docs/agents/issue-tracker.md` exists.
+- **Matt's setup.** Check three things independently:
+  - `docs/agents/issue-tracker.md` describes where work lives and how to use the tracker.
+  - `docs/agents/domain.md` or equivalent rules explain the domain document layout.
+  - `## Agent skills` or equivalent instructions direct agents to those rules.
+  Recognize project-specific alternatives. Report gaps separately from missing ai-sdlc
+  sections. Preserve external integrations and user edits. Use step 4 for missing prerequisites.
 - **Agent instructions.** `CLAUDE.md`, `AGENTS.md` and `CLAUDE.local.md` at the project root, and any file
   one of them imports. Do they say how branches are named, and where work found outside the plan goes? Do they name
   the checks required before a change is done?
@@ -136,15 +152,16 @@ Read what is there; assume nothing.
 - **`.scratch/`.** Is it ignored by git. Check a path inside it, `git check-ignore -q .scratch/x`: the
   pattern `.scratch/` does not match the bare name while the folder does not exist yet. Check the other
   paths the same way.
-- **In personal mode:** which paths `.git/info/exclude` lacks, whether `.worktreeinclude` lists what it
-  should, and whether a `## Agent skills` block git does not have yet sits in the shared instructions.
+- **In personal mode:** which paths `.git/info/exclude` lacks, which personal documents
+  `.worktreeinclude` selects, and whether a `## Agent skills` block git does not have yet sits in the shared instructions.
 - **What an earlier run wrote.** Render each template part the way step 5 would write it for this
   project, and compare it with the section under the same heading in the project:
-  - in the agent instructions: `## Branches`, `## Backlog`, `## Guidance skills`, and in a Python project
-    `## Tooling` and the sections of `python-ports-and-adapters.md`;
+  - in the agent instructions: `## Branches`, `## Backlog`, `## Domain document edits`,
+    `## Guidance skills`, and in a Python project `## Tooling` and the sections of `python-ports-and-adapters.md`;
   - in `CODING_STANDARDS.md`: the paragraph above `## Where the rules are`;
   - in `docs/agents/issue-tracker.md`: `## Feature plan` and `## Backlog`.
-  - compare the entire `docs/agents/routing.md` to `templates/routing.md` as one reviewable diff.
+  - compare `docs/agents/routing.md` and `docs/agents/build-prompts.md` with their respective
+    templates, one whole-file diff per guide.
     In personal mode, report differences in a tracked copy without proposing edits.
 
   A section that is the template's text with lines changed, added or removed was written by an earlier
@@ -164,14 +181,15 @@ First ask what step 1 left open, and only that. The list of changes depends on t
   a remote API. Ask only on the run that first installs the flow's skills: on a later run, propose a
   guidance skill only when the code shows the need or the user asks for it.
 
-Ask them with `AskUserQuestion`, all in one call: one option per answer, each with a line on what it
-leads to, and several answers allowed for the guidance skills. Mark an option `(Recommended)`, and put
+Group open questions using the active CLI's question tool when available, otherwise ask in
+plain text. Explain the choices and allow multiple guidance skills. Mark an option `(Recommended)`, and put
 it first, only when something in the project supports it — say what in its line. With nothing to go
 on, recommend nothing.
 
 Then say what you found, and list each change you would make: the skills to install, the project copy
-of `setup-ai-sdlc` to remove, and — when Matt's setup has run — the text you would write into each file.
-One list, one confirmation, in plain text. If nothing is missing or out of date, say so and stop.
+of `setup-ai-sdlc` to remove, and — when the tracker is usable — the text you would write into each file.
+One list, one confirmation, in plain text. If no changes are needed, give any pending handoff
+from step 4 or report that setup is current and stop.
 
 Show each section that differs from its template as a diff, one per section, and let the user accept
 each one separately. Say that you cannot tell which side changed: a line may be the user's own edit, and
@@ -180,6 +198,15 @@ taking the template's text would undo it.
 ## 3. Install
 
 Only after the user confirms.
+
+Before any install, update or removal, recheck each approved name in both roots, including
+symlinked parents and resolved destinations. Check tracked paths and descendants against
+Git, source and local edits. A lock entry alone cannot establish ownership. Reuse matching
+skills. Repair a missing CLI link separately when safe. Never pass a colliding name to
+`skills add` or `remove` in either root. Preserve team skills in personal mode and unrelated
+skills in both modes. For foreign sources, divergent copies, broken links or uncertain
+ownership, explain the conflict and defer that name. Proceed only with independent safe
+names. Report any blocked prerequisites. Apply these rules to staged copies too.
 
 Before any project writes in personal mode, check whether Git tracks `skills-lock.json`.
 If tracked, stage only approved additions and updates in an isolated temporary project
@@ -190,27 +217,37 @@ run add, update or remove against the real project in this case. Leave any proje
 setup-ai-sdlc in place and report it. If safe staging or ownership is uncertain, stop before
 writing to the project.
 
-- In personal mode, first add to `.git/info/exclude` the paths "Shared or personal" lists, so neither the
-  installed skills nor what Matt's setup writes ever shows up in `git status`.
-- Run the install commands for the missing and not-current skills only. Never remove a skill the user
-  installed, from mattpocock/skills or elsewhere. In personal mode preserve tracked team skills
-  in both roots and report any collision before writing.
+- In personal mode apply and verify the approved exclusions before installing any files.
+- Install only approved missing or outdated skills that passed the ownership checks.
+  Never remove unrelated skills. Use the temporary project above for a tracked personal-mode lockfile.
 - Verify both roots expose `start/SKILL.md` with `disable-model-invocation: true`,
   `start/agents/openai.yaml` with `policy.allow_implicit_invocation` false and the bundled
   helper. Keep what-next available for implicit use. Report missing prerequisites.
-- Outside the tracked-lockfile exception above, remove an approved project copy of `setup-ai-sdlc` with `npx -y skills@latest remove setup-ai-sdlc -y`.
+- Only if ownership checks pass and the tracked-lockfile exception does not apply, remove an approved project copy of `setup-ai-sdlc` with `npx -y skills@latest remove setup-ai-sdlc -y`.
+
+**Verify personal installs** after step 3, before any handoff or early exit after writes,
+and again after step 5. Compare the index, working changes, untracked files and tracked
+lockfile against the baseline. Account only for explicitly approved personal files now
+ignored and an approved transfer of a newly added `## Agent skills` block. Verify no
+unrelated file disappeared from status and no personal path leaked into it. Check that
+both CLI entries for each installed skill resolve to the expected content with no broken
+or temporary links. Report discrepancies as incomplete setup and stop. Never reset, restore,
+stash or stage user changes to pass verification.
 
 ## 4. Hand over to Matt's setup
 
-If `docs/agents/issue-tracker.md` does not exist, stop here and tell the user:
+If the tracker document is missing or unusable, stop before step 5 and give the handoff below.
+If only domain guidance or agent pointers are missing, offer targeted repair and continue
+with independent updates. Never regenerate equivalent project rules or replace a working
+external tracker. For upstream repair or first setup give these steps in the active CLI:
 
-1. If `.claude/skills/` did not exist before this run, restart Claude Code first: exit and run
-   `claude -c`. A session does not see skills in a folder created after it started.
-1. Type `/setup-matt-pocock-skills`. When it asks where issues live, choose **Local markdown**. In
-   personal mode, if it asks which instructions file to create, choose `CLAUDE.md`.
-1. Type `/setup-ai-sdlc` again. It writes the project files.
-
-Write no project files in this run: what they say depends on what Matt's setup writes.
+1. Invoke `/setup-matt-pocock-skills`. Restart the active CLI only if it cannot discover
+   the installed skill. Check its entry first (`.claude/skills/` or `.agents/skills/`).
+2. Recommend **Local markdown** for internal specs and implementation tickets. Keep existing
+   external issue requirements, bindings and transitions. If already configured, ask Matt's
+   setup to preserve them and fill only the identified gaps. In personal mode, if asked
+   which file to create, choose the ignored `CLAUDE.md`. Review the proposed changes.
+3. Run `/setup-ai-sdlc` again to finish project setup.
 
 ## 5. Write the project files
 
@@ -229,8 +266,8 @@ In personal mode, what this part adds to an existing shared file goes into `CLAU
   `templates/python-ports-and-adapters.md` in its place. In any other project leave the placeholder: do
   not invent a structure for the user.
 - One exists: edit the file that holds the rules. That is `CLAUDE.md`, unless `CLAUDE.md` only imports
-  another file; then it is the imported file. Add only the `## Branches`, `## Backlog` and
-  `## Guidance skills` sections of the template, and only where the project lacks them. Apart from the Python section below,
+  another file, in which case edit the imported file. Add missing rules from `## Branches`,
+  `## Backlog`, `## Domain document edits` and `## Guidance skills`. Apart from the Python section below,
   leave everything else as it is.
 - The project already names its branches some other way — in its instructions or in a skill of its own:
   keep its rule. Add a `## Branches` section only if nothing says that a branch is `<type>/<slug>` and
@@ -254,9 +291,9 @@ In personal mode, what this part adds to an existing shared file goes into `CLAU
   other rule file found in step 1, and each installed guidance skill's `SKILL.md`. The reviewer checks only what this file names.
 - Present: add the pointers it lacks. Change nothing else in it.
 
-**`docs/agents/routing.md`**
+**`docs/agents/routing.md` and `docs/agents/build-prompts.md`**
 
-In both modes create the missing file from `templates/routing.md`. In personal mode exclude
+In both modes create each missing guide from its matching file in `templates/`. In personal mode exclude
 the individual file before creation if siblings are tracked and never edit a tracked copy.
 On upgrade replace in place only on acceptance. Preserve declined edits verbatim. Never append
 a second guide, add a pointer to agent instructions or alter upstream skills to implement routes.
@@ -274,7 +311,7 @@ a second guide, add a pointer to agent instructions or alter upstream skills to 
 **Keeping files out of git**
 
 - Shared: `.scratch/` is not ignored: add the line `.scratch/` to `.gitignore`.
-- Personal: add to `.git/info/exclude` the paths it lacks, write `.worktreeinclude`, and move the
+- Personal: verify the local excludes and move the
   `## Agent skills` block, all as "Shared or personal" says. Touch neither `.gitignore` nor any other
   file git tracks.
 

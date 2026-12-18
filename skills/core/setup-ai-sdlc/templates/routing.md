@@ -8,61 +8,89 @@ Ask about conflicting evidence, ambiguous ownership or work spanning repositorie
 
 | Outcome | Next action |
 | --- | --- |
-| Setup stopped early | Follow its last message (restart with `claude -c`, upstream setup or setup again). After installation use project state below. |
-| Interview or architecture discussion settled the design | Summarize decisions. Offer Implementation for one ready change or Specification for several, in this session. Use a refactor branch for architecture work. |
+| Setup stopped early | Follow its handoff in the active CLI. Restart only if the installed skill is undiscovered. After installation use project state below. |
+| Interview or architecture discussion settled the design | Summarize decisions. Offer Implementation for one ready change or Specification for several, in this session. For architecture work reuse the task branch or create `refactor/<slug>` at build time. |
 | Interview outgrew context or repeatedly needed prototypes | Handoff, move the file into shared scratch, reset context and Map from it. |
 | Specification written | Tickets here. |
 | Tickets approved, Map advanced or a plan ticket committed | Fresh session in the intended checkout. Use project state below. |
 | Standalone bug fixed and reproduction verified but changes uncommitted | Commit here. Inside a ticket resume that ticket instead. |
 | Standalone change committed | Fresh Review, or Ship for a trivial change if project rules permit. |
-| Review found problems | Resolve here. For real defects follow fixes with Retro. Recheck review coverage. |
+| Review found problems | Resolve here. Review subsequent changes. Offer Retro after fixes for recurring or systemic issues or a major missed defect. |
 | Session went badly, searched too long or lacked information | Retro before clearing context. |
 | Test failure still unexplained after one or two attempts | Diagnosis here. |
 
 ## Project state
 
+On resume, check the matching PR first. For an open PR, report draft status, outstanding
+checks and feedback. Offer to address comments. Act on them only when requested.
+If only waiting for review and no work was requested, stop. For explicit work or unfinished
+implementation, continue below. Never publish or change PR state automatically.
+
 | Evidence | Next action |
 | --- | --- |
-| Missing docs/agents/issue-tracker.md | Setup. If flow skills are already installed, Upstream setup with Local markdown first, then Setup again. |
+| Missing or unusable docs/agents/issue-tracker.md | Setup. If already installed, use Upstream setup for the missing configuration, then Setup again. Prefer Local markdown for internal tickets and preserve external integrations. |
+| Merged PR | Offer Cleanup for remaining resources. If symptoms persist, clarify whether this is the same defect or a new one first. |
+| PR closed without merge | Ask how to proceed before resuming. |
 | No product code yet | Design around purpose, users and first version. Research first if comparing stacks. |
-| Merged PR with local branch remaining | Cleanup. |
+| Interrupted work or uncertain activity | Reconcile changes and ownership before scheduling work. Resume the affected ticket once confirmed. |
 | Branch checked out elsewhere | Continue there after checking ownership, then apply the following rows. |
 | Open plan decisions | Answer first, preferably in the session that asked. Record answers in the plan. |
 | Map with open questions | Map. |
 | Settled map without spec | Specification from map. |
 | Spec awaiting decomposition, even with a ticketless plan | Tickets from spec. |
-| In-progress ticket awaiting manual verification and none ready | User checks and reports back. |
-| Ready approved tickets | Implementation of next eligible ticket. Offer One run for independent todo tickets when workers can be isolated. Prefer sequential for overlapping or critical edits. |
+| Only manual checks remain | User checks and reports back. |
+| Ready approved tickets | Implementation of the next eligible ticket per the tracker. Pending manual checks alone allow other eligible work to continue. |
 | Other unfinished tickets | Identify blockers or resume confirmed unfinished work. Never restart workers blindly. |
-| Finished work (all tickets done or verified standalone commits) | Fresh Review unless already covered or exempt. Then Ship, updating any existing PR. For a ready reviewed PR with checks passed, leave merge to the user. |
+| Finished work (all tickets done or verified standalone commits) | Fresh Review unless already covered or exempt. Offer Ship to publish pending changes or create a missing PR. For an up-to-date PR report outstanding steps and leave merge to the user. |
 | Idle default branch with no explicit or contextual task | First eligible backlog item in priority order, Design from its file for an unsettled idea. Otherwise use readiness below. |
 
-Count review only if it covers the changes to ship. Pinned implement reviews before committing.
-A three-dot comparison against HEAD misses uncommitted edits. If unsure, ask or explain both
-conditions. Use Revision in a fresh session for a requested change after review.
+Offer One run only for at least two independent ready tickets with isolated workers and
+no active workers. On resume verify completed work against Git first. Prefer sequential
+Implementation for critical or overlapping edits and dependency chains.
+
+Review the whole committed branch after the last ticket unless already covered or exempt.
+Pinned implement reviews before committing, so a three-dot diff against HEAD can miss edits.
+Count a final One run review if it covers the shipped changes. Recheck later edits.
+For a requested follow-up use Revision in a fresh session. Review behaviour changes against
+the commit immediately before the revision if the earlier work was already reviewed.
+
+For ongoing tasks without a matching row, use Readiness below.
 
 ## Readiness
 
-Inspect relevant code, tests and history first. Routine reading needs no separate action.
+For an unfixed bug with saved findings, check the affected code and relevant changes
+before repeating diagnosis. Recheck only doubtful conclusions. If the cause still holds,
+summarize it and offer a fix for a bare reference, then stop. For an explicit fix request
+reuse the evidence and route the fix below. Respect narrower requests.
+
+Start with a brief check of relevant code, tests and history. Confirm an apparent cause
+before skipping Diagnosis. Routine reading needs no separate action.
 Reassess after discoveries. Choose ordinary engineering details locally.
 
 | Evidence | Action |
 | --- | --- |
 | One or two facts only the user knows | Ask directly. |
-| Requested investigation or decision depends on local evidence | Explore. Report evidence and stop at the requested boundary or decision. |
-| Unknown or unconfirmed cause of a defect | Diagnosis. A Bug label alone is insufficient. |
+| Question about system behaviour or feasibility requiring local evidence | Explore. Report evidence and stop at the requested boundary or decision. |
+| Defect or regression whose cause still needs investigation | Diagnosis. A Bug label alone is insufficient. |
 | Working code is hard to change | Architecture. |
 | Substantial external question or experiment needed | Research or Prototype with explicit prototype consent, then interview. |
 | Domain terms need agreement | Terminology. |
-| Unsettled behaviour or costly design choice | Interview or manual Design with domain docs. |
+| Unsettled behaviour or costly design choice | Interview. Use Terminology when new terms or lasting design decisions arise. Offer manual Design for an explicit interview with docs. |
 | Unambiguous, local, low-risk, easily verified edit | Direct. Skip planning and implementation skills. If unsure use Implementation. |
 | One ready change | Implementation. |
 | Several independently testable outcomes or dependencies | Sketch split, reuse existing artifacts and offer Specification or Tickets as appropriate. |
 
-For a bare reference stop after diagnosis and propose a fix. An explicit fix
-request or `--auto` permits a full diagnosis and fix unless scope is limited. For diagnosis only,
-constrain the skill or investigate directly. Always remove probes. After an interview stop unless continuation was
-requested. Never bypass decisions, manual invocations, publication or cleanup approvals.
+For diagnosis alone or a bare bug reference, report findings and stop before fixing.
+Propose a fix when supported and in scope. An explicit fix request permits the full
+Diagnosis cycle if the cause still needs investigation. For a known cause choose Direct
+or Implementation by risk and scope. Reassess if a design decision or decomposition is needed.
+For a manual standalone fix, create `fix/<slug>` from the verified target before diagnosis
+or reuse the existing fix branch. Inside a ticket stay on its branch and resume the ticket.
+
+Continue from investigation to discussion or from diagnosis to an authorized fix in the
+same session when possible. After an interview summarize decisions and offer the next
+command. Stop at manual stages without asking for separate route approval. Respect
+publication and cleanup approvals.
 
 ## Prompts
 
@@ -91,16 +119,17 @@ Never auto-publish, even as a draft.
 | Architecture | `/improve-codebase-architecture <area>` |
 | Research | `/research <question>` |
 | Prototype | `/prototype <question>` |
-| Direct | `Make <change> in isolation. Run applicable checks and commit only this change.` |
+| Direct | `Make <change> and run the applicable checks.` |
 | Handoff | `/handoff The next session will chart a wayfinder map.` |
 | Map | `/wayfinder @<handoff or map path>` |
 | Specification | `/to-spec <agreed design or @map-file>` |
-| Tickets | `/to-tickets @<spec> Read docs/agents/issue-tracker.md. Propose models and test boundaries with the split. Get approval together and record approved Verification in each applicable ticket. After approval write local tickets only. Add Tickets with ID, link, blockers, Model and Status per docs/agents/issue-tracker.md to <plan path>, preserving implementation, references, evidence, Notes, existing progress and legacy guidance. Include the rules pointer in new plans.` |
-| Implementation | `/implement <change or @ready-ticket> on <branch>. Update @<plan> if present. Leave manual checks open.` |
+| Tickets | `/to-tickets @<spec> Follow docs/agents/issue-tracker.md. Propose models and test boundaries with the split. After approval, write local tickets only and update <plan path>. Preserve existing progress and decisions.` |
+| Implementation | `/implement` (see build prompts below) |
+| One run | `/implement-spec` (see build prompts below) |
 | Commit | `Run required checks. If they pass, commit only this fix and explain the root cause in the message.` |
 | Review | `/code-review <target-branch> <if applicable: spec @spec, decisions in @plan Notes>` |
 | Resolve | `Fix findings that need no decision from me. List the rest.` |
-| Revision | `I just implemented @<plan>. Make <change> and note it in the plan.` |
+| Revision | `Make <change> and update @<plan>.` Without a plan: `Make <change> on the current feature branch.` |
 | Retro | `/retro` |
 | Ship | `/ship` |
 | Cleanup | `/cleanup` |
@@ -109,62 +138,5 @@ Use Opus for Review and One run, the assigned ticket model for Implementation. I
 use the coordinator's model and say so. Put the native model selector first when needed and
 supported (Claude Code `/model <name>`).
 
-Append task references, relevant evidence, constraints and required checks to handoffs.
-For a prepared checkout, put this guard immediately after the command and task reference,
-including after a reset or restart. Fill in the absolute path and branch.
-
-```
-First check the current checkout: git rev-parse --show-toplevel && git branch --show-current
-Use the initial session directory. No cd, git -C, workdir override or switching first.
-If verification fails or the checkout differs from <absolute-worktree> on <branch>, STOP. Report the
-mismatch and give a relaunch command. Do not switch, delegate or edit.
-```
-
-If planning happened elsewhere, recommend user-invoked start with the plan to prepare isolation
-before building. For direct skill use without preparation, specify the intended new branch and
-verified target. If occupied, require a separate worktree following project setup rules without
-switching the current checkout. On branch creation commit only relevant glossary and ADR changes
-unless private or ignored. For a backlog item append
-`Recheck <IDs> before claiming. Set Taken by to <stable slug> on creating or adopting the first
-work branch and maintain its plan per docs/agents/issue-tracker.md.`
-
-### Build handoff
-
-After approval recommend a fresh session or context reset in the verified integration tree.
-No second start there. Use Implementation for a single change or ticket. Choose One run
-for independent tickets only if the harness can isolate workers. Give one complete prompt.
-Append to either build prompt, filling in required checks and omitting irrelevant clauses:
-
-```
-Read docs/agents/issue-tracker.md and the supplied inputs. Preserve open decisions.
-After checkout verification, complete any required pending issue binding there before edits.
-Reuse a matching binding. Stop if a required binding fails or conflicts.
-Use the approved test boundaries from the ticket or spec. Include them when delegating.
-Ask before testing at a new, changed or unconfirmed boundary. Reuse confirmed decisions.
-Run <checks> and the skill’s own review. Inspect the committed diff against <target-branch>.
-Recommend outstanding post-commit review in a fresh session. Override publication steps.
-Do not push, open a draft, change PR state, close external issues or invoke ship.
-```
-
-### One run
-
-```
-/implement-spec @.scratch/<slug>/spec.md
-Reuse <absolute-worktree> on <branch> from @.scratch/<slug>/PLAN.md for integration.
-Never create a second integration tree.
-Confirm <target-branch> in the plan. Keep local ticket numbers out of commit messages.
-Run independent tickets in parallel and serialize overlapping edits.
-Use each ticket's assigned model, falling back to your own.
-Create a separate worktree and branch per implementer at the current integration tip.
-Before edits each worker verifies its actual root, branch, starting commit, project binding
-and access to instructions, skills, tickets, evidence and domain docs. Follow project setup.
-Use <absolute start helper path> only when needed or required. Stop on mismatch, never reset.
-Workers alone may use explicit per-command directories. Keep edits and tests in assigned trees.
-Merge the integration tip into each worker branch before reporting back. Merge verified work
-into the prepared integration tree. Leave the main checkout untouched.
-Only the coordinator updates PLAN.md as tickets start and merge. Verify integration before done.
-Leave manual checks unticked and their tickets in progress. Continue other eligible work.
-List outstanding checks at the end. Use Opus for merge conflicts and final review against
-<target-branch> when available, otherwise your own model.
-Fix only clear defects. List findings that require my decision.
-```
+For Implementation and One run only, read [build-prompts.md](./build-prompts.md).
+Choose the checkout instructions from verified Git state and the user's intent.

@@ -64,6 +64,14 @@ class CheckoutTest(unittest.TestCase):
         self.helper(path="another", fails=True)
         self.assertFalse((self.main / "another").exists())
 
+    def test_default_worktree_excludes_only_the_worktree_directory(self):
+        path = ".claude/worktrees/task"
+        self.helper(path=path)
+        self.helper("--check", path=path)
+        self.assertIn("/.claude/worktrees/", (self.main / ".git/info/exclude").read_text().splitlines())
+        (self.main / ".claude/team.md").write_text("team instructions")
+        self.assertEqual(git(self.main, "status", "--porcelain", "-uall"), "?? .claude/team.md")
+
     def test_read_only_modes_and_ignored_fallback_from_worker(self):
         self.helper()
         path = ".worktrees/child"
@@ -144,6 +152,95 @@ class CheckoutTest(unittest.TestCase):
         self.assertFalse(git(self.tree, "status", "--porcelain"))
         git(self.main, "worktree", "remove", self.tree)
         self.assertEqual((scratch / "notes").read_text(), "private")
+
+    def test_personal_documents_shared_across_tasks_and_survive_removal(self):
+        with (self.main / ".git/info/exclude").open("a") as stream:
+            stream.write("\n/docs/adr/\n/docs/agents/\n/GLOSSARY.md\n/CODING_STANDARDS.md\n")
+        for root in ("docs/agents", "docs/adr"):
+            (self.main / root).mkdir(parents=True)
+        for name in ("GLOSSARY.md", "CODING_STANDARDS.md"):
+            (self.main / name).write_text("original")
+        self.helper()
+        self.helper("--check")
+        other = self.main.parent / "other"
+        self.helper(path=other, branch="second")
+        for name in ("GLOSSARY.md", "CODING_STANDARDS.md", "docs/agents", "docs/adr"):
+            self.assertTrue((self.tree / name).is_symlink())
+            self.assertTrue((self.tree / name).samefile(other / name))
+        (self.tree / "docs/adr/0001-choice.md").write_text("shared")
+        self.assertEqual((other / "docs/adr/0001-choice.md").read_text(), "shared")
+        git(self.main, "worktree", "remove", self.tree)
+        self.assertEqual((self.main / "docs/adr/0001-choice.md").read_text(), "shared")
+
+    def test_personal_directory_cannot_hide_a_broken_link(self):
+        with (self.main / ".git/info/exclude").open("a") as stream:
+            stream.write("\n/docs/adr/\n")
+        (self.main / "docs/adr").mkdir(parents=True)
+        (self.main / "docs/adr/0001.md").symlink_to("missing")
+        self.helper(fails=True)
+        self.assertFalse(self.tree.exists())
+
+    def test_include_keeps_selected_personal_docs_independent(self):
+        with (self.main / ".git/info/exclude").open("a") as stream:
+            stream.write("\n/docs/adr/\n/GLOSSARY.md\n")
+        (self.main / "docs/adr").mkdir(parents=True)
+        (self.main / ".worktreeinclude").write_text("GLOSSARY.md\ndocs/adr/private.md\n")
+        for name in ("GLOSSARY.md", "docs/adr/private.md", "docs/adr/shared.md"):
+            (self.main / name).write_text("original")
+        self.helper()
+        self.helper("--check")
+        self.assertFalse((self.tree / "docs/adr").is_symlink())
+        self.assertTrue((self.tree / "docs/adr/shared.md").is_symlink())
+        for name in ("GLOSSARY.md", "docs/adr/private.md"):
+            (self.tree / name).write_text("local")
+            self.assertEqual((self.main / name).read_text(), "original")
+
+    def test_external_project_links_and_mixed_skill_root(self):
+        local = self.main.parent / "local"
+        (local / "docs/adr").mkdir(parents=True)
+        (local / "GLOSSARY.md").write_text("shared")
+        (local / "settings.local.json").write_text(
+            '{"worktree":{"symlinkDirectories":["GLOSSARY.md","docs/adr",'
+            '"CLAUDE.local.md",".claude/settings.local.json"]}}')
+        (self.main / ".claude/skills/team").mkdir(parents=True)
+        (self.main / ".claude/skills/team/SKILL.md").write_text("base")
+        git(self.main, "add", ".claude/skills/team")
+        git(self.main, "commit", "-qm", "team")
+        git(self.main, "branch", "task", "HEAD")
+        (self.main / ".claude/skills/team/SKILL.md").write_text("main edits")
+        (self.main / ".claude/skills/personal").mkdir()
+        (self.main / ".agents").mkdir()
+        (self.main / ".agents/skills").symlink_to("../.claude/skills")
+        (self.main / "docs").mkdir()
+        (self.main / ".worktreeinclude").write_text("GLOSSARY.md\ndocs/adr/\n")
+        with (self.main / ".git/info/exclude").open("a") as stream:
+            stream.write("\n/.agents\n/.claude/skills/personal\n/.claude/settings.local.json\n"
+                         "/docs/adr\n/GLOSSARY.md\n")
+        (self.main / ".claude/settings.local.json").symlink_to(local / "settings.local.json")
+        for name in ("GLOSSARY.md", "docs/adr"):
+            (self.main / name).symlink_to(local / name)
+        self.helper("--checkout-only")
+        (self.tree / "docs").mkdir()
+        (self.tree / "docs/adr").symlink_to(local / "docs/adr")
+        self.helper()
+        self.helper("--check")
+        self.assertTrue((self.tree / "GLOSSARY.md").samefile(local / "GLOSSARY.md"))
+        self.assertTrue((self.tree / ".claude/settings.local.json").samefile(local / "settings.local.json"))
+        self.assertFalse((self.tree / "CLAUDE.local.md").exists())
+        self.assertEqual((self.tree / ".agents/skills/team/SKILL.md").read_text(), "base")
+        self.assertTrue((self.tree / ".agents/skills/personal").samefile(self.main / ".claude/skills/personal"))
+
+    def test_optional_config_path_missing_but_broken_link_fails(self):
+        (self.main / ".claude").mkdir()
+        (self.main / ".claude/settings.json").write_text(
+            '{"worktree":{"symlinkDirectories":["docs/adr","GLOSSARY.md"]}}')
+        preview = subprocess.run([sys.executable, SCRIPT, "--base", "base", "--branch", "task",
+                                  "--path", self.tree, "--dry-run"], cwd=self.main,
+                                 text=True, capture_output=True, check=True)
+        self.assertIn("Skipping missing optional path: docs/adr", preview.stderr)
+        (self.main / "GLOSSARY.md").symlink_to("missing")
+        self.helper(fails=True)
+        self.assertFalse(self.tree.exists())
 
     def test_resources_mixed_ownership_on_both_branches(self):
         for root in (".claude/skills", "docs/agents"):

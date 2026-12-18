@@ -3,6 +3,8 @@
 [Back to ai-sdlc](../README.md#reference)
 
 [setup-ai-sdlc](../skills/core/setup-ai-sdlc/SKILL.md) pins 21 skills from [mattpocock/skills](https://github.com/mattpocock/skills/tree/49dd158d1076134a641b33efb035946536778336).
+We checked the workflow on 2026-10-10 against version 1.3.1 plus the changes queued after that release.
+
 In Claude Code, you can run all 21 with `/name`. The agent can also invoke 10 of them.
 
 ## Manual only
@@ -46,8 +48,3 @@ The agent can select a skill from its description. A dash means there is no dire
 | ------------------------------------- | ---------------------------------------------------------------------------- |
 | `start`, `ship`, `cleanup`, `what-next`        | always                                                                       |
 | `sql-persistence`, `http-integration` | only in a project built as ports and adapters, and only the ones its code needs |
-
-Use `/start` in Claude Code or `$start` in Codex CLI. The [skill](../skills/core/start/SKILL.md)
-requires explicit invocation through Claude frontmatter and the [Codex policy](../skills/core/start/agents/openai.yaml).
-Ask “what next?” for advice without starting a task. Use `/ship` explicitly and confirm cleanup
-separately. In Pi the equivalent handoff uses `/skill:implement`. Pi remains unverified.

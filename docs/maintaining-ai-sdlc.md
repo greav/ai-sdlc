@@ -34,7 +34,8 @@ Skills come in two kinds, one folder each, split the way mattpocock/skills split
   and `start`, `what-next`, `ship` and `cleanup` per project. Keep `start` manual in both
   CLIs. Its [worktree helper](../skills/core/start/scripts/README.md) ships inside the skill.
   Edit the [routing template](../skills/core/setup-ai-sdlc/templates/routing.md) for shared
-  stage choices and prompts. Both callers read the installed project copy.
+  stage choices and the [build prompts](../skills/core/setup-ai-sdlc/templates/build-prompts.md)
+  for implementation handoffs. Both skills read the installed project copies.
 - **Guidance skills** (`skills/guidance/`) are rules for a kind of code — `sql-persistence`,
   `http-integration`. The agent loads them itself when the code fits; they hold no workflow, because the
   code they govern is written inside `/implement`'s. A project gets the ones its code needs. Both assume
@@ -93,9 +94,11 @@ practice into the project's `docs/`, adapt it, and let the ADR link to that copy
 1. Check that three things still hold in the new version: tickets live in `.scratch/<slug>/`,
    `/implement` neither creates a branch nor closes a ticket, and `/code-review` finds the spec in
    `.scratch/` and the standards in `CODING_STANDARDS.md`. Prefer a release tag to a commit.
-1. Put the new tag or commit in `skills/core/setup-ai-sdlc/SKILL.md`, in both install commands and the
-   heading above them. Update the date in the [README](../README.md) and check the pinned link,
-   invocation modes and dependencies in the [skill reference](skills.md). Commit and push.
+1. Update the tag or commit in the heading and the `mattpocock/skills` install command in
+   [setup-ai-sdlc](../skills/core/setup-ai-sdlc/SKILL.md).
+1. In the [skill reference](skills.md), link to the same tag or commit and record the date
+   you checked the workflow and the release version. If the commit includes changes after
+   that release, say so. Check the skill counts, invocation modes and dependencies. Commit and push.
 1. `npx skills update -g`.
 1. In each project: `/setup-ai-sdlc`. It reinstalls the skills that are not at the new version. If the
    release notes ask to re-run `/setup-matt-pocock-skills`, do it, then run `/setup-ai-sdlc` once more:

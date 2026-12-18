@@ -1,16 +1,26 @@
 # ai-sdlc
 
-Keep your main checkout available while an agent investigates a bug or builds a feature in
-a separate Git worktree. The project installer combines this repository's skills with a
-[pinned set from mattpocock/skills](docs/skills.md).
+Choose how to begin each task. You can call skills directly or use `/start` to prepare
+a separate Git worktree. Both workflows use the same [project skills](docs/skills.md).
 
 [Set up a project](#setting-up-a-project) · [Workflow details](docs/workflow.md) · [Reference](#reference)
 
+Examples use Claude Code syntax. In Codex CLI use `$start`, `$implement`, and so on.
+Ask “what next?” for a read-only recommendation at any stage.
+
+## Call skills directly
+
+- **Short** — Run `/grill-with-docs` and then `/implement` in the same session.
+- **Full** — Follow `/grill-with-docs` with `/to-spec` and `/to-tickets`. In a fresh session,
+  run `/implement` per ticket or `/implement-spec` for a parallel build.
+
+You can work in your current checkout without running `/start`.
+[Manual workflow and ready-to-use prompts](docs/workflow.md#manual-workflow)
+
 ## Start or resume one task
 
-Use `/start` in Claude Code or `$start` in Codex CLI. Examples below use Claude Code syntax.
-Only you can invoke it. **Ask “what next?” for a read-only recommendation** or call
-`/what-next` directly. You can still use specialist skills on their own.
+Use `/start` when you want to keep the main checkout free for other work.
+Only you can invoke it.
 
 | Route | Example | What happens |
 | --- | --- | --- |
@@ -19,34 +29,8 @@ Only you can invoke it. **Ask “what next?” for a read-only recommendation** 
 | Short | `/start Add the approved export filter` | Resolve remaining questions and offer a manual `/implement` prompt for one ready change. |
 | Full | `/start @.scratch/export/PLAN.md` | Resume the approved plan. Run `/implement` per ticket or use the supplied `/implement-spec` prompt for isolated parallel work. |
 
-Use `/start next` for the first eligible backlog item, or supply an issue key, URL, spec,
-ticket or investigation. A bare reference to an unexplained bug stops after diagnosis.
-`--auto` allows continuation after investigation within your scope. Manual commands,
-tracker approvals and publication still require your action.
-
-### Moving between sessions
-
-Start in the main checkout if that's where the skills are installed. Follow the proposed
-directory switch or relaunch command if the CLI cannot move the current session. Open a
-fresh session in the prepared worktree for implementation. Check the root and branch
-before editing. Paste the supplied prompt there without a second start.
-
-After a pause use `/start B287` or the same plan path. The agent checks the existing branch,
-worktree, findings and PR. Claims and plans live in shared `.scratch/` with a stable folder
-per task. One task covers one repository. External issues use the project's integration.
-An issue alone creates no backlog item. If lookup fails, gated work waits for verification.
-
-### Review, ship and clean up
-
-1. Review the committed changes against the actual target in a fresh session when required.
-   An earlier review may have missed uncommitted changes.
-2. Run `/ship` from the feature worktree to check and push the change and create or update its PR.
-   Merge it yourself according to project rules.
-3. From the main checkout run `/cleanup B287` or specify the task slug. Inspect the preview.
-   Only confirmed removals for that verified merged task proceed. Declining keeps the work.
-
-Customize commands and prompts in `docs/agents/routing.md`. Both start and what-next read
-this project file. Decline an installer diff to retain your edits.
+`/start next` recommends a backlog item without starting it. Resume a task by ID or slug.
+[Worktree setup, handoff and resumption](docs/workflow.md#isolated-workflow-with-start)
 
 ## Setting up a project
 
@@ -66,11 +50,8 @@ to keep the files local.
 
 1. `/setup-ai-sdlc`. It looks at the project, asks what it cannot tell, and after you confirm installs the
    flow's skills into the project. Then it stops and tells you the next step.
-1. If the project had no `.claude/skills/` folder before, restart Claude Code: exit and run `claude -c`.
-   A session does not see skills in a folder created after it started.
-1. `/setup-matt-pocock-skills`. When it asks where issues live, choose **Local markdown**. It writes
-   `docs/agents/` and adds an `## Agent skills` block to the project's instructions: `CLAUDE.md`, or
-   `AGENTS.md` when `CLAUDE.md` only imports it.
+1. `/setup-matt-pocock-skills`. Choose **Local markdown** for internal tickets and keep any
+   existing external tracker integration. Restart your CLI only if it cannot find the installed skill.
 1. `/setup-ai-sdlc` again. It shows what it would write into the project and writes after you confirm.
 1. In a new project with no code yet, start with
    `/grill-with-docs <what the project is for, who uses it, what its first version must do>`. The
@@ -80,8 +61,6 @@ to keep the files local.
 ## Reference
 
 - [Workflow details](docs/workflow.md) — specialist commands, design, tickets and follow-up work.
-- [CLI acceptance results](docs/start-verification.md) — tested journeys and outstanding checks.
-
 - [Skills](docs/skills.md) — which skills require a manual start, which the agent can invoke and how they work together.
 - [Project setup and updates](docs/project-setup.md) — generated files, [file lifetimes](docs/project-setup.md#file-lifetimes-in-a-shared-project), personal setup and updates.
 - [Project instructions](docs/project-instructions.md) — when to split rules out of `CLAUDE.md` or `AGENTS.md`.

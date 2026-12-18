@@ -4,6 +4,7 @@ import argparse
 import json
 import os
 import shutil
+import stat
 import subprocess
 import sys
 import tempfile
@@ -31,18 +32,21 @@ def requires_literal_path(rel):
             or any(part in {".ssh", ".aws", ".gnupg"} for part in rel.parts))
 
 
-def resources(main, target_files):
-    tracked = paths(main, "ls-files", "-z")
-    owned = tracked | target_files
-    target_owned = target_files | {parent for item in target_files for parent in item.parents}
-    occupied = target_owned | tracked | {parent for item in tracked for parent in item.parents}
+def validate_resource_path(rel):
+    if (not rel.parts or rel.is_absolute() or ".." in rel.parts or ".git" in rel.parts
+            or any(c in str(rel) for c in "*?[]\\") or not str(rel).isprintable()
+            or str(rel).endswith(" ")):
+        raise ValueError(f"Unsafe resource path: {rel!r}")
+
+
+def configured_links(main):
     links = set()
     scratch = Path(".scratch")
     if (main / scratch).exists() or (main / scratch).is_symlink():
         links.add(scratch)
     for name in ("settings.json", "settings.local.json"):
         config = main / ".claude" / name
-        if not config.exists():
+        if not config.exists() and not config.is_symlink():
             continue
         settings = json.loads(config.read_text())
         if not isinstance(settings, dict) or not isinstance(settings.get("worktree", {}), dict):
@@ -52,11 +56,39 @@ def resources(main, target_files):
             raise ValueError(f"Invalid symlinkDirectories in {config}")
         for entry in entries:
             rel = Path(entry)
-            if (not rel.parts or rel.is_absolute() or ".." in rel.parts or ".git" in rel.parts
-                    or not (main / rel).is_dir()):
-                raise ValueError(f"Unsafe or missing directory in {config}: {entry}")
+            validate_resource_path(rel)
+            source = main / rel
+            try:
+                mode = source.stat().st_mode
+            except FileNotFoundError:
+                if any(p.is_symlink() and not p.exists() for p in (source, *source.parents)):
+                    raise ValueError(f"Broken configured link: {source}")
+                print(f"Skipping missing optional path: {rel}", file=sys.stderr)
+                continue
+            if not (stat.S_ISREG(mode) or stat.S_ISDIR(mode)):
+                raise ValueError(f"Expected a file or directory: {source}")
             links.add(rel)
 
+    return links
+
+
+def included_copies(main, occupied):
+    include = main / ".worktreeinclude"
+    if not include.exists():
+        return set()
+    ignored = paths(main, "ls-files", "-z", "-oi", "--exclude-standard")
+    selected = paths(main, "ls-files", "-z", "-oi", f"--exclude-from={include}")
+    named = {line.lstrip("/") for line in include.read_text().splitlines()}
+    return {rel for rel in (ignored & selected) - occupied
+            if not requires_literal_path(rel) or str(rel) in named}
+
+
+def resources(main, target_files, destination):
+    tracked = paths(main, "ls-files", "-z")
+    owned = tracked | target_files
+    target_owned = target_files | {parent for item in target_files for parent in item.parents}
+    occupied = target_owned | tracked | {parent for item in tracked for parent in item.parents}
+    links = configured_links(main)
     for root in (".agents", ".claude", ".pi", ".codex"):
         folder = main / root / "skills"
         if folder.is_dir():
@@ -65,21 +97,29 @@ def resources(main, target_files):
                 if (item.is_dir() or item.is_symlink()) and rel not in occupied:
                     links.add(rel)
 
-    copies = set()
-    include = main / ".worktreeinclude"
-    if include.exists():
-        ignored = paths(main, "ls-files", "-z", "-oi", "--exclude-standard")
-        selected = paths(main, "ls-files", "-z", "-oi", f"--exclude-from={include}")
-        named = {line.lstrip("/") for line in include.read_text().splitlines()}
-        copies = {rel for rel in (ignored & selected) - occupied
-                  if not requires_literal_path(rel) or str(rel) in named}
+    copies = included_copies(main, occupied)
     for name in ("CLAUDE.md", "CLAUDE.local.md", "AGENTS.md", "AGENTS.override.md",
                  "CODING_STANDARDS.md", "GLOSSARY.md"):
         item = main / name
         if (item.exists() or item.is_symlink()) and Path(name) not in occupied | copies:
             links.add(Path(name))
     for root in ("docs/agents", "docs/adr", ".claude/rules"):
-        for item in (main / root).rglob("*"):
+        folder = main / root
+        rel_root = Path(root)
+        if rel_root in links:
+            continue
+        if folder.is_symlink() and not folder.exists():
+            raise ValueError(f"Broken documentation link: {folder}")
+        # Share new documents too, unless a branch owns part of the tree, a copy
+        # was requested, or an earlier setup already populated a real directory.
+        dest = destination / root
+        if (root != ".claude/rules" and folder.is_dir() and rel_root not in occupied
+                and not any(rel_root in item.parents for item in copies)
+                and (dest.is_symlink() or not dest.exists()) and ignored(main, rel_root)
+                and not any(item.is_symlink() for item in folder.rglob("*"))):
+            links.add(rel_root)
+            continue
+        for item in folder.rglob("*"):
             if root == ".claude/rules" and item.suffix.lower() != ".md":
                 continue
             rel = item.relative_to(main)
@@ -87,9 +127,7 @@ def resources(main, target_files):
                 links.add(rel)
 
     for rel in sorted(links | copies):
-        if (any(c in str(rel) for c in "*?[]\\") or not str(rel).isprintable()
-                or str(rel).endswith(" ") or ".git" in rel.parts):
-            raise ValueError(f"Unsafe resource path: {rel!r}")
+        validate_resource_path(rel)
         if any(parent in links for parent in rel.parents):
             continue
         if rel in occupied or any(parent in owned for parent in rel.parents):
@@ -108,6 +146,11 @@ def resources(main, target_files):
 
 
 def ignored(root, rel):
+    # Git cannot check a path below a symlink (e.g. .agents/skills -> ../.claude/skills).
+    for parent in reversed(rel.parents):
+        if (root / parent).is_symlink():
+            rel = parent
+            break
     result = subprocess.run(["git", "--no-optional-locks", "-C", root,
                              "check-ignore", "-q", "--", rel])
     if result.returncode not in (0, 1):
@@ -142,7 +185,7 @@ def require_idle(path, fields):
 def prepare(main, path, metadata, args, preview=None):
     target_files = (paths(main, "ls-tree", "-rz", "--name-only", preview) if preview
                     else paths(path, "ls-files", "-z"))
-    plan = dict(resources(main, target_files))
+    plan = dict(resources(main, target_files, path))
     if not preview:
         changes = git(path, "status", "--porcelain", "-z", "--untracked-files=all",
                       "--ignore-submodules=none").split("\0")
@@ -218,14 +261,14 @@ def prepare(main, path, metadata, args, preview=None):
                 os.link(output.name, dest)
 
 
-def checkout(args):
+def worktree_paths(request):
     listing = git(".", "worktree", "list", "--porcelain", "-z")
     trees = {}
     for record in listing.rstrip("\0").split("\0\0"):
         fields = record.split("\0")
         trees[Path(fields[0][len("worktree "):])] = fields[1:]
     main = next(iter(trees))
-    requested = main / args.path
+    requested = main / request
     for component in (requested, *requested.parents):
         if (sys.platform == "darwin" and component in (Path("/tmp"), Path("/var"))
                 and component.resolve() == Path("/private") / component.name):
@@ -238,6 +281,11 @@ def checkout(args):
         raise ValueError(f"Destination inside Git metadata: {path}")
     if path == main or "bare" in trees[main]:
         raise ValueError("Expected a linked checkout separate from the main checkout")
+    return trees, main, path, metadata
+
+
+def checkout(args):
+    trees, main, path, metadata = worktree_paths(args.path)
     branch = args.branch
     ref = "refs/heads/" + branch
     git(main, "check-ref-format", ref)
@@ -257,9 +305,10 @@ def checkout(args):
             raise ValueError(f"Occupied destination: {path}")
         if not args.checkout_only:
             prepare(main, path, metadata, args, ref if exists else base)
-        nested = main / ".worktrees" in path.parents
+        nested = {f"/{root}/" for root in (".claude/worktrees", ".worktrees")
+                  if main / root in path.parents}
         if nested:
-            ensure_exclusions(metadata, {"/.worktrees/"}, dry_run=args.dry_run)
+            ensure_exclusions(metadata, nested, dry_run=args.dry_run)
         if args.dry_run:
             print(f"Would create {path} on {branch} from {ref if exists else base}")
             return

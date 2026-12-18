@@ -15,11 +15,9 @@ evidence. Report what is blocked and any actions already completed.
 
 1. Verify the actual Git root, worktree, repository identity, push remote and attached source branch.
    Stop on the default branch, unexpected checkout or ambiguous ownership. Leave other worktrees alone.
-2. Read `docs/agents/issue-tracker.md` from this repository and apply its lookup and maintenance
-   rules. Check access to the actual shared scratch tree when expected. Match repository and branch
-   first, then explicit links, then unambiguous legacy `Branch:` headers or slug claims. Ignore
-   other repositories. A branch suffix alone cannot identify the task. Ask about competing matches.
-   Stop on a multi-repository plan and preserve it and its claims.
+2. Apply the plan lookup and maintenance rules in this repository's `docs/agents/issue-tracker.md`.
+   Verify access to shared scratch when expected. A branch suffix alone cannot identify a task.
+   Stop on multi-repository plans and preserve their claims.
 3. Verify dependencies and acceptance against the actual changes, tracker and available records.
    Check every ticket including legacy tables without headings. Require all tickets done, blockers
    resolved and checks completed or explicitly waived where permitted. Name unfinished items and
@@ -40,24 +38,26 @@ evidence. Report what is blocked and any actions already completed.
    when present. Identify evidence worth preserving, regression coverage, terms, decisions and follow-ups.
    Propose useful changes. Respect project approvals, privacy and ownership. Never publish scratch,
    private data or local-only files. If a needed regression test is missing, return to implementation.
-2. Compare findings with `GLOSSARY.md` and `docs/adr/`. Propose missing terms and decisions
-   involving hard-to-reverse trade-offs. Write accepted additions in the `domain-modeling`
+2. For new terms or lasting decisions, compare findings with `GLOSSARY.md` and `docs/adr/`.
+   Propose missing terms and hard-to-reverse trade-offs. Write accepted additions in the `domain-modeling`
    formats. Commit only approved shared documentation in its own commit if permitted. Check
    each file separately. Keep ignored and personal additions local. Never stage a whole mixed directory.
-3. Check deferred work against `.scratch/backlog/`. Propose missing items and write accepted ones
-   using the project's backlog rules. Keep scratch out of Git. If a backlog exists, report missing
-   index rows and missing files and resolve discrepancies with the user.
-4. Ask about lessons worth keeping beyond this project when relevant. Leave any transfer outside
-   this repository to the user.
+3. Check only related backlog entries and their index rows. Look for duplicates before proposing
+   deferred work. Write only approved updates under the project's backlog rules.
 
 ## Publish once
 
-1. Run the full test suite and project-required checks, including applicable lint and type checks.
-   Verify review covers the final diff or a project exemption applies. Stop on failures, missing required review or dirty state.
-   Recheck the source and target, show commits and inspect the final diff against the fetched target.
-   Confirm only the intended changes are included. Respect any required pre-push approvals.
+1. Inspect the final diff against the fetched target, including any approved documentation.
+   Show the source, target and commits. Confirm only the intended changes are included.
+   - Run project-required checks. Reuse passing results only when project rules permit it and
+     they verifiably cover the same code, inputs and relevant environment. Otherwise rerun them.
+   - Verify review covers the final diff unless exempt. If evidence is missing, ask whether
+     the user has reviewed or had this version reviewed. Accept confirmation where project
+     rules allow it. If review is outstanding, return to review.
+   - Respect required pre-push approvals. Recheck the source and target. Stop on failed checks, missing required evidence,
+     a dirty checkout or a change to the verified source or target.
 2. Push only the verified source branch with upstream tracking. Never force-push. Verify the remote
-   tip equals the reviewed commit. If publication is interrupted, inspect the remote and host again
+   tip equals the verified commit. If publication is interrupted, inspect the remote and host again
    before retrying.
 3. Recheck the host for the exact source and destination before creation. Reuse the matching open
    PR, including a draft, and update its description preserving reviewers' context and unrelated

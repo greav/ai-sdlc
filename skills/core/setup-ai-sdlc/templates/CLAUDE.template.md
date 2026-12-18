@@ -19,6 +19,18 @@ Work found along the way that the current plan does not cover — an idea, a bug
 on the side nor left in the chat: propose it as an item of `.scratch/backlog/`, and write it once the user
 agrees. The format and the rules are in the `## Backlog` section of `docs/agents/issue-tracker.md`.
 
+## Domain document edits
+
+Workers report proposed glossary and ADR changes to the coordinator. Only the coordinator
+writes them during parallel builds. Before editing, re-read the current document and check
+for equivalent terms or decisions. Make targeted edits and reconcile concurrent changes.
+Recheck the next ADR number immediately before creation. Never overwrite an existing ADR.
+Keep tracked documents on the task branch and respect explicit copy rules. For personal docs,
+edit the verified link target. For a new personal document without a shared directory link,
+verify the path is ignored before creating it in the project's personal store (by default
+the main checkout). Link it into the worktree without replacing files. In mixed directories
+link individual files.
+
 ## Guidance skills
 
 Invoke the matching skill before writing or changing such code. The reviewer checks the same rules through

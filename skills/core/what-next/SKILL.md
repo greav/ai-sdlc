@@ -12,9 +12,13 @@ description: >-
 Recommend only. Never invoke start or another workflow, claim work, create a branch,
 switch checkouts or change state. Use read-only inspection, including for Git and PR status.
 
-Read the project's `docs/agents/routing.md` directly. Use its decision tables, stage mappings,
-model rules and Prompts verbatim with the actual arguments. If missing or incomplete, recommend
-restoring it via setup-ai-sdlc in the active CLI. Do not invent defaults.
+Read the project's `docs/agents/routing.md`. Read `docs/agents/build-prompts.md` only for
+Implementation or One run. Adapt prompts to the actual checkout and task while preserving
+project rules, required checks and approvals. If a required guide is missing or incomplete,
+recommend restoring it via setup-ai-sdlc in the active CLI. Do not invent defaults.
+
+Continue manual work directly. Suggest start only for requested isolation when no suitable
+worktree exists. Infer where to continue from Git and user intent, regardless of how work began.
 
 ## 1. Look
 
@@ -29,7 +33,7 @@ restoring it via setup-ai-sdlc in the active CLI. Do not invent defaults.
   stacked PR). Before a PR exists, resolve `<target-branch>` from explicit intent, the matching
   Implementation row's `Target`, legacy plan Notes, project rules, then the remote default.
   Skip missing values and dashes. Ask about conflicts or uncertainty before comparing commits.
-  Use the resolved branch in review commands.
+  Use the resolved branch for full reviews and the pre-change commit for scoped follow-ups.
 - **The project.** `docs/agents/issue-tracker.md` missing means the flow is not set up. Whether there is
   any product code yet, beyond the files the setup wrote. In `.scratch/backlog/BACKLOG.md`, if there is
   one, the next piece of work is the first eligible row in priority order.
@@ -37,7 +41,12 @@ restoring it via setup-ai-sdlc in the active CLI. Do not invent defaults.
 
 ## 2. Answer
 
-State the route, stage, evidence and anything uncommitted. Explain whether to continue here,
+Mention uncommitted changes first. Prioritize finishing the current task's edits and checking
+and committing a verified fix before review or a session change. Leave pending glossary and
+ADR changes for the first build on the task branch. Preserve unrelated edits and suggest
+isolation if needed. Ask about ownership only when it affects the next step.
+
+State the route, stage and evidence. Explain whether to continue here,
 reset context or open a fresh session and where. Give one paste-ready English prompt in a
 code block, with the explanation in the user's language. Give two options only when a
 specific condition distinguishes them. Leave placeholders only for facts the user must supply.
