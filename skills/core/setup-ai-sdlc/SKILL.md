@@ -18,7 +18,7 @@ alone. Running this twice with the same answers must change nothing the second t
 
 The project files come from `templates/`: [CLAUDE.template.md](./templates/CLAUDE.template.md),
 [CODING_STANDARDS.template.md](./templates/CODING_STANDARDS.template.md),
-[plan-format.md](./templates/plan-format.md), [backlog-format.md](./templates/backlog-format.md) and, for
+[routing.md](./templates/routing.md), [plan-format.md](./templates/plan-format.md), [backlog-format.md](./templates/backlog-format.md) and, for
 a Python project only,
 [python.md](./templates/python.md) and
 [python-ports-and-adapters.md](./templates/python-ports-and-adapters.md).
@@ -133,6 +133,8 @@ Read what is there; assume nothing.
     `## Tooling` and the sections of `python-ports-and-adapters.md`;
   - in `CODING_STANDARDS.md`: the paragraph above `## Where the rules are`;
   - in `docs/agents/issue-tracker.md`: `## Feature plan` and `## Backlog`.
+  - compare the entire `docs/agents/routing.md` to `templates/routing.md` as one reviewable diff.
+    In personal mode, report differences in a tracked copy without proposing edits.
 
   A section that is the template's text with lines changed, added or removed was written by an earlier
   version of the flow, or edited since: note the difference. A section that says something else under
@@ -227,6 +229,13 @@ In personal mode, what this part adds to an existing shared file goes into `CLAU
   project's rules, by its real path: the instructions file, `CLAUDE.local.md` in personal mode, each
   other rule file found in step 1, and each installed guidance skill's `SKILL.md`. The reviewer checks only what this file names.
 - Present: add the pointers it lacks. Change nothing else in it.
+
+**`docs/agents/routing.md`**
+
+In both modes create the missing file from `templates/routing.md`. In personal mode exclude
+the individual file before creation if siblings are tracked and never edit a tracked copy.
+On upgrade replace in place only on acceptance. Preserve declined edits verbatim. Never append
+a second guide, add a pointer to agent instructions or alter upstream skills to implement routes.
 
 **`docs/agents/issue-tracker.md`**
 

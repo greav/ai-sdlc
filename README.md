@@ -127,6 +127,9 @@ Fix only clear defects in the final review. Leave decisions to me.
 If another session uses the same checkout, start in a separate worktree.
 Use `/what-next` for the full prompt tailored to your plan.
 
+Customize stage choices, skill names and prompts in `docs/agents/routing.md`.
+Run `/setup-ai-sdlc` to install it or review a proposed update. Decline the diff to keep local edits.
+
 **Stage 3 — Review.** Check the whole feature. A new session.
 
 ```
