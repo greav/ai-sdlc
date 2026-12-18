@@ -11,7 +11,7 @@ keep working in its verified checkout and follow the handoff for the next manual
 | The task is…                                                          | Route            | What you do                                                                   |
 | --------------------------------------------------------------------- | ---------------- | ----------------------------------------------------------------------------- |
 | a small fix: you can say what should happen in one sentence           | **Direct**       | `/start` isolates, checks and commits an obvious low-risk change                                            |
-| one piece of work with a design choice in it (a new table, a new API) | **Short**        | `/grill-with-docs` and `/implement` in one session, then a review and `/ship` |
+| one piece of work with a design choice in it (a new table, a new API) | **Short**        | `/grill-with-docs`, then `/implement`, review and `/ship` |
 | several pieces, each testable on its own                              | **Full**         | the five stages below                                                         |
 | an idea `/grill-with-docs` could not settle in one session            | **Wayfinder**    | `/wayfinder` first, then the Full route                                       |
 | a bug you cannot explain: something breaks, fails or is slow          | **Bug**          | `/diagnosing-bugs` on a branch, then a review and `/ship`                     |
@@ -40,10 +40,15 @@ you can give a commit or tag instead.
 
 ## 2. The Short route
 
+When invoking the specialist skills directly, you can keep the interview and implementation
+in one session. With `/start`, take the implementation prompt to a fresh session in the verified
+feature checkout.
+
 1. `/grill-with-docs <what you want>`
 1. `/implement <agreed change> on <prepared branch>`
 1. After the commit, run `/code-review <target-branch>` in a new session and address the findings.
-   Skip this for a trivial change. The built-in review can miss uncommitted work.
+   Skip review only when project rules exempt this change. The built-in review can miss
+   uncommitted work.
 1. `/ship`, merge the PR, `/cleanup` — the same as Stage 5 of the Full route.
 
 ## 3. The Full route
@@ -175,8 +180,8 @@ whether a new approach beats the one already built:
 - Move the file it writes into `.scratch/`.
 - Start the new feature in a new session with that file and `/grill-with-docs`. It gets a folder and a
   branch of its own.
-- The handoff points at this feature's spec and plan instead of repeating them. `/cleanup` warns you
-  before it deletes a folder that something in `.scratch/` still points at.
+- The handoff points to this feature's spec and plan. `/cleanup` preserves referenced records
+  and stops if removal would break a link.
 
 ## 5. The Wayfinder route
 
@@ -233,7 +238,7 @@ use `/start B42 fix the bug`. To run the specialist directly, follow these steps
    ```
 
 1. After the commit, run `/code-review <target-branch>` in a new session and address the findings.
-   Skip the review for a trivial fix.
+   Skip review only when project rules exempt this fix.
 1. `/ship`, merge the PR, `/cleanup`. Without a `.scratch/` folder they skip the plan's steps.
 
 - **First it builds a command that shows the bug**: a test or a script that fails on it. It does not
@@ -255,8 +260,10 @@ a test, or when `/retro` keeps pointing at the same part of the code.
 
 1. `/improve-codebase-architecture <the area, if you know it>`
 1. Read the report it opens in the browser, pick one candidate, and answer its interview.
-1. Continue in the same session as after `/grill-with-docs`: `/implement <agreed change> on <prepared refactor branch>`
-   for one piece of work, or `/to-spec` for several.
+1. For several pieces of work, use `/to-spec`. For one, use
+   `/implement <agreed change> on <prepared refactor branch>`. Direct specialist use can continue
+   in the same session. With `/start`, begin implementation in a fresh session in the verified
+   refactor checkout.
 
 - **Without an area, it looks at the code that changed most** in the recent commits.
 - **The report is written to the temp folder**, not to the project. Each candidate has the files, the

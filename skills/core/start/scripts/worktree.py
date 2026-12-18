@@ -6,6 +6,7 @@ import os
 import shutil
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 
@@ -19,6 +20,15 @@ def git(root, *args):
 
 def paths(root, *args):
     return {Path(p) for p in git(root, *args).split("\0") if p}
+
+
+def requires_literal_path(rel):
+    name = rel.name.lower()
+    return (name.startswith((".env", "credentials.", "secrets.", "id_rsa", "id_dsa",
+                             "id_ed25519", "id_ecdsa"))
+            or name in {".npmrc", ".netrc", ".pypirc", ".git-credentials", "credentials"}
+            or name.endswith((".pem", ".key", ".p12", ".pfx"))
+            or any(part in {".ssh", ".aws", ".gnupg"} for part in rel.parts))
 
 
 def resources(main, target_files):
@@ -61,14 +71,16 @@ def resources(main, target_files):
         selected = paths(main, "ls-files", "-z", "-oi", f"--exclude-from={include}")
         named = {line.lstrip("/") for line in include.read_text().splitlines()}
         copies = {rel for rel in (ignored & selected) - occupied
-                  if not rel.name.startswith(".env") or str(rel) in named}
+                  if not requires_literal_path(rel) or str(rel) in named}
     for name in ("CLAUDE.md", "CLAUDE.local.md", "AGENTS.md", "AGENTS.override.md",
                  "CODING_STANDARDS.md", "GLOSSARY.md"):
         item = main / name
         if (item.exists() or item.is_symlink()) and Path(name) not in occupied | copies:
             links.add(Path(name))
-    for root in ("docs/agents", "docs/adr"):
+    for root in ("docs/agents", "docs/adr", ".claude/rules"):
         for item in (main / root).rglob("*"):
+            if root == ".claude/rules" and item.suffix.lower() != ".md":
+                continue
             rel = item.relative_to(main)
             if (item.is_file() or item.is_symlink()) and rel not in occupied | copies:
                 links.add(rel)
@@ -109,7 +121,7 @@ def prepare(main, path, metadata, args, preview=None):
         if action == "copy" and (source.is_symlink() or not source.is_file()):
             raise ValueError(f"Expected regular file: {source}")
         if any((path / parent).is_symlink() for parent in rel.parents):
-            if dest.resolve(strict=True) == resolved:
+            if action == "link" and dest.resolve(strict=True) == resolved:
                 continue
             raise ValueError(f"Redirected destination: {dest}")
         if not preview and subprocess.run(
@@ -121,10 +133,10 @@ def prepare(main, path, metadata, args, preview=None):
                 raise ValueError(f"Unsafe exclude path: {exclude}")
             excludes.add(rel)
         if dest.is_symlink():
-            if dest.resolve(strict=True) != source.resolve(strict=True):
+            if action != "link" or dest.resolve(strict=True) != resolved:
                 raise ValueError(f"Conflicting link: {dest}")
         elif dest.exists():
-            if action != "copy" or not dest.is_file():
+            if action != "copy" or not dest.is_file() or dest.samefile(source):
                 raise ValueError(f"Occupied destination: {dest}")
         elif args.check:
             raise ValueError(f"Missing {action}: {dest}")
@@ -146,9 +158,12 @@ def prepare(main, path, metadata, args, preview=None):
         if action == "link":
             dest.symlink_to(main / rel)
         else:
-            fd = os.open(dest, os.O_CREAT | os.O_WRONLY | os.O_EXCL, 0o600)
-            with os.fdopen(fd, "wb") as output, (main / rel).open("rb") as source:
-                shutil.copyfileobj(source, output)
+            # Expose only a complete file, without replacing a concurrent writer.
+            with tempfile.NamedTemporaryFile(dir=dest.parent) as output:
+                with (main / rel).open("rb") as source:
+                    shutil.copyfileobj(source, output)
+                output.flush()
+                os.link(output.name, dest)
 
 
 def checkout(args):
@@ -159,8 +174,12 @@ def checkout(args):
         trees[Path(fields[0][len("worktree "):])] = fields[1:]
     main = next(iter(trees))
     requested = main / args.path
-    if requested.is_symlink():
-        raise ValueError(f"Destination is a symlink: {requested}")
+    for component in (requested, *requested.parents):
+        if (sys.platform == "darwin" and component in (Path("/tmp"), Path("/var"))
+                and component.resolve() == Path("/private") / component.name):
+            continue
+        if component.is_symlink():
+            raise ValueError(f"Destination traverses a symlink: {component}")
     path = requested.resolve()
     metadata = Path(git(main, "rev-parse", "--absolute-git-dir"))
     if metadata in (path, *path.parents) or ".git" in path.parts:

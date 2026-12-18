@@ -21,5 +21,8 @@ The helper can add exact local Git exclusions for links when directory-only rule
 It links personal skills individually, shares scratch and reads Claude's project and local
 `worktree.symlinkDirectories`. Use repository-relative directories. Keep mixed team and personal
 roots out of that setting. Ignored regular files matching Git patterns in `.worktreeinclude` are
-copied unless linked. Name any required `.env*` file explicitly by path. Existing regular copies
-retain edits. Resolve broken links, unexpected paths or conflicting ownership before retrying.
+copied unless linked. Existing copies must be independent regular files and retain their edits.
+Name environment files and common credential files such as `.npmrc`, `credentials.json` and
+`*.pem` explicitly by path. Matching is filename-based. Review wildcard selections in dry-run
+for other sensitive files. The helper includes personal Markdown in `.claude/rules/`. Check
+other relative imports separately. Resolve broken links and ownership conflicts before retrying.
