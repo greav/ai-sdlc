@@ -10,9 +10,10 @@ stash, force, prune, unlock or abort another operation.
 
 ## Shared rules
 
-- Verify physical location, Git root, repository and branch before changes. For a prepared
-  checkout check the initial session before any cd, Git directory override or delegation.
-  On mismatch stop and give the correct entry command. Workers verify their assigned paths.
+- Coordinators and single implementers verify physical location, Git root, repository
+  and branch before changes. For a prepared checkout verify the initial session before
+  any cd, Git directory override or delegation. On mismatch stop and give the correct
+  entry command. Delegated workers follow [Worker](#worker) instead.
   Use absolute paths or subshells for shared resources. Never stage scratch or its link targets.
 - In each checkout verify required issue binding before the first gated action. Reuse a
   sufficient match or follow the authorized project procedure, announcing material effects.
@@ -82,27 +83,30 @@ or last ticket is committed, then apply [Review](routing.md#review).
 1. Run independent ready tickets in parallel within project and resource limits.
    Serialize conflicting edits to behaviour, contracts or shared resources, even across
    files. Recheck eligibility after each integration.
-2. Use the worktree skill without switching yourself. Prepare and check isolated workers
-   from the verified **integration HEAD** using project setup and the helper's final
-   `--check`. Default to `<integration-branch>-<NN>` and sibling `<slug>-<NN>`.
-   Reuse confirmed prior work. Never silently replace a mismatched worker. On recovery,
-   identify pre-existing edits including comments. Require and verify their preservation
-   before merging. Never clean up a draft just to conform to style.
-3. Confirm progress writes before dispatch. Pass each worker its absolute root,
+2. Stay in integration. Use the worktree skill to prepare one sibling checkout per
+   worker. Pin each new worker to the current **integration HEAD** SHA after its
+   dependencies land. Default to `<integration-branch>-<NN>` and sibling `<slug>-<NN>`.
+   For recovery reuse the verified worker tip and preserve existing edits and comments.
+   Before dispatch require the helper's `--check` and exact HEAD match to the assigned
+   SHA (the helper checks ancestry). Stop on a mismatch.
+3. Confirm progress writes. Launch ordinary subagents without native worktree creation
+   (omit Claude's `isolation: worktree`). Explicitly allow per-command access to the
+   prepared checkout even if the worker starts in integration. Pass its absolute root,
    branch, starting SHA, ticket, scope boundaries, approved checks, binding requirements,
    relevant spec and evidence paths, and the shared and worker rules here. Assign separate
    output paths. Use the requested or assigned model when available, otherwise your own.
    Report fallback. Never map provider names by guesswork.
 4. Verify each reported tip, base, ownership, clean state, scoped diff against its assigned
-   start and checks. Stop on unrelated changes. Merge verified tips one at a time with
-   `git merge --no-ff <tip>` unless project policy differs. Resolve mechanical conflicts
-   preserving both intentions. Delegate complex integration if useful. Never blindly take
-   one side. Pause merges for unresolved conflicts and ask about design choices.
+   start and checks. Confirm draft preservation and stop on unrelated changes.
+   Merge verified tips one at a time with `git merge --no-ff <tip>` unless project
+   policy differs. Resolve mechanical conflicts preserving both intentions. Delegate
+   complex integration if useful, preferably to Opus when available. Never blindly
+   take one side. Pause merges for unresolved conflicts and ask about design choices.
 5. Check affected behaviour and compatibility after each merge. Verify integration before
    updating progress. Run the full required suite and agreed final verification. Reuse costly
-   results only for unchanged inputs when permitted. Follow [Review](routing.md#review) for the
-   final integration commit. Prefer Opus for complex conflicts when available.
-   Apply that policy to findings. Report remaining decisions and manual checks.
+   results only for unchanged inputs when permitted. Apply [Review](routing.md#review)
+   to the whole integration branch against the verified target, including commits
+   predating worker dispatch. Report remaining decisions and manual checks.
 6. After successful completion and any required review, unless asked to retain, remove only temporary
    workers you created this run. Verify exact merged tip, ownership, inactivity, clean state,
    no locks or operations, and no unique files including ignored artifacts. Inspect links
@@ -111,9 +115,12 @@ or last ticket is committed, then apply [Review](routing.md#review).
 
 ## Worker
 
-Verify assigned root, branch and starting SHA before edits, even if integration has since
-advanced. Stop on unexpected differences. On recovery keep existing edits including
-comments verbatim unless the task requires changing them. Test the draft as found.
+Your initial cwd may be integration. Use absolute file paths, `git -C <assigned-root>`
+and run other commands in that directory via workdir or a subshell. Before editing,
+verify the assigned physical path, Git root, branch and exact starting SHA there.
+If any differ or access fails, stop and report to the coordinator. Never switch, reset
+or advance the checkout to match. On recovery test the draft as found and preserve
+existing edits and comments verbatim unless the task requires changing them.
 Implement and test only your ticket. Commit locally. **Never merge integration into
 your branch**, spawn workers, edit shared records or change shared glossary or ADRs.
 Report the tip, diff scope, verification, blockers and document proposals.

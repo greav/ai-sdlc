@@ -63,9 +63,10 @@ checkout reuse successful checks while inputs are unchanged. For creation or mis
    For setup on an existing tree skip creation. Run required project setup against the target,
    then run the full helper after any external creation or setup to fill gaps.
 3. Run with `--check` before switching or dispatch. Stop on failures. Check required inputs,
-   applicable instructions, relative imports and permissions in the target. Keep tracked
-   resources local to the target branch. Share existing personal scratch and skills. Never
-   create scratch or reinstall skills here. See the helper guide for link and copy precedence.
+   applicable instructions and relative imports. Verify access for the next operation,
+   including Git metadata in linked checkouts. Keep tracked resources local to the
+   target checkout. Share existing personal scratch and skills. Never create scratch or reinstall
+   skills here. See the helper guide for link and copy precedence.
 
 ## Switch the actual session
 
@@ -74,18 +75,19 @@ checkout reuse successful checks while inputs are unchanged. For creation or mis
   To change linked trees, exit first. Verify main and check the old lock after exit.
   Stop on declined permission. Report any remaining lock to the caller.
 - Codex CLI: give the user `/cd <absolute-path>` as a standalone command in the idle CLI
-  for entry or exit. Ask them to say “Continue” in their language after switching. Stop until they do, then verify and resume
-  the pending step without repeating setup or start. If the CLI reports that the directory
-  or permissions were not applied, or the root is unchanged, stop and offer the fresh launch
-  below. Do not retry the same command or broaden permissions.
+  for entry or exit. Ask them to say “Continue” in their language after switching.
+  Wait, then recheck the root and required access before resuming without repeating
+  setup or start. If the root is unchanged or permissions are missing and cannot be
+  requested, stop and offer the fresh launch below. Never broaden permissions or retry
+  the same failed switch.
 - If switching fails, is unavailable or skills disappear, offer a fresh launch in the intended root:
   `codex -C '<path>'`, `cd '<path>' && claude` or `cd '<path>' && pi` (Pi unverified).
   Give a self-contained continuation with task, branch, root, checks and next action.
   Preserve permissions. Never clear context automatically.
 
-A shell cd cannot switch sessions. Keep the shell rooted in the assigned checkout. Use
-`git -C`, absolute paths or subshells for external resources. Work by per-command directory
-only for assigned workers or explicit user choice. After switching, resuming or possible
-directory drift, verify physical location, Git root and branch again. Check required skills
-in the live session separately from files on disk. Stop on mismatch before handing off.
+Workers use their prepared checkout per command without switching sessions. Otherwise
+stay in the assigned checkout unless the user chooses per-command access. Use `git -C`,
+absolute paths or subshells for external resources. After switching, resuming or possible
+directory drift, verify physical location, Git root and branch again. Check required
+skills in the live session separately from files on disk. Stop on mismatch before handoff.
 Report path, branch, base when relevant, setup/check result and outstanding actions briefly.
