@@ -110,6 +110,32 @@ def git_status(cwd, refresh_period):
     return branch.decode("utf-8", errors="replace").rstrip("\n"), added, removed
 
 
+@functools.lru_cache(maxsize=8)
+def location(cwd):
+    """Name the cwd as "<repo>[:<worktree>]" plus its subfolder inside the repo.
+
+    The repo is the main clone's folder: --git-common-dir points at its .git
+    even from a linked worktree, wherever that worktree lives. The subfolder
+    is empty at the work tree's root and keeps its last two parts when deeper.
+    Outside git the name is the cwd's folder and there is no subfolder.
+    """
+    folder = os.path.basename(os.path.normpath(cwd)) or cwd
+    out = git(cwd, "rev-parse", "--path-format=absolute",
+              "--git-common-dir", "--show-toplevel", "--show-prefix")
+    lines = (out or b"").decode("utf-8", errors="replace").split("\n")
+    if len(lines) < 3 or not lines[0] or not lines[1]:
+        return folder, ""
+    common_dir, toplevel, prefix = lines[0], lines[1], lines[2]
+    main_root = os.path.dirname(common_dir)
+    name = os.path.basename(main_root)
+    if main_root != toplevel:
+        name += ":" + os.path.basename(toplevel)
+    parts = [part for part in prefix.split("/") if part]
+    if len(parts) > 2:
+        parts = ["…", *parts[-2:]]
+    return name, "".join("/" + part for part in parts)
+
+
 def render(state):
     """Render the displayed thread using the user's Claude Code layout."""
     thread = state.get("thread", {})
@@ -126,8 +152,11 @@ def render(state):
 
     workspace = []
     if cwd := thread.get("workspace", {}).get("cwd"):
-        directory = os.path.basename(os.path.normpath(cwd)) or cwd
-        workspace.append([text(directory, "blue")])
+        name, sub_path = location(cwd)
+        field = [text(name, "blue")]
+        if sub_path:
+            field.append(text(sub_path, "status-metadata"))
+        workspace.append(field)
         branch, added, removed = git_status(cwd, int(time.monotonic() // 3))
         if branch:
             workspace.append([text(branch, "green")])
@@ -145,8 +174,15 @@ def render(state):
     content = join_fields(headline)
     if workspace:
         content.extend(["\n", *join_fields(workspace)])
+    # Last line: thread name and id (e.g. for `codex resume <id>`), each
+    # omitted when absent, the line too when both are.
+    session = []
     if name := thread.get("name"):
-        content.extend(["\n", text(" ".join(name.splitlines()), "white")])
+        session.append([text(" ".join(name.splitlines()), "white")])
+    if thread_id := thread.get("id"):
+        session.append([text(thread_id, "status-metadata")])
+    if session:
+        content.extend(["\n", *join_fields(session)])
     return {"type": "text", "children": content}
 
 
