@@ -95,12 +95,14 @@ practice into the project's `docs/`, adapt it, and let the ADR link to that copy
 1. Check that three things still hold in the new version: tickets live in `.scratch/<slug>/`,
    `/implement` neither creates a branch nor closes a ticket, and `/code-review` finds the spec in
    `.scratch/` and the standards in `CODING_STANDARDS.md`. Prefer a release tag to a commit.
-1. Update the tag or commit in the heading and the `mattpocock/skills` install command in
+1. Update the single `mattpocock/skills#<revision>` pin in
    [setup-ai-sdlc](../skills/core/setup-ai-sdlc/SKILL.md).
 1. In the [skill reference](skills.md), link to the same tag or commit and record the date
    you checked the workflow and the release version. If the commit includes changes after
    that release, say so. Check the skill counts, invocation modes and dependencies. Commit and push.
-1. `npx skills update -g`.
-1. In each project: `/setup-ai-sdlc`. It reinstalls the skills that are not at the new version. If the
-   release notes ask to re-run `/setup-matt-pocock-skills`, do it, then run `/setup-ai-sdlc` once more:
-   the re-run drops the `PLAN.md` and backlog formats, and this puts them back.
+1. Check [bootstrap](../skills/core/setup-ai-sdlc/references/bootstrap.md) against the
+   upstream setup block and templates. Test fresh setup and repeat upgrades in shared and
+   personal projects, including a tracked team lockfile and reversed skill links.
+1. Refresh the global installer using the [installation command](../README.md#once-per-machine)
+   with the intended source. Run `/setup-ai-sdlc` in each project. Review upstream migration
+   instructions before any separate manual setup.

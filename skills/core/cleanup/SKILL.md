@@ -8,6 +8,7 @@ disable-model-invocation: true
 
 ## 1. Identify the task
 
+In Codex also read `CLAUDE.md` and `CLAUDE.local.md` when present.
 Read project rules and verify the actual Git root, repository and branch. Resolve the
 supplied backlog ID, issue key or slug. Without one use the current feature or verified
 session context. Otherwise ask for an ID before searching for tasks.

@@ -6,6 +6,7 @@ disable-model-invocation: true
 
 # Ship one reviewed change
 
+In Codex also read `CLAUDE.md` and `CLAUDE.local.md` when present.
 Explicit invocation authorizes routine checks, push and PR creation or update (including
 merge requests), subject to project rules and required approvals. Use the project's host
 integration. On every attempt reconcile Git, host and plan first. Resume only missing steps.

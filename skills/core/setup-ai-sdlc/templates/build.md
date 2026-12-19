@@ -1,7 +1,9 @@
 # Build
 
-Read this guide in full before starting. These project rules override conflicting skill
-defaults. Apply shared rules and your role only. Follow project instructions, the user's
+Read this guide in full before starting.
+In Codex also read `CLAUDE.md` and `CLAUDE.local.md` when present.
+These project rules override conflicting skill defaults.
+Apply shared rules and your role only. Follow project instructions, the user's
 scope and `docs/agents/issue-tracker.md`. Stop if required inputs or permissions are missing.
 Never publish, change PR state, close external issues or invoke ship. Never reset, rebase,
 stash, force, prune, unlock or abort another operation.

@@ -6,7 +6,8 @@ description: Create, prepare, check, enter or leave a Git worktree when requeste
 # Manage a linked checkout
 
 Accept natural language or the operations below. With no request, list the current branch,
-registered paths and actions, then stop. Follow project instructions. This skill needs no
+registered paths and actions, then stop. Follow project instructions.
+In Codex read `CLAUDE.md` and `CLAUDE.local.md` when present. This skill needs no
 tracker or plan. Never claim work, implement, publish, delete a checkout or branch, or
 start another terminal. Keep global and project configuration intact.
 

@@ -35,7 +35,7 @@ Offer to address feedback. Act only on request. Stop if just waiting for review.
 
 | Evidence | Next action |
 | --- | --- |
-| Missing or unusable docs/agents/issue-tracker.md | Setup. If already installed, use Upstream setup for the missing configuration, then Setup again. Prefer Local markdown for internal tickets and preserve external integrations. |
+| Missing or unusable docs/agents/issue-tracker.md | Setup. Use Upstream setup only for a manual handoff requested by the installer. Preserve external integrations. |
 | Merged PR or verified project-approved direct merge | Offer Cleanup for remaining resources. If symptoms persist, clarify whether this is the same defect or a new one first. |
 | PR closed without merge | Ask how to proceed before resuming. |
 | No product code yet | Design around purpose, users and first version. Research first if comparing stacks. |

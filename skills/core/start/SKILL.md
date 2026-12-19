@@ -7,8 +7,10 @@ disable-model-invocation: true
 # Start one task
 
 Use the user's arguments or a clear task from this conversation. If unclear, ask which task.
-Respect scope limits and project gates. Read project instructions and `docs/agents/routing.md`
-from the project root. If the guide is missing, recommend setup-ai-sdlc and stop.
+Respect scope limits and project gates.
+In Codex also read `CLAUDE.md` and `CLAUDE.local.md` when present.
+Read project instructions and `docs/agents/routing.md` from the project root.
+If the guide is missing, recommend setup-ai-sdlc and stop.
 
 ## Resolve one task
 

@@ -46,18 +46,13 @@ itself.
 
 ### In each project
 
-If the team does not use this flow, choose [personal setup](docs/project-setup.md#keeping-the-flow-to-yourself)
-to keep the files local.
+Run `/setup-ai-sdlc shared` for a team installation or
+[`/setup-ai-sdlc personal`](docs/project-setup.md#keeping-the-flow-to-yourself) to keep
+the workflow local. Review the proposed changes and confirm once. Use `/setup-ai-sdlc`
+again for updates.
 
-1. `/setup-ai-sdlc`. It looks at the project, asks what it cannot tell, and after you confirm installs the
-   flow's skills into the project. Then it stops and tells you the next step.
-1. `/setup-matt-pocock-skills`. Choose **Local markdown** for internal tickets and keep any
-   existing external tracker integration. Restart your CLI only if it cannot find the installed skill.
-1. `/setup-ai-sdlc` again. It shows what it would write into the project and writes after you confirm.
-1. In a new project with no code yet, start with
-   `/grill-with-docs <what the project is for, who uses it, what its first version must do>`. The
-   interview records the stack and the architecture as ADRs. When the stack is still open and needs
-   comparing, run `/research <which stack fits …>` first.
+For a new project, start with `/grill-with-docs <who it’s for and what the first version must do>`.
+If you need to compare stacks first, use `/research`.
 
 ## Reference
 

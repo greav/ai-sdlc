@@ -8,6 +8,7 @@ description: Recommend the next ai-sdlc action, where to run it and a ready prom
 Read-only. Never run tests or project code, fetch, invoke workflows, switch, claim or write.
 Inspect only this task's project and its linked records. Avoid unrelated roots and broad
 searches. Describe missing evidence without trying to generate it.
+In Codex also read `CLAUDE.md` and `CLAUDE.local.md` when present.
 Use the project's `docs/agents/routing.md`. If required guidance is missing or incomplete,
 recommend setup-ai-sdlc in the active CLI. Never invent defaults.
 
