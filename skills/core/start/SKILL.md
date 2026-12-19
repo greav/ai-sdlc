@@ -10,7 +10,7 @@ Use the user's arguments or a clear task from this conversation. If unclear, ask
 Respect scope limits and project gates. Read project instructions and `docs/agents/routing.md`
 from the project root. If the guide is missing, recommend setup-ai-sdlc and stop.
 
-## Resolve one outcome
+## Resolve one task
 
 Read `docs/agents/issue-tracker.md` from the active repository root for plan lookup, backlog
 and maintenance rules. Use the user’s wording to determine scope. Clarify conflicts first.
@@ -25,26 +25,26 @@ qualify. Stop here. Never claim, write files, create a branch or worktree, or be
 - For a bare slug like `export`, look for an exact task folder `.scratch/export/` before
   treating it as free text. Resume only an unambiguous match in this repository. Ask if it
   conflicts with another reference. Exclude shared directories such as `.scratch/backlog/`.
-- Resolve tracker IDs and URLs via the project integration. If unavailable, immediately state
+- Look up tracker IDs and URLs read-only through the project integration. If unavailable, immediately state
   what could not be verified, what can continue locally and what is blocked. Continue permitted
   local work only. Never infer absence or create duplicates. If a required issue is genuinely
-  missing, suggest candidates and let the user choose or approve creation. Respect project
-  ordering and approval gates. No automatic transitions or external subtasks.
+  missing, suggest candidates and let the user choose or approve creation. Never independently change
+  status, assign users or create external issues or subtasks without authorization.
 - Follow exact links from item, issue, plan, ticket, investigation or spec to relevant records
   and Git work. Search narrowly. A shared issue key alone cannot identify a task. Confirm
-  multiple references describe one outcome before claiming. For independent tasks suggest
+  which references belong to this task before claiming. For unrelated tasks suggest
   separate sessions and ask which to start. For another required repository report the
   dependency and ask whether a separately verifiable local task can proceed.
 
 Use tracker requirements, agreed spec, plan decisions, investigation evidence and backlog
-context within the requested scope. Ask about material conflicts. Inspect code, tests and history.
+context to apply the routing guide’s readiness checks before selecting a solution.
 For an obvious Direct request in free text, check the
 current branch, worktrees and obvious conflicts. For larger changes or unexplained bugs,
 search relevant titles, summaries and branch names without loading the entire backlog or
 all plans. Ask before treating similar work as the same task. Leave read-only questions in place.
 Show the task, route, reason, target and worktree
 when known. Proceed without routine approval. Use the guide's native prompts and model rules.
-Only Direct implements here without a specialist skill. Respect manual skill restrictions and never invoke start yourself.
+Only Direct implements here without a specialist skill. Never invoke start yourself.
 
 ## Resume before creating anything
 
@@ -70,20 +70,22 @@ verified stage. Resolve status-only requests before preparing a checkout.
 
 Reuse the stable scratch folder even after late issue binding.
 Record confirmed issue IDs on existing items and plans when linked, including on resume.
-An external issue alone creates neither a backlog item nor a plan.
+Never create a backlog item for an external issue alone. Follow tracker criteria for a plan.
+A worktree, issue binding, interview or handoff alone never requires a plan.
 
 ## Design and build handoff
 
-For planning alone defer isolation until project edits. When taking on a known task with
-branch prerequisites settled, prepare the integration worktree before interviewing. Reuse
-prior findings, decisions, specs and tickets. Do not decompose again on resume.
+For a planning-only request defer isolation until project edits. When starting a known
+task, prepare or reuse the integration worktree once branch prerequisites are settled,
+before the interview or the first manual handoff, even if Full goes straight to Specification.
+Reuse findings, decisions, specs and tickets. Do not repeat decomposition on resume.
 
-Use the routing guide's readiness and invocation rules. Ask focused questions directly.
+Use the routing guide for open decisions, recommendations and manual invocation.
 Run eligible specialist stages within scope. During an interview, use the guide's Terminology
 action for new terms or lasting decisions. Follow project rules for glossary and ADR edits.
 For manual stages give the guide's next prompt and stop. Never run it for the user.
 
-For Implementation or One run only, read `docs/agents/build-prompts.md`. If missing,
+For Implementation or One run only, read all of `docs/agents/build-prompts.md`. If missing,
 recommend setup-ai-sdlc and stop. Offer a single agreed change in this session if already
 in the verified task worktree. Use fresh context for plan tickets and One run. Include
 the checkout guard and actual build prompt, even when the user must switch sessions.
@@ -96,7 +98,7 @@ If missing, stop and recommend updating via setup-ai-sdlc.
 After project gates pass, recheck agreed backlog items on branch creation or adoption
 in any checkout. Claim them with one minimal plan or verify existing claims. Stop on conflicts.
 
-1. Resolve required issue and approval gates first. For new work choose the target in order
+1. Resolve any issue and approval requirements for branch creation. For new work choose the target
    from explicit intent, existing plan, project rules, then remote default. Check existing PRs
    for conflicts. Fetch the intended remote branch and use its fetched commit as base.
    In a local-only repository use the verified tip of an unambiguous local target.
@@ -113,13 +115,17 @@ in any checkout. Claim them with one minimal plan or verify existing claims. Sto
    Keep the shell rooted there. Use absolute paths or subshells for shared records.
    Work by per-command directory only on explicit request. Avoid implicit secret copies,
    costly jobs and shared services.
-4. Bind the confirmed issue only if required, in that verified worktree before implementation.
-   Check for an existing binding first. Reuse a match and stop on a conflict. If verification
-   or binding fails, report what remains blocked.
+4. In each verified checkout, bind only when the project requires it, immediately before
+   the first gated action, including diagnostic edits. Check and reuse a sufficient binding.
+   A branch name alone may be insufficient. Leave other checkouts alone. Announce material
+   effects such as status or time tracking. Follow documented steps within authorization
+   without redundant confirmation. Clarify unknown or out-of-scope effects first. On conflict
+   or failure stop gated work and report what remains blocked.
 
 ## Investigation and diagnosis
 
-Explore local questions directly. For Diagnosis follow the guide's scope and stopping rules.
+Explore local questions directly. Use diagnosing-bugs for substantial diagnosis.
+Follow the guide's scope and stopping rules even if a specialist normally goes further.
 Constrain the specialist to diagnosis when a fix was not requested, or investigate directly
 if needed to avoid unintended edits. Isolate probes and always remove them. Report evidence,
 cause or uncertainty. Save findings per tracker rules when needed for a decision or later work,
@@ -128,7 +134,9 @@ or branch. Accept an explicit follow-up to fix in this session or via a later st
 
 For an authorized bug fix, add a regression test where feasible, verify it fails before the
 fix and passes after, then rerun the original scenario. Explain any testing gap. Apply this to
-Direct fixes too. If scope expands, reassess the route before proceeding.
+Direct fixes too. If the symptom persists or evidence contradicts the approach, follow
+the routing guide before continuing. Preserve findings and existing edits. Never tune
+checks to known failures. When calibrating, reserve independent validation examples if feasible.
 
 ## Direct and standalone fixes
 

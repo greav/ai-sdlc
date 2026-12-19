@@ -26,22 +26,21 @@ stage. Follow-up is optional. For a single change, you can design and build in o
 | The task is…                                                          | Route            | What you do                                                                   |
 | --------------------------------------------------------------------- | ---------------- | ----------------------------------------------------------------------------- |
 | a small fix: you can say what should happen in one sentence           | **Just ask**     | ask the agent directly without a skill or plan                                 |
-| one piece of work with a design choice in it (a new table, a new API) | **Short**        | `/grill-with-docs` and `/implement` in one session, then a review and `/ship` |
-| several pieces, each testable on its own                              | **Full**         | the five stages below                                                         |
+| one coherent outcome you can implement in one pass                    | **Short**        | `/grill-with-docs` if needed, then `/implement`, review and `/ship`             |
+| outcomes worth splitting or too much for one pass                      | **Full**         | the five stages below                                                         |
 | an idea `/grill-with-docs` could not settle in one session            | **Wayfinder**    | `/wayfinder` first, then the Full route                                       |
 | a bug you cannot explain: something breaks, fails or is slow          | **Bug**          | `/diagnosing-bugs` on a branch, then a review and `/ship`                     |
 | code that works but is hard to change                                 | **Architecture** | `/improve-codebase-architecture`, then the Short or the Full route            |
 
-For design work, start with `/grill-with-docs`. Use the interview to choose the route.
+Use `/grill-with-docs` for open design choices. Skip the interview when requirements are settled.
 
 - The task is one piece of work → run `/implement`. This is the Short route.
-- The task is several pieces → run `/to-spec`. This is the Full route.
+- The task needs a split → run `/to-spec`. This is the Full route.
 - The interview does not fit in the session, or question after question needs reading or a prototype to
   answer → run `/handoff the next session charts a /wayfinder map`, then start the Wayfinder route from
   the file it writes. This is the Wayfinder route, and it is rare.
 
-**When a fact is missing, find it out before the interview.** An interview settles what you want; it
-cannot tell you what an API allows or whether an approach works.
+**Check assumptions before choosing a solution.** Clarify the goal first if it determines what to test.
 
 - `/research <the question>` reads the sources and leaves a file with what it found, for the interview to
   use. It needs web access.
@@ -55,7 +54,7 @@ you can give a commit or tag instead.
 
 ### 2. The Short route
 
-Run these two commands in the same session. The second asks the agent to create the
+If design questions remain, run both commands in the same session. The second creates the
 branch before editing. If you already have a feature branch, name it instead.
 
 ```
@@ -127,8 +126,9 @@ and review where configured and available.
 /implement-spec @.scratch/<slug>/spec.md
 Use the branch and models in @.scratch/<slug>/PLAN.md.
 Reuse the integration branch. For a new plan, create it from the latest verified target if needed.
-On resume, verify prior work against Git. Stop on discrepancies or active workers.
+On resume, verify prior work against Git. Pause disputed work. Stop dispatch if workers are active.
 Dispatch only ready todo tickets. Preserve completed work and pending manual checks.
+Pause work affected by open decisions or contrary evidence. Verify the original outcome before claiming success.
 Run independent tickets in parallel. Pass each worker its approved test boundaries.
 Use the worktree skill to prepare and check workers at the integration tip without switching the coordinator.
 Verify worker branches and starting commits against the integration tip. Stop on mismatch. Never reset.
@@ -409,8 +409,8 @@ switch fails or skills are missing, launch the CLI in the prepared tree with
 
 For Short, use the supplied prompt in the same session if already in the prepared worktree.
 For Full, start with fresh context there.
-Verify the initial root and branch before any switch or edit. Complete any required
-issue binding in that checkout. No second `/start` is needed.
+Verify the initial root and branch before editing or switching. Bind the issue immediately before the first
+action that requires it under project rules. No second `/start` is needed.
 
 ### Build an approved plan
 

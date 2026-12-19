@@ -2,7 +2,7 @@
 
 Give one complete prompt using the CLI syntax and model rules in routing.md.
 Fill in actual paths, checks and relevant decisions. Combine one command, the checkout
-instruction and only the applicable conditions below. Omit empty placeholders.
+instruction and all applicable conditions below. Omit empty placeholders.
 
 ## Checkout
 
@@ -46,12 +46,13 @@ Use fresh context. The coordinator can stay in the current checkout.
 ```
 /implement-spec @.scratch/<slug>/spec.md
 Use the integration branch in @.scratch/<slug>/PLAN.md and confirm <target-branch>. Keep local ticket numbers out of commits.
+Dispatch only eligible todo tickets. Skip work affected by open decisions or contradicted assumptions.
 Run independent tickets in parallel. Serialize overlapping edits. Use assigned models when available, otherwise your own.
 Use the worktree skill to create or prepare each worker from the verified integration tip without switching the coordinator.
 Run project setup and the worktree helper with final --check before dispatch.
-Pass each worker its absolute path, branch, starting SHA and ticket.
-Before edits each worker verifies its root, branch, starting commit against the integration tip,
-project binding and access to instructions, skills, tickets, evidence and domain docs.
+Pass each worker its absolute path, branch, starting SHA, ticket and applicable decision, verification and binding rules.
+Before edits each worker verifies its root, branch, starting commit against the integration tip
+and access to instructions, skills, tickets, evidence and domain docs.
 Follow project setup. Stop on mismatch. Never reset.
 Only workers may use explicit per-command directories. Keep edits and tests in assigned trees.
 Merge only verified work into the integration branch. Leave unrelated checkouts untouched.
@@ -67,6 +68,11 @@ Fix only clear defects. List findings that require my decision.
 - Always include `Run <checks>.` For Implementation add `Do not publish.`
   For One run explicitly override publication:
   `Do not push, open a PR or draft, change PR state, close external issues or invoke ship.`
+- Always include: `Pause work affected by unresolved decisions or contrary evidence. Preserve findings,
+  continue independent work and ask before changing agreed behaviour, scope, architecture or
+  acceptance criteria. Never weaken checks to pass. Verify the original outcome where possible
+  and report persistent symptoms or missing evidence. Recommend a next step with reasons.`
+- Calibration: reserve independent validation examples when possible. Avoid case-specific tuning.
 - After a commit: inspect the diff against <target-branch>. Recommend a fresh review if
   the committed changes lack required coverage.
 - Plan: follow `docs/agents/issue-tracker.md`, update @<plan> and preserve open decisions.
@@ -75,9 +81,11 @@ Fix only clear defects. List findings that require my decision.
   tickets in progress.
 - Backlog claim: recheck <IDs> before claiming. Set Taken by to <stable slug> on creating
   or adopting the first work branch and maintain its plan per the tracker rules.
-- Required issue binding: after checkout verification and before edits, reuse a matching
-  binding or complete the pending binding using the project procedure. Stop on conflict or failure.
-- Resume: verify prior progress against Git before edits or dispatch. Stop on missing work,
-  conflicting status or unclear ownership. Preserve completed work and pending manual checks.
-  For One run stop if workers are active. Dispatch only eligible todo tickets.
+- Required issue binding: include the confirmed issue and project procedure. In each verified
+  checkout, including workers, reuse a sufficient binding or bind immediately before the first
+  gated action. Announce documented side effects. Clarify unknown effects or missing authority.
+  Check for conflicts before binding. Stop affected work on conflict or failure. Leave unrelated checkouts alone.
+- Resume: verify prior progress against Git before edits or dispatch. Pause affected work on missing
+  changes, conflicting status or unclear ownership. Preserve completed work and pending manual checks.
+  For One run stop if workers are active.
 - For One run include the absolute worktree helper path and required project setup order.

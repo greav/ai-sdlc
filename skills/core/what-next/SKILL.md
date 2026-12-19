@@ -13,7 +13,7 @@ Recommend only. Never invoke start or another workflow, claim work, create a bra
 switch checkouts or change state. Use read-only inspection, including for Git and PR status.
 
 Read the project's `docs/agents/routing.md`. Read `docs/agents/build-prompts.md` only for
-Implementation or One run. Adapt prompts to the actual checkout and task while preserving
+Implementation or One run, in full. Adapt prompts to the actual checkout and task while preserving
 project rules, required checks and approvals. If a required guide is missing or incomplete,
 recommend restoring it via setup-ai-sdlc in the active CLI. Do not invent defaults.
 
@@ -42,7 +42,10 @@ substantive step directly. Never restart a prepared task just to switch.
 
 ## 2. Answer
 
-Mention uncommitted changes first. Prioritize finishing the current task's edits and checking
+Mention uncommitted changes first. Check the original outcome against available evidence.
+If findings conflict with the plan or a decision is open, apply the routing guide before
+recommending a build, commit or publication. Identify affected work, pending binding and
+the next independent step if available. Prioritize finishing eligible edits and checking
 and committing a verified fix before review or a session change. Leave pending glossary and
 ADR changes for the first build on the task branch. Preserve unrelated edits and suggest
 isolation if needed. Ask about ownership only when it affects the next step.

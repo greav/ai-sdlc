@@ -1,15 +1,25 @@
 # Choosing the next step
 
-Use the first matching next step below. Current conversation outcomes can clarify stale files.
-Verify actual progress against Git and the PR host. Respect explicit scope and project gates.
-Ask about conflicting evidence, ambiguous ownership or work spanning repositories.
+Respect the requested scope, route and project gates. Flag material risks and clarify
+conflicts, ownership or cross-repository work. Verify progress against Git and the PR host.
+Use the first applicable step for eligible work. If no row fits, use Readiness, with or
+without a plan. Carry forward decisions from this session when records are stale.
+
+## Before recommending or starting work
+
+Check the conversation, findings and any plan Notes. A material open question blocks only
+work that depends on it. Use Readiness to resolve it. Continue independent work.
+If the original symptom persists or new evidence undermines the approach, pause affected
+work even after approval or passing tests. Preserve progress, flag affected results for
+recheck and recommend the next investigation. Ask before changing agreed behaviour, scope, architecture or checks.
+After agreement update only affected artifacts. Never restart the whole plan by default.
 
 ## After a command
 
 | Outcome | Next action |
 | --- | --- |
 | Setup stopped early | Follow its handoff in the active CLI. Restart only if the installed skill is undiscovered. After installation use project state below. |
-| Interview or architecture discussion settled the design | Summarize decisions. Offer Implementation for one ready change or Specification for several, in this session. For architecture work reuse the task branch or create `refactor/<slug>` at build time. |
+| Design settled | Summarize decisions and apply Readiness here. For architecture work reuse the task branch or create `refactor/<slug>` at build time. |
 | Interview outgrew context or repeatedly needed prototypes | Handoff, move the file into shared scratch, reset context and Map from it. |
 | Specification written | Tickets here. |
 | Tickets approved, Map advanced or a plan ticket committed | Fresh session in the intended checkout. Use project state below. |
@@ -21,10 +31,8 @@ Ask about conflicting evidence, ambiguous ownership or work spanning repositorie
 
 ## Project state
 
-On resume, check the matching PR first. For an open PR, report draft status, outstanding
-checks and feedback. Offer to address comments. Act on them only when requested.
-If only waiting for review and no work was requested, stop. For explicit work or unfinished
-implementation, continue below. Never publish or change PR state automatically.
+On resume check the matching PR first. Report open PR draft status, checks and feedback.
+Offer to address feedback. Act only on request. Stop if just waiting for review.
 
 | Evidence | Next action |
 | --- | --- |
@@ -32,16 +40,15 @@ implementation, continue below. Never publish or change PR state automatically.
 | Merged PR | Offer Cleanup for remaining resources. If symptoms persist, clarify whether this is the same defect or a new one first. |
 | PR closed without merge | Ask how to proceed before resuming. |
 | No product code yet | Design around purpose, users and first version. Research first if comparing stacks. |
-| Interrupted work or uncertain activity | Reconcile changes and ownership before scheduling work. Resume the affected ticket once confirmed. |
+| Interrupted work or uncertain activity | Reconcile changes and ownership before scheduling work. Resume only confirmed, eligible work. |
 | Branch checked out elsewhere | Continue there after checking ownership, then apply the following rows. |
-| Open plan decisions | Answer first, preferably in the session that asked. Record answers in the plan. |
 | Map with open questions | Map. |
 | Settled map without spec | Specification from map. |
 | Spec awaiting decomposition, even with a ticketless plan | Tickets from spec. |
 | Only manual checks remain | User checks and reports back. |
-| Ready approved tickets | Implementation of the next eligible ticket per the tracker. Pending manual checks alone allow other eligible work to continue. |
+| Ready approved tickets | Next eligible ticket per tracker or One run below. Pending manual checks alone need not block others. |
 | Other unfinished tickets | Identify blockers or resume confirmed unfinished work. Never restart workers blindly. |
-| Finished work (all tickets done or verified standalone commits) | Fresh Review unless already covered or exempt. Offer Ship to publish pending changes or create a missing PR. For an up-to-date PR report outstanding steps and leave merge to the user. |
+| All tickets done or standalone work verified | Fresh Review unless covered or exempt. Offer Ship for unpublished changes or a missing PR. Otherwise report remaining steps and leave merge to the user. |
 | Idle default branch with no explicit or contextual task | First eligible backlog item in priority order, Design from its file for an unsettled idea. Otherwise use readiness below. |
 
 Offer One run only for at least two independent ready tickets with isolated workers and
@@ -54,58 +61,53 @@ Count a final One run review if it covers the shipped changes. Recheck later edi
 For a requested follow-up use Revision in a fresh session. Review behaviour changes against
 the commit immediately before the revision if the earlier work was already reviewed.
 
-For ongoing tasks without a matching row, use Readiness below.
-
 ## Readiness
 
-For an unfixed bug with saved findings, check the affected code and relevant changes
-before repeating diagnosis. Recheck only doubtful conclusions. If the cause still holds,
-summarize it and offer a fix for a bare reference, then stop. For an explicit fix request
-reuse the evidence and route the fix below. Respect narrower requests.
+Check relevant code, tests and history. Revisit only doubtful findings. Separate symptoms,
+hypotheses and confirmed causes. Clarify the goal first if it determines what to test.
+Before settling on a solution, check assumptions that could change it using the smallest
+useful test, preferably a reported example. State evidence gaps. For substantial unknowns
+propose a bounded investigation or research ticket and keep dependent choices provisional.
 
-Start with a brief check of relevant code, tests and history. Confirm an apparent cause
-before skipping Diagnosis. Routine reading needs no separate action.
-Reassess after discoveries. Choose ordinary engineering details locally.
-
-| Evidence | Action |
+| Need | Action |
 | --- | --- |
-| One or two facts only the user knows | Ask directly. |
-| Question about system behaviour or feasibility requiring local evidence | Explore. Report evidence and stop at the requested boundary or decision. |
-| Defect or regression whose cause still needs investigation | Diagnosis. A Bug label alone is insufficient. |
+| Local facts or feasibility | Explore using code, data or a bounded technical experiment. |
+| Unexplained defect or regression | Diagnosis. Confirm simple causes directly. Check the symptoms regardless of issue type. |
+| Substantial external primary-source investigation | Research. Check isolated facts directly. |
+| Throwaway UI or interactive logic demonstration | Prototype with explicit consent. |
 | Working code is hard to change | Architecture. |
-| Substantial external question or experiment needed | Research or Prototype with explicit prototype consent, then interview. |
 | Domain terms need agreement | Terminology. |
-| Unsettled behaviour or costly design choice | Interview. Use Terminology when new terms or lasting design decisions arise. Offer manual Design for an explicit interview with docs. |
-| Unambiguous, local, low-risk, easily verified edit | Direct. Skip planning and implementation skills. If unsure use Implementation. |
-| One ready change | Implementation. |
-| Several independently testable outcomes or dependencies | Sketch split, reuse existing artifacts and offer Specification or Tickets as appropriate. |
+| One or two simple questions only the user can answer | Ask directly. |
+| Interdependent product or design choices | Interview. Use Terminology for lasting decisions. Offer manual Design for an explicit interview with docs. |
 
-For diagnosis alone or a bare bug reference, report findings and stop before fixing.
-Propose a fix when supported and in scope. An explicit fix request permits the full
-Diagnosis cycle if the cause still needs investigation. For a known cause choose Direct
-or Implementation by risk and scope. Reassess if a design decision or decomposition is needed.
-For a manual standalone fix, create `fix/<slug>` from the verified target before diagnosis
-or reuse the existing fix branch. Inside a ticket stay on its branch and resume the ticket.
+Handle routine engineering choices locally. When asking, explain trade-offs and recommend
+an option when evidence supports it. After investigation reassess here in the same session.
+Skip interviews when decisions are settled.
 
-Continue from investigation to discussion or from diagnosis to an authorized fix in the
-same session when possible. After an interview summarize decisions and offer the next
-command. Stop at manual stages without asking for separate route approval. Respect
-publication and cleanup approvals.
+For a bare bug reference or diagnosis alone, reuse valid findings, report the cause or
+uncertainty and stop before fixing. Suggest a fix when supported. An explicit fix request
+permits the full Diagnosis cycle within scope. For manual standalone fixes use the existing
+fix branch or create `fix/<slug>` from the verified target before diagnostic edits.
+Inside a ticket stay on its branch.
+
+Choose by outcome regardless of issue, file, test or acceptance criterion count.
+Check the original outcome when possible. Disclose gaps and never claim an unresolved fix.
+
+| Ready work | Action |
+| --- | --- |
+| Clear, local, low-risk, easily verified edit | Direct. Skip planning. If unsure use Implementation. |
+| One coherent outcome feasible in one pass | Short → Implementation. |
+| Outcomes worth splitting, substantial dependencies or too much for one pass | Full → sketch the split and offer Specification or Tickets. Reuse existing artifacts. |
 
 ## Prompts
 
-The action names above map to the skills and arguments below. Render leading slash skill names
-as `/implement` in Claude Code, `$implement` in Codex CLI or `/skill:implement` in Pi, substituting
-the selected skill name. Plain requests need no command. Fill real references, paths and names.
-Check only the selected skill. Read its installed `SKILL.md` directly through symlinks
-(e.g. `.claude/skills/<name>/SKILL.md` or `.agents/skills/<name>/SKILL.md`) and check the
-active CLI's policy and discovery. A glob miss does not prove absence. If installed but
-undiscovered after switching, try a fresh launch there before suggesting repair.
-Respect installed restrictions. Setup, Design, Specification, Tickets, Implementation,
-One run, Ship and Cleanup require user invocation here.
-Only the user can invoke start. For missing skills explain the gap, recommend setup-ai-sdlc
-and also offer an alternative where permitted. Wait for a choice before substituting.
-Never auto-publish, even as a draft.
+Render commands as `/implement` in Claude Code, `$implement` in Codex CLI or
+`/skill:implement` in Pi. Substitute the skill, actual paths and arguments.
+Check the selected skill's installed `SKILL.md` through links, CLI discovery and policy.
+A glob miss is inconclusive. After switching try a fresh launch before repair.
+If missing, recommend setup-ai-sdlc, offer permitted alternatives and wait for a choice.
+Respect installed restrictions. Offer manual commands and stop. Only the user invokes start, Setup, Design,
+Specification, Tickets, Implementation, One run, Ship and Cleanup. Never auto-publish or change PR state.
 
 | Action | Prompt |
 | --- | --- |
