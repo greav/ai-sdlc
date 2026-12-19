@@ -32,8 +32,9 @@ qualify. Stop here. Never claim, write files, create a branch or worktree, or be
   local work only. Never infer absence or create duplicates. If a required issue is genuinely
   missing, suggest candidates and let the user choose or approve creation. Never independently change
   status, assign users or create external issues or subtasks without authorization.
-- Follow exact links from item, issue, plan, ticket, investigation or spec to relevant records
-  and Git work. Search narrowly. A shared issue key alone cannot identify a task. Confirm
+- Follow exact links. Search by full ID in relevant tracker records, plans, specs,
+  investigations and Git refs. Avoid scanning all of `.scratch/`, logs or generated data.
+  A shared issue key alone cannot identify a task. Confirm
   which references belong to this task before claiming. For unrelated tasks suggest
   separate sessions and ask which to start. For another required repository report the
   dependency and ask whether a separately verifiable local task can proceed.
@@ -114,20 +115,21 @@ in any checkout. Claim them with one minimal plan or verify existing claims. Sto
    Keep the shell rooted there. Use absolute paths or subshells for shared records.
    Work by per-command directory only on explicit request. Avoid implicit secret copies,
    costly jobs and shared services.
-4. In each verified checkout, bind only when the project requires it, immediately before
-   the first gated action, including diagnostic edits. Check and reuse a sufficient binding.
-   A branch name alone may be insufficient. Leave other checkouts alone. Announce material
-   effects such as status or time tracking. Follow documented steps within authorization
-   without redundant confirmation. Clarify unknown or out-of-scope effects first. On conflict
-   or failure stop gated work and report what remains blocked.
+4. Bind only in the verified checkout, immediately before the first action that requires
+   it under project rules, including gated diagnostic edits. Unless explicitly required,
+   skip binding for worktree entry and read-only diagnosis. Reuse a sufficient binding.
+   A branch name alone may be insufficient. Announce status changes, time tracking or
+   other material effects before binding. Clarify unknown or out-of-scope effects first.
+   On conflict or failure stop gated work and report what remains blocked.
 
 ## Investigation and diagnosis
 
-Explore local questions directly. Use diagnosing-bugs for substantial diagnosis.
-Follow the guide's scope and stopping rules even if a specialist normally goes further.
-Constrain the specialist to diagnosis when a fix was not requested, or investigate directly
-if needed to avoid unintended edits. Isolate probes and always remove them. Report evidence,
-cause or uncertainty. Save findings per tracker rules when needed for a decision or later work,
+For an identified defect, begin permitted diagnosis without asking again. Explore
+local questions directly. Use diagnosing-bugs for substantial diagnosis within the
+guide's scope and stopping rules. Without a fix request, limit the specialist to
+diagnosis or investigate directly to avoid unintended edits. Isolate probes and always
+remove them. Report evidence, cause or uncertainty.
+Save findings per tracker rules when needed for a decision or later work,
 including deferred fixes and useful failed hypotheses. Reading or saving alone needs no claim
 or branch. Accept an explicit follow-up to fix in this session or via a later start.
 

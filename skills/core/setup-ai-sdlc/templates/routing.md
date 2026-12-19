@@ -112,6 +112,11 @@ Before settling on a solution, check assumptions that could change it using the 
 useful test, preferably a reported example. State evidence gaps. For substantial unknowns
 propose a bounded investigation or research ticket and keep dependent choices provisional.
 
+If reported examples contradict the defect description, reassess the case for a fix.
+Explain what is confirmed and whether to proceed, investigate further or stop.
+A synthetic example can justify a fix without production reproduction when it
+demonstrates a clear correctness, safety or contract violation.
+
 | Need | Action |
 | --- | --- |
 | Local facts or feasibility | Explore using code, data or a bounded technical experiment. |
