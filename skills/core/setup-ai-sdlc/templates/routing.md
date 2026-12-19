@@ -21,10 +21,9 @@ After agreement update only affected artifacts. Never restart the whole plan by 
 | Design settled | Summarize decisions and apply Readiness here. For architecture work reuse the task branch or create `refactor/<slug>` at build time. |
 | Interview outgrew context or repeatedly needed prototypes | Handoff, move the file into shared scratch, reset context and Map from it. |
 | Specification written | Tickets here. |
-| Tickets approved, Map advanced or a plan ticket committed | Use project state below. See context rules before switching. |
+| Tickets approved, Map advanced or a change committed | Use project state below. See context rules before switching. |
 | Standalone bug fixed and reproduction verified but changes uncommitted | Commit here. Inside a ticket resume that ticket instead. |
-| Standalone change committed | Fresh Review, or Ship for a trivial change if project rules permit. |
-| Review found problems | Resolve here. Review subsequent changes. Offer Retro after fixes for recurring or systemic issues or a major missed defect. |
+| Review found problems | Resolve here. Offer Retro after fixes for recurring or systemic issues or a major missed defect. |
 | Session went badly, searched too long or lacked information | Retro before clearing context. |
 | Test failure still unexplained after one or two attempts | Diagnosis here. |
 
@@ -47,7 +46,7 @@ Offer to address feedback. Act only on request. Stop if just waiting for review.
 | Only manual checks remain | User checks and reports back. |
 | Ready approved tickets | Next eligible ticket per tracker or One run below. Pending manual checks alone need not block others. |
 | Other unfinished tickets | Identify blockers or resume confirmed unfinished work. Never restart workers blindly. |
-| All tickets done or standalone work verified | Fresh Review unless covered or exempt. Offer Ship for unpublished changes or a missing PR. Otherwise report remaining steps and leave merge to the user. |
+| All tickets done or standalone work verified | Review unless covered or exempt. Offer Ship for unpublished changes or a missing PR. Otherwise report remaining steps and leave merge to the user. |
 | Idle default branch with no explicit or contextual task | Recommend start for the first eligible backlog item per tracker. |
 
 ### Recovery and dispatch
@@ -64,11 +63,27 @@ requests to coordinate sequentially.
 
 ### Review
 
-Review the whole committed branch after the last ticket unless already covered or exempt.
-Pinned implement reviews before committing, so a three-dot diff against HEAD can miss edits.
-Count a final One run review if it covers the shipped changes. Recheck later edits.
-For a requested follow-up use Revision in a fresh session. Review behaviour changes against
-the commit immediately before the revision if the earlier work was already reviewed.
+After committing a standalone change or integrating the last ticket, the implementer
+or coordinator automatically runs `code-review` on the whole committed branch.
+Skip only for a project exemption or independent coverage of the same final diff.
+Status, advice and Ship never launch review. For requested follow-ups use Revision
+in a fresh session. Review later changes against the last reviewed ancestor only
+when the earlier work is covered.
+
+Verify the checkout, clean state, HEAD and comparison base. Use the verified remote
+target (including a stacked PR’s parent) over a stale local branch. Respect explicit
+pins and local-only targets. Stop on ambiguity or unexpected changes.
+
+Coordinate here. Launch the skill's Standards and Spec reviewers in parallel, read-only,
+without implementation history. Use new non-fork subagents in Claude Code and
+`fork_turns="none"` for each Codex reviewer. Pass the checkout, base and HEAD SHAs,
+commits, agreed scope, decisions and evidence. Use the original request as the spec
+when no document exists. Omit implementation reasoning and expected conclusions.
+If reviewers cannot read Git, pass the complete verified diff inline when safe and feasible.
+
+Wait for both reports. Verify coverage and unchanged refs, then report the range
+and findings. If isolation, inputs or coverage are missing, mark review incomplete
+and give the Review prompt for a fresh session with the verified base and scope.
 
 ## Readiness
 
@@ -136,7 +151,7 @@ Specification, Tickets, Implementation, One run, Ship and Cleanup. Never auto-pu
 | Specification | `/to-spec <agreed design or @map-file>` |
 | Tickets | `/to-tickets @<spec> Follow docs/agents/issue-tracker.md. Propose models and test boundaries with the split. After approval, write local tickets only and update <plan path>. Preserve existing progress and decisions.` |
 | Commit | `Run required checks. If they pass, commit only this fix and explain the root cause in the message.` |
-| Review | `/code-review <target-branch> <if applicable: spec @spec, decisions in @plan Notes>` |
+| Review | `/code-review <verified-base> <if applicable: spec @spec, decisions in @plan Notes>` |
 | Resolve | `Fix findings that need no decision from me. List the rest.` |
 | Revision | `Make <change> and update @<plan>.` Without a plan: `Make <change> on the current feature branch.` |
 | Retro | `/retro` |
@@ -147,7 +162,7 @@ Specification, Tickets, Implementation, One run, Ship and Cleanup. Never auto-pu
 
 Stay in one session through investigation, interview, spec, tickets and optional what-next.
 Keep context for Short, fixes and ongoing coordination. Prefer fresh context for a new plan
-ticket, One run or independent review. Before suggesting `/clear`, verify that decisions,
+ticket or One run. Before suggesting `/clear`, verify that decisions,
 evidence, approved checks, dependencies, progress and required guides survive the reset.
 Address gaps first. Never reset mid-task, just to switch checkout or in fresh context.
 

@@ -73,9 +73,9 @@ The coordinator alone maintains shared records and domain docs during parallel w
 
 ## Single implementation
 
-Keep the current model. Implement only the assigned change. Check, review and commit on
-the intended branch. Inspect the committed diff against target and recommend fresh review
-if required coverage is missing.
+Keep the current model. Implement only the assigned change. Check and commit
+on the intended branch. Defer the skill’s branch review until the standalone change
+or last ticket is committed, then run [Review](routing.md#review).
 
 ## Coordinator
 
@@ -100,8 +100,8 @@ if required coverage is missing.
    one side. Pause merges for unresolved conflicts and ask about design choices.
 5. Check affected behaviour and compatibility after each merge. Verify integration before
    updating progress. Run the full required suite and agreed final verification. Reuse costly
-   results only for unchanged inputs when permitted. Arrange independent review of the final
-   diff against target. Prefer Opus for complex conflicts and review where available.
+   results only for unchanged inputs when permitted. Follow [Review](routing.md#review) for the
+   final integration commit. Prefer Opus for complex conflicts when available.
    Fix only clear defects and re-review changes. Report remaining decisions and manual checks.
 6. After successful completion and review, unless asked to retain, remove only temporary
    workers you created this run. Verify exact merged tip, ownership, inactivity, clean state,

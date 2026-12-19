@@ -148,5 +148,5 @@ For Direct changes and explicitly requested standalone fixes completed by Diagno
 checks, inspect the diff and commit only this change once checks pass and project gates allow.
 Explain the root cause in fix commits. Respect explicit limits. Inside a ticket, return to
 its workflow without a separate automatic commit.
-Report the checkout, branch, commit and checks. Follow the guide for any required fresh
-post-commit review. Never publish, integrate feature work or clean up.
+Report the checkout, branch, commit and checks. Run the routing guide’s Review automatically
+after committing. Never publish, integrate feature work or clean up.

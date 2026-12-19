@@ -19,7 +19,7 @@ idea → Shape → Build → Review → [Follow-up] → Finish → merged PR
 ```
 
 Keep one session through design and planning. Use fresh context for a new plan ticket,
-a coordinated build or independent review. Switching worktrees alone needs no reset.
+a coordinated build or a manual review. Switching worktrees alone needs no reset.
 
 ### 1. Choose a route
 
@@ -49,8 +49,8 @@ Use `/grill-with-docs` for open design choices. Skip the interview when requirem
 - To learn whether a system call or an API works at all, ask the agent for a throwaway script on a branch
   of its own. No skill is needed.
 
-For `/code-review`, use the branch the PR will merge into as `<target-branch>`. For a smaller review,
-you can give a commit or tag instead.
+For manual `/code-review`, use the verified PR target (for example, `origin/develop`)
+or the last reviewed commit for a focused follow-up.
 
 ### 2. The Short route
 
@@ -65,8 +65,8 @@ Project rules override conflicting skill defaults.
 Create <type>/<slug> from <target-branch>. Do not reset or publish.
 ```
 
-After the commit, run `/code-review <target-branch>` in fresh context and address the findings.
-Skip review only when project rules exempt this change. Then follow Stage 5 below.
+The build guide starts independent review after the commit. Address the findings,
+then follow Stage 5 below.
 
 ### 3. The Full route
 
@@ -129,8 +129,9 @@ Preserve worker branches, local edits and evidence until reconciled. A ticket is
 when integrated on the feature branch and verified. Complete outstanding manual checks
 before shipping.
 
-**Stage 3 — Review.** Check the whole feature in fresh context. Skip duplicate review
-if independent reviewers already covered the final committed diff.
+**Stage 3 — Review.** With `docs/agents/build.md`, the current session starts independent
+Standards and Spec reviewers after the final commit. If the review is missing or incomplete,
+use the suggested prompt in a fresh session unless the project exempts the change.
 
 ```
 /code-review <target-branch> spec: @.scratch/<slug>/spec.md, already decided: the Notes in @.scratch/<slug>/PLAN.md
@@ -138,9 +139,8 @@ if independent reviewers already covered the final committed diff.
 ```
 
 - In Claude Code, use `/model opus` for review if available and not already selected.
-- Check `git status --short` for missing files before review. The pinned `/implement` calls `code-review`
-  before committing. Its default `git diff <base>...HEAD` only shows committed changes. Even a nonempty
-  diff can cover just the earlier tickets. Review the whole branch after the last ticket is committed.
+- Check `git status --short` for missing files before review. A bare `/implement` can
+  review before committing, so verify that the review covers the final committed diff.
 - The Notes in `PLAN.md` hold the deviations already decided during Build. Naming them keeps the review
   from raising them again.
 - The review will list findings that are yours to decide. Ask the agent to fix only the rest.
@@ -431,8 +431,8 @@ An issue alone creates no backlog item. If lookup fails, gated work waits for ve
 
 ### Review, ship and clean up
 
-1. Review the committed changes against the actual target in a fresh session when required.
-   An earlier review may have missed uncommitted changes.
+1. Check the automatic review of the final commit. If independent review is still
+   required, use the suggested `/code-review` prompt in a fresh session.
 2. Run `/ship` from the feature worktree to check and push the change and create or update its PR.
    New PRs default to Draft. Merge it yourself according to project rules.
 3. Run `/cleanup` in the feature worktree or `/cleanup B287` from the main checkout.
