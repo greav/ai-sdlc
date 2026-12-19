@@ -19,23 +19,28 @@ feature, including other tickets and acceptance criteria.
 
 ## Reconcile evidence
 
-- Compare relevant decisions, plan, spec, tickets and findings with branch, HEAD, local
-  edits, configured publication remote and available check and review results. Use project routing for the stage.
-  Check only the matching PR or MR through permitted read-only access if needed.
-- Flag discrepancies. Prefer newer verified evidence for the same inputs over stale
-  notes. Never treat proposals as decisions or an old review as covering later changes.
-  Missing evidence means unconfirmed, never claim a check was skipped without proof.
-  A missing required push remote is a blocker. Distinguish optional follow-ups.
-- Read the installed ship skill as a checklist only. Apply its readiness criteria and
-  project gates to the final diff. Leave live publication checks to ship. If a mandatory
-  fact cannot be established, say what would verify it. Never assume success from a
-  clean tree, completed session or ticket count alone.
+On every invocation, use tools to check the current branch, HEAD and working tree
+with Git and read the matching plan if present. Read the installed `ship/SKILL.md`
+prerequisites from disk each time, even on resume. Use them as a checklist only.
+Leave live publication checks to ship.
+
+Compare the actual diff and push remote with the task, acceptance criteria and
+project gates. Apply the project's routing and review rules. Reuse session evidence
+for checks and reviews only where it still applies. Account for later changes.
+Check only the matching PR or MR through permitted read-only access if needed.
+Flag discrepancies and distinguish agreed decisions from proposals.
 
 ## Answer briefly
 
-Lead with task, stage, recorded progress if available and **ready for ship**:
-**No** for any known blocker, otherwise **Unknown** for missing required evidence,
-otherwise **Yes**. For an existing PR report its verified state, pending feedback,
+Lead with task, stage, recorded progress if available and **ready for ship**.
+
+- **No** if any blocker is known, even with other evidence missing. Examples include
+  an unfinished ticket, a missing required push remote or a required review known to be pending.
+- **Unknown** only if no blocker is known but required evidence is missing. Say what
+  would resolve the uncertainty. Missing proof alone does not establish a skipped check.
+- **Yes** when all applicable prerequisites are met.
+
+For an existing PR report its verified state, pending feedback,
 checks and any unpublished changes instead. Distinguish readiness to publish from
 readiness to merge.
 

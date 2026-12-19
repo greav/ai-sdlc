@@ -21,14 +21,21 @@ a task, use the tracker's first eligible backlog item and recommend start by ID.
 
 ## Inspect only what changes the recommendation
 
-- For a recent discussion or spec, check decisions and existing decomposition. For build
-  readiness check dependencies, approved Verification, Open notes, inputs and checkout.
-- On resume, match the plan's repository and branch or explicit links before legacy
-  branch or slug conventions. Compare actual edits, worker activity, commits, evidence
-  and remaining checks with recorded progress. Never recommend repeating verified work.
-- For completed work check the original outcome, final diff coverage and PR state.
-  Use the matching PR base, including stacked PRs, and the pre-change commit for scoped
-  follow-ups. Flag stale refs and conflicts. Leave fetch and required binding to Build.
+Check decisions and existing decomposition before planning. For completed work verify
+the original outcome and matching PR state. Never recommend repeating verified work.
+
+- Build or resume: use tracker lookup rules to match the checkout and plan. Compare
+  branch, edits, commits and worker activity with progress. Check dependencies,
+  approved Verification, open decisions and required inputs for the next ticket.
+- Review: check the actual commit range, previous coverage and subsequent changes
+  against the routing policy. Use the matching PR base (immediate parent for stacks) or the
+  last reviewed ancestor for a focused follow-up. Flag stale refs and conflicts.
+- Before recommending Ship, check the installed ship prerequisites against the plan
+  and project rules. Any unfinished ticket blocks Ship, even for publication alone.
+  Recommend resolving it per the tracker first. Never delegate ticket completion to ship.
+- Cleanup: confirm the merge using the project's accepted evidence.
+
+Leave fetch and binding to the executing workflow.
 
 ## Answer
 

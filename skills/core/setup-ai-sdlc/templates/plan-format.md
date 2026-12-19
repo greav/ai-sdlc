@@ -55,6 +55,10 @@ acceptance criteria. For example, “Approved: exercise the public export API an
 the document text. This does not cover visual layout.” Keep the tracker template and
 the plan table unchanged. Do not infer approval from ticket status or a test command.
 
+Ticket acceptance must be verifiable before publication. Include preparing and
+checking required evidence such as a before/after table. Ship inserts it into the PR
+or uploads attachments.
+
 For tickets needing tests, resolve missing, changed or unclear boundaries before starting.
 Reuse approved coverage in the spec or ticket. Never require tests for their own sake.
 
@@ -76,6 +80,11 @@ and absent ticket tables prove no completion.
   dispatch or ticket edits. Stop if the write fails. Verify `done` after committing on the
   integration branch and completing approved checks. No PR or target merge required.
   Outstanding manual checks stay unticked and in-progress. Record waivers and uncertainty.
+- If an existing ticket requires publication to finish, verify the implementation and
+  checks, prepare the evidence and propose moving only the publication step to ship.
+  After approval the coordinator or single implementer updates the criteria, records
+  the handoff in Notes and marks the verified ticket done **before** the user invokes ship.
+  Approval alone does not close the ticket.
 - Choose the first eligible todo ticket. A prerequisite awaiting only manual checks
   need not block work independent of those checks. Skip work affected by open decisions or invalidated assumptions.
   Reconcile interruptions with Git before retrying. Preserve uncertain work.

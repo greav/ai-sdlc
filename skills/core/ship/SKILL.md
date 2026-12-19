@@ -39,9 +39,10 @@ report. Skip pre-push checks for record repair.
 ## Before publication
 
 - Verify scope, acceptance and dependencies against actual changes and relevant records.
-  Require all tickets done, including legacy tables, and blockers resolved. Return unfinished
-  work, unresolved investigations, unbuilt specs and missing required regression tests to
-  implementation. Name outstanding items. Never repair ticket status here.
+  Require all tickets done, including legacy tables, and blockers resolved. Even for
+  publication-only criteria, stop and return the ticket to the implementer for resolution
+  under tracker rules before retrying. Never repair ticket status here. Return unresolved
+  investigations, unbuilt specs and missing required regression tests to implementation.
 - Consider only relevant findings. For new terms or lasting decisions check the glossary or
   ADRs. Propose documentation belonging in this PR before final checks. Commit only approved
   shared documentation separately if permitted, using `domain-modeling` formats and staging
