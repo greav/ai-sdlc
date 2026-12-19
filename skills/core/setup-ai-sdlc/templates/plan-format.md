@@ -65,7 +65,7 @@ Match repository and branch first, then explicit links, then unambiguous legacy 
 headers or slug claims. Keep inline guidance and tables without a Tickets heading usable
 without migration. Ask about collisions. Skip other repositories. Report multi-repository
 plans as unsupported and preserve them and their claims. All tickets inherit one repository.
-Verify progress and merge state with Git and the PR host. Missing branches, unavailable hosts
+Verify progress and merge state with Git and, for PRs, the host. Missing branches, unavailable hosts
 and absent ticket tables prove no completion.
 
 - Re-read shared files before targeted edits. Coordinate changes to the same entry and reconcile

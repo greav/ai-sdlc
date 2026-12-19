@@ -176,7 +176,8 @@ Make <change> and update @.scratch/<slug>/PLAN.md.
    repeat `/ship` to finish the remaining steps.
 2. Merge the PR yourself according to project policy.
 3. Run `/cleanup` on the feature branch or `/cleanup <slug>` from the default branch.
-   Check the preview, including any remote branch deletion. After confirmation, a manual
+   A permitted direct merge without a PR also qualifies if Git proves ancestry.
+   Check the preview for unique findings and remote branch deletion. After confirmation, a manual
    build in the main checkout returns to the default branch and updates it when safe.
 
 ### 4. When the plan changes
