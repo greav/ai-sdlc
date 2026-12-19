@@ -21,7 +21,7 @@ Only the user invokes either setup skill.
 
 The project files come from `templates/`: [CLAUDE.template.md](./templates/CLAUDE.template.md),
 [CODING_STANDARDS.template.md](./templates/CODING_STANDARDS.template.md),
-[routing.md](./templates/routing.md), [build-prompts.md](./templates/build-prompts.md), [plan-format.md](./templates/plan-format.md), [backlog-format.md](./templates/backlog-format.md) and, for
+[routing.md](./templates/routing.md), [build.md](./templates/build.md), [plan-format.md](./templates/plan-format.md), [backlog-format.md](./templates/backlog-format.md) and, for
 a Python project only,
 [python.md](./templates/python.md) and
 [python-ports-and-adapters.md](./templates/python-ports-and-adapters.md).
@@ -160,9 +160,11 @@ Read what is there; assume nothing.
     `## Guidance skills`, and in a Python project `## Tooling` and the sections of `python-ports-and-adapters.md`;
   - in `CODING_STANDARDS.md`: the paragraph above `## Where the rules are`;
   - in `docs/agents/issue-tracker.md`: `## Feature plan` and `## Backlog`.
-  - compare `docs/agents/routing.md` and `docs/agents/build-prompts.md` with their respective
-    templates, one whole-file diff per guide.
-    In personal mode, report differences in a tracked copy without proposing edits.
+  - compare `docs/agents/routing.md` and `docs/agents/build.md` with their respective
+    templates, one whole-file diff per guide. For migration inspect `docs/agents/build-prompts.md`
+    and its references. Carry project-specific rules into the proposed build guide.
+    Keep the legacy file intact. Never overwrite an unrelated guide. In personal mode,
+    report differences in tracked copies without proposing edits.
 
   A section that is the template's text with lines changed, added or removed was written by an earlier
   version of the flow, or edited since: note the difference. A section that says something else under
@@ -221,6 +223,8 @@ writing to the project.
 - In personal mode apply and verify the approved exclusions before installing any files.
 - Install only approved missing or outdated skills that passed the ownership checks, in the order below.
   Never remove unrelated skills. Use the temporary project above for a tracked personal-mode lockfile.
+- When migrating old build prompts, update start and what-next only after step 5 verifies
+  both guides. If blocked or declined, keep the old skills and report any version mismatch.
 - Install or repair worktree first. In both roots verify `worktree/SKILL.md` and
   `worktree/scripts/worktree.py` against the selected source before upgrading start,
   cleanup or their dependent guides. If unavailable, defer those upgrades. Preserve the
@@ -297,12 +301,16 @@ In personal mode, what this part adds to an existing shared file goes into `CLAU
   other rule file found in step 1, and each installed guidance skill's `SKILL.md`. The reviewer checks only what this file names.
 - Present: add the pointers it lacks. Change nothing else in it.
 
-**`docs/agents/routing.md` and `docs/agents/build-prompts.md`**
+**`docs/agents/routing.md` and `docs/agents/build.md`**
 
-In both modes create each missing guide from its matching file in `templates/`. In personal mode exclude
-the individual file before creation if siblings are tracked and never edit a tracked copy.
+Create missing guides from their approved templates in both modes. In personal mode
+exclude individual files first if siblings are tracked and never edit a tracked copy.
+Install build.md first. Verify it opens and retains agreed project rules before switching
+routing.md to short prompts. Defer dependent changes and report any incomplete upgrade.
 On upgrade replace in place only on acceptance. Preserve declined edits verbatim. Never append
 a second guide, add a pointer to agent instructions or alter upstream skills to implement routes.
+After verifying the installed routing and build guides agree, finish deferred approved
+skill upgrades with the same ownership and installation checks as step 3.
 
 **`docs/agents/issue-tracker.md`**
 

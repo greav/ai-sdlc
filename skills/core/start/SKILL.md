@@ -50,7 +50,8 @@ Only Direct implements here without a specialist skill. Never invoke start yours
 
 Apply the tracker's lookup rules. Verify claims, worktrees, local changes, commits and PR
 state. Use the routing guide's project state and readiness rules to resume at the last
-verified stage. Resolve status-only requests before preparing a checkout.
+verified stage. Apply recovery rules before proposing dispatch. Preserve claims and
+interrupted work. Resolve status-only requests before preparing a checkout.
 
 - Reuse the existing task worktree. Stop for a lock, unfinished Git operation or another
   active session. A clean tree or an in-progress ticket alone cannot establish ownership.
@@ -85,11 +86,8 @@ Run eligible specialist stages within scope. During an interview, use the guide'
 action for new terms or lasting decisions. Follow project rules for glossary and ADR edits.
 For manual stages give the guide's next prompt and stop. Never run it for the user.
 
-For Implementation or One run only, read all of `docs/agents/build-prompts.md`. If missing,
-recommend setup-ai-sdlc and stop. Offer a single agreed change in this session if already
-in the verified task worktree. Use fresh context for plan tickets and One run. Include
-the checkout guard and actual build prompt, even when the user must switch sessions.
-Leave worker creation and merging to the one-run coordinator.
+For Implementation and One run use the guide's short prompts, checkout guard and context
+rules. Check `docs/agents/build.md` is accessible. Leave worker preparation and merging to the coordinator.
 
 ## Prepare for edits
 
@@ -98,11 +96,10 @@ If missing, stop and recommend updating via setup-ai-sdlc.
 After project gates pass, recheck agreed backlog items on branch creation or adoption
 in any checkout. Claim them with one minimal plan or verify existing claims. Stop on conflicts.
 
-1. Resolve any issue and approval requirements for branch creation. For new work choose the target
-   from explicit intent, existing plan, project rules, then remote default. Check existing PRs
-   for conflicts. Fetch the intended remote branch and use its fetched commit as base.
-   In a local-only repository use the verified tip of an unambiguous local target.
-   Ask if unclear. Stop on fetch failure. Never inherit an unrelated current branch.
+1. Resolve required issue and approval gates. Use the routing guide's target precedence.
+   For a new branch fetch and verify the exact target tip unless pinned or explicitly local.
+   In a local-only repository verify the local target. Stop on conflict or fetch failure
+   unless the user accepts a known base. Never inherit an unrelated current branch.
 2. Unless the user chose this checkout, use the worktree skill to prepare and enter the
    task checkout. Pass the verified base, branch and path using
    project rules or `<type>/<slug>` and `.claude/worktrees/<slug>/`. Keep the scratch slug
@@ -140,10 +137,14 @@ checks to known failures. When calibrating, reserve independent validation examp
 
 ## Direct and standalone fixes
 
-For Direct, make only the requested low-risk change. No routine plan or implementation command.
+For Direct reuse a just-verified base. Before first edits on an existing unpinned branch
+refresh the target. Use `git merge --ff-only <verified-sha>` only if strictly behind, clean,
+idle and free of untracked files, unique commits, locks, Git operations, workers and files at risk. Recheck
+HEAD, instructions, resources and assumptions after updating. Preserve divergent work.
+Make only the requested low-risk change. No routine plan or implementation command.
 For Direct changes and explicitly requested standalone fixes completed by Diagnosis, run required
 checks, inspect the diff and commit only this change once checks pass and project gates allow.
 Explain the root cause in fix commits. Respect explicit limits. Inside a ticket, return to
 its workflow without a separate automatic commit.
 Report the checkout, branch, commit and checks. Follow the guide for any required fresh
-post-commit review. Never publish, merge or clean up.
+post-commit review. Never publish, integrate feature work or clean up.

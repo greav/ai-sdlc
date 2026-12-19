@@ -55,8 +55,8 @@ acceptance criteria. For example, “Approved: exercise the public export API an
 the document text. This does not cover visual layout.” Keep the tracker template and
 the plan table unchanged. Do not infer approval from ticket status or a test command.
 
-Before writing tests, use only the approved boundaries. For missing, changed or unclear
-coverage, ask about the affected boundary first. Keep existing tickets usable as written.
+For tickets needing tests, resolve missing, changed or unclear boundaries before starting.
+Reuse approved coverage in the spec or ticket. Never require tests for their own sake.
 
 ### Finding and maintaining a plan
 
@@ -71,15 +71,16 @@ and absent ticket tables prove no completion.
 - Re-read shared files before targeted edits. Coordinate changes to the same entry and reconcile
   concurrent edits. Preserve implementation details, links, Notes and existing ticket IDs, paths,
   blockers, models and progress when adding tickets.
-- The single-ticket agent or coordinator updates progress here. Workers report changes, tests,
-  checks and decisions to the coordinator. Keep ticket file Status lines unchanged. Tick acceptance
-  criteria there. Start as `todo`, set `in-progress` on start and `done` only after integration
-  and verification. Keep outstanding manual checks unticked and tickets in progress. Record waived
-  checks and remaining uncertainty in Notes.
-- Continue with the first eligible todo ticket whose blockers are done or await only manual
-  checks. Skip work depending on unresolved decisions or contradicted assumptions.
-  During decomposition propose sonnet by default or opus for difficult tickets (unclear requirements,
-  cross-module changes, concurrency, subtle domain logic). The user may override assignments.
+- Only the coordinator or single implementer updates the plan and acceptance boxes.
+  Preserve ticket file Status lines. Start at `todo`. Write and verify `in-progress` before
+  dispatch or ticket edits. Stop if the write fails. Verify `done` after committing on the
+  integration branch and completing approved checks. No PR or target merge required.
+  Outstanding manual checks stay unticked and in-progress. Record waivers and uncertainty.
+- Choose the first eligible todo ticket. A prerequisite awaiting only manual checks
+  need not block work independent of those checks. Skip work affected by open decisions or invalidated assumptions.
+  Reconcile interruptions with Git before retrying. Preserve uncertain work.
+- Propose Sonnet for ordinary workers and Opus for difficult or cross-module work in
+  every CLI. The user may override. These preferences apply only to delegated work.
 - Keep durable decisions and deviations in Notes. Mark only material unresolved questions
   `Open:`, naming affected work and a brief recommendation when justified. Keep discussion
   in chat. Replace the question with the decision or evidence that made it obsolete.

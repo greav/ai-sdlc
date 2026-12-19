@@ -18,8 +18,8 @@ With no arguments, `/worktree` lists checkouts. See the [operations](../skills/c
 idea → Shape → Build → Review → [Follow-up] → Finish → merged PR
 ```
 
-For the Full route, start each stage in a fresh session using the files from the previous
-stage. Follow-up is optional. For a single change, you can design and build in one session.
+Keep one session through design and planning. Use fresh context for a new plan ticket,
+a coordinated build or independent review. Switching worktrees alone needs no reset.
 
 ### 1. Choose a route
 
@@ -54,39 +54,39 @@ you can give a commit or tag instead.
 
 ### 2. The Short route
 
-If design questions remain, run both commands in the same session. The second creates the
-branch before editing. If you already have a feature branch, name it instead.
+If needed, run `/grill-with-docs <what you want>`, then `/implement` in the same session.
+For the project build rules use the following prompt. For an existing branch replace
+the creation line with `Reuse <branch>. Target <target-branch>.`
 
 ```
-/grill-with-docs <what you want>
+/implement <agreed change>
+Read and follow @docs/agents/build.md in full before work. Stop if unavailable.
+Project rules override conflicting skill defaults.
+Create <type>/<slug> from <target-branch>. Do not reset or publish.
 ```
 
-```
-/implement on a new branch <type>/<slug> from <target-branch>. Run project checks. Do not publish.
-```
-
-After the commit, run `/code-review <target-branch>` in a new session and address the findings.
+After the commit, run `/code-review <target-branch>` in fresh context and address the findings.
 Skip review only when project rules exempt this change. Then follow Stage 5 below.
 
 ### 3. The Full route
 
 **Stage 1 — Shape.** Stay in the same session until the tickets and plan are written.
-Then run `/clear` to start Build with a fresh context.
+Optionally ask `/what-next` for a tailored prompt before `/clear`. Save any missing
+decisions first. Skip clearing if the session is already fresh.
 
 ```
 /grill-with-docs <what you want, not how to build it>
 /to-spec
 /to-tickets Follow docs/agents/issue-tracker.md. Propose models and test boundaries with the split.
 After approval, write local tickets only and update PLAN.md. Preserve existing progress and decisions.
-/clear
 ```
 
 - Review the split, dependencies and test boundaries together. Each ticket that needs tests
   records the approved public interface and coverage under **Verification**. For example,
   an export API test can check document text while leaving visual layout untested.
-  Workers reuse approved decisions and ask about missing or changed boundaries before testing.
-- The list of tickets comes with a model for each: Sonnet by default, Opus for a ticket that is hard to
-  get right. Change it when you approve the list; it goes into `PLAN.md`.
+  Approve missing or changed test boundaries before starting the affected ticket.
+- The plan suggests Sonnet for ordinary workers and Opus for difficult ones, even when
+  planning in another CLI. Manual work stays on your current model.
 - You get `GLOSSARY.md` and ADRs — in git, unless the flow is personal in this project — and three kinds
   of file in `.scratch/<slug>/`:
 
@@ -96,59 +96,48 @@ issues/NN-<slug>.md  the pieces it was cut into — one ticket per file
 PLAN.md              which pieces are done and which is next — updated after every ticket
 ```
 
-**Stage 2 — Build.** Choose one of the two prompts below. Check the branch and target
-in `PLAN.md`. If another session uses this checkout, use a separate worktree for the build.
+**Stage 2 — Build.** Check the branch and target in `PLAN.md`. For a new branch replace
+the reuse line with the creation instruction above. For a prepared worktree add
+`First verify initial root <absolute-path> and branch <branch>. Stop on mismatch before switching, editing or delegating.`
+immediately after the command. Leave occupied checkouts alone.
 
-**One ticket at a time.** Prefer this for critical work or overlapping edits. Start a fresh
-session on the ticket's assigned model when available. Paste the same prompt for each ticket.
+**One ticket at a time.** Prefer this for critical or overlapping changes. Start each
+new ticket with fresh context. Keep the session for fixes or interrupted work.
 
 ```
-/implement the next ready ticket from @.scratch/<slug>/PLAN.md and update the plan.
-Use the branch named in the plan. For a new branch, fetch the target if remote and branch from its latest verified tip.
-On branch creation, commit relevant GLOSSARY.md and docs/adr/ changes unless private or ignored.
-Follow docs/agents/issue-tracker.md and the ticket's approved test boundaries. Run project checks.
-Leave outstanding manual checks unticked. Do not publish.
+/implement @.scratch/<slug>/issues/<ticket>.md
+Read and follow @docs/agents/build.md in full before work. Stop if unavailable.
+Project rules override conflicting skill defaults.
+Reuse <branch>. Target <target>. Update @.scratch/<slug>/PLAN.md. Do not reset or publish.
 ```
 
-After each ticket, check progress in `PLAN.md` and run `/clear` before the next ready ticket.
-If only manual checks remain, complete them before shipping.
-
-- If the session went badly, run `/retro` before `/clear`.
-- If a test fails and the agent cannot explain it after one or two attempts, run
-  `/diagnosing-bugs` in the same session.
-
-**Building every ticket in one run.** Use this when at least two ready tickets are independent,
-the CLI can isolate workers and no workers are already active.
-The coordinator can stay in your current checkout. Use Opus for coordination
-and review where configured and available.
+**Building every ticket in one run.** Prefer this for independent ready tickets with
+isolated workers. Prefer Opus for coordination where available. Workers use assigned
+models when available and leave merges to the coordinator. After successful review,
+the coordinator removes safe temporary workers created in this run. The task checkout
+stays available for feedback.
 
 ```
 /implement-spec @.scratch/<slug>/spec.md
-Use the branch and models in @.scratch/<slug>/PLAN.md.
-Reuse the integration branch. For a new plan, create it from the latest verified target if needed.
-On resume, verify prior work against Git. Pause disputed work. Stop dispatch if workers are active.
-Dispatch only ready todo tickets. Preserve completed work and pending manual checks.
-Pause work affected by open decisions or contrary evidence. Verify the original outcome before claiming success.
-Run independent tickets in parallel. Pass each worker its approved test boundaries.
-Use the worktree skill to prepare and check workers at the integration tip without switching the coordinator.
-Verify worker branches and starting commits against the integration tip. Stop on mismatch. Never reset.
-Only the coordinator updates PLAN.md, glossary and ADRs. Workers report proposed changes.
-Verify merged work before marking tickets done.
-Leave manual checks unticked and list them at the end.
-Fix only clear defects in the final review. Leave decisions to me.
-Run project checks. Do not push, create a PR, change PR state, close external issues or invoke ship.
+Read and follow @docs/agents/build.md in full before work. Stop if unavailable.
+Project rules override conflicting skill defaults.
+Reuse <branch> for integration. Target <target>. Do not reset, push or open a PR.
 ```
 
-If a model is unavailable, use the coordinator's model.
+For an interrupted build, use `/what-next` to inspect progress or `/start <slug>` to resume.
+Preserve worker branches, local edits and evidence until reconciled. A ticket is done
+when integrated on the feature branch and verified. Complete outstanding manual checks
+before shipping.
 
-**Stage 3 — Review.** Check the whole feature. A new session.
+**Stage 3 — Review.** Check the whole feature in fresh context. Skip duplicate review
+if independent reviewers already covered the final committed diff.
 
 ```
 /code-review <target-branch> spec: @.scratch/<slug>/spec.md, already decided: the Notes in @.scratch/<slug>/PLAN.md
 <ask the agent to fix what the review found>
 ```
 
-- Use `/model opus` first if available in Claude Code.
+- In Claude Code, use `/model opus` for review if available and not already selected.
 - Check `git status --short` for missing files before review. The pinned `/implement` calls `code-review`
   before committing. Its default `git diff <base>...HEAD` only shows committed changes. Even a nonempty
   diff can cover just the earlier tickets. Review the whole branch after the last ticket is committed.
@@ -295,7 +284,7 @@ For a standalone bug with an unknown cause that you want fixed:
    Explain the root cause in the commit message.
    ```
 
-1. After the commit, run `/code-review <target-branch>` in a new session and address the findings.
+1. After the commit, run `/code-review <target-branch>` in fresh context and address the findings.
    Skip review only when project rules exempt this fix.
 1. `/ship`, merge the PR, `/cleanup`. Without a `.scratch/` folder they skip the plan's steps.
 
@@ -334,8 +323,8 @@ a test, or when `/retro` keeps pointing at the same part of the code.
   It runs nothing itself.
 - **A new session lacks something? Put it in a file.** Add it to the Notes in `PLAN.md`, to the glossary
   or to an ADR. Do not paste the old chat.
-- **Start a new session early** when the agent forgets something already agreed, when you correct it
-  twice on the same point, or when the context was compacted automatically.
+- **Before clearing context**, check that the next session can recover the decisions, evidence
+  and work in progress. Keep the current session for unfinished fixes.
 - **Keep the scratch folder stable.** The plan identifies the repository and branch, so a
   branch rename or a later tracker link leaves its scratch folder and claims intact.
 - **Use `/handoff` only when work has to move somewhere else**: to a prototype in another folder, to a
@@ -408,7 +397,7 @@ switch fails or skills are missing, launch the CLI in the prepared tree with
 `codex -C '<absolute-worktree>'` or `cd '<absolute-worktree>' && claude`.
 
 For Short, use the supplied prompt in the same session if already in the prepared worktree.
-For Full, start with fresh context there.
+For Full, keep planning here and start Build with fresh context.
 Verify the initial root and branch before editing or switching. Bind the issue immediately before the first
 action that requires it under project rules. No second `/start` is needed.
 
@@ -447,5 +436,5 @@ An issue alone creates no backlog item. If lookup fails, gated work waits for ve
    Leave the worktree before removal. Check the preview and confirm the intended actions.
    Removing a separate worktree leaves the main checkout on its current branch without a pull.
 
-Customize routes in `docs/agents/routing.md` and implementation prompts in
-`docs/agents/build-prompts.md`. Decline an installer diff to retain your edits.
+Customize routes and short prompts in `docs/agents/routing.md` and execution rules
+in `docs/agents/build.md`. Decline an installer diff to retain your edits.

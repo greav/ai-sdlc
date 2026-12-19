@@ -34,8 +34,9 @@ Skills come in two kinds, one folder each, split the way mattpocock/skills split
   and `start`, `worktree`, `what-next`, `ship` and `cleanup` per project. Keep `start` manual in both
   CLIs. Install `worktree` with its [helper](../skills/core/worktree/scripts/README.md) before updating `start`.
   Edit the [routing template](../skills/core/setup-ai-sdlc/templates/routing.md) for shared
-  stage choices and the [build prompts](../skills/core/setup-ai-sdlc/templates/build-prompts.md)
-  for implementation handoffs. Both skills read the installed project copies.
+  choices and short prompts used by start and what-next. The executor reads the installed
+  [build guide](../skills/core/setup-ai-sdlc/templates/build.md). Keep critical checkout
+  and publication limits in the prompt when changing either template.
 - **Guidance skills** (`skills/guidance/`) are rules for a kind of code — `sql-persistence`,
   `http-integration`. The agent loads them itself when the code fits; they hold no workflow, because the
   code they govern is written inside `/implement`'s. A project gets the ones its code needs. Both assume

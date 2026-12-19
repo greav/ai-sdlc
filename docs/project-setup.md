@@ -19,8 +19,11 @@ review the proposed repairs and keep project-specific rules.
 | `CODING_STANDARDS.md`          | creates it                                | creates it, pointing at the project's own rules                     |
 | `docs/agents/issue-tracker.md` | appends the `PLAN.md` and backlog formats | the same                                                            |
 | `docs/agents/routing.md` | installs stage choices and commands | offers a diff and preserves declined changes |
-| `docs/agents/build-prompts.md` | installs implementation prompts | offers a diff and preserves declined changes |
+| `docs/agents/build.md` | installs implementation rules | offers a diff and preserves declined changes |
 | `.gitignore`                   | adds `.scratch/`                          | the same; when the flow is personal, `.git/info/exclude` instead    |
+
+When upgrading from `build-prompts.md`, review local additions in the proposed `build.md`
+before adopting the new routing guide. Setup keeps the old file for existing references.
 
 Afterwards it tells you what is left for you: placeholders to fill in a new `CLAUDE.md`, or instructions
 that do not name the checks required before a change is done (`/ship` runs what they name).
@@ -45,7 +48,7 @@ skills-lock.json                 written by the installer: which skills are inst
 .agents/skills/                  project skills for Codex CLI
 .claude/skills/                  Claude Code skills, including links to the shared installation
 docs/agents/routing.md           project routes for start and what-next
-docs/agents/build-prompts.md     prompts for implement and implement-spec
+docs/agents/build.md             shared rules for implement and implement-spec
 docs/agents/issue-tracker.md     how tickets are tracked, with the PLAN.md and backlog formats at the end
 docs/agents/domain.md            how the skills use the glossary and ADRs
 ```

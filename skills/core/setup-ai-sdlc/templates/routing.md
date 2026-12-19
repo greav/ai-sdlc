@@ -1,14 +1,13 @@
 # Choosing the next step
 
 Respect the requested scope, route and project gates. Flag material risks and clarify
-conflicts, ownership or cross-repository work. Verify progress against Git and the PR host.
-Use the first applicable step for eligible work. If no row fits, use Readiness, with or
-without a plan. Carry forward decisions from this session when records are stale.
+conflicts, ownership or cross-repository work. Verify relevant progress against Git and the PR host as needed.
+Use the first applicable step, then Readiness if none fits. Current decisions clarify stale records.
 
 ## Before recommending or starting work
 
-Check the conversation, findings and any plan Notes. A material open question blocks only
-work that depends on it. Use Readiness to resolve it. Continue independent work.
+Open decisions in discussion, findings or plans block only dependent work. Use Readiness
+to resolve them. Continue independent work.
 If the original symptom persists or new evidence undermines the approach, pause affected
 work even after approval or passing tests. Preserve progress, flag affected results for
 recheck and recommend the next investigation. Ask before changing agreed behaviour, scope, architecture or checks.
@@ -22,7 +21,7 @@ After agreement update only affected artifacts. Never restart the whole plan by 
 | Design settled | Summarize decisions and apply Readiness here. For architecture work reuse the task branch or create `refactor/<slug>` at build time. |
 | Interview outgrew context or repeatedly needed prototypes | Handoff, move the file into shared scratch, reset context and Map from it. |
 | Specification written | Tickets here. |
-| Tickets approved, Map advanced or a plan ticket committed | Fresh session in the intended checkout. Use project state below. |
+| Tickets approved, Map advanced or a plan ticket committed | Use project state below. See context rules before switching. |
 | Standalone bug fixed and reproduction verified but changes uncommitted | Commit here. Inside a ticket resume that ticket instead. |
 | Standalone change committed | Fresh Review, or Ship for a trivial change if project rules permit. |
 | Review found problems | Resolve here. Review subsequent changes. Offer Retro after fixes for recurring or systemic issues or a major missed defect. |
@@ -40,7 +39,7 @@ Offer to address feedback. Act only on request. Stop if just waiting for review.
 | Merged PR | Offer Cleanup for remaining resources. If symptoms persist, clarify whether this is the same defect or a new one first. |
 | PR closed without merge | Ask how to proceed before resuming. |
 | No product code yet | Design around purpose, users and first version. Research first if comparing stacks. |
-| Interrupted work or uncertain activity | Reconcile changes and ownership before scheduling work. Resume only confirmed, eligible work. |
+| Interrupted work or uncertain activity | Use Recovery below. |
 | Branch checked out elsewhere | Continue there after checking ownership, then apply the following rows. |
 | Map with open questions | Map. |
 | Settled map without spec | Specification from map. |
@@ -49,11 +48,21 @@ Offer to address feedback. Act only on request. Stop if just waiting for review.
 | Ready approved tickets | Next eligible ticket per tracker or One run below. Pending manual checks alone need not block others. |
 | Other unfinished tickets | Identify blockers or resume confirmed unfinished work. Never restart workers blindly. |
 | All tickets done or standalone work verified | Fresh Review unless covered or exempt. Offer Ship for unpublished changes or a missing PR. Otherwise report remaining steps and leave merge to the user. |
-| Idle default branch with no explicit or contextual task | First eligible backlog item in priority order, Design from its file for an unsettled idea. Otherwise use readiness below. |
+| Idle default branch with no explicit or contextual task | Recommend start for the first eligible backlog item per tracker. |
 
-Offer One run only for at least two independent ready tickets with isolated workers and
-no active workers. On resume verify completed work against Git first. Prefer sequential
-Implementation for critical or overlapping edits and dependency chains.
+### Recovery and dispatch
+
+Compare plan status with Git, results and activity. Clarify uncertain ownership and
+unfinished Git operations first. Resume confirmed edits in place, integrate existing
+worker commits or finish remaining checks. Investigate unsupported completion claims.
+Retry empty work only after the previous worker stopped and the cause is resolved.
+
+Require approved Verification for tickets needing tests. Reuse explicit spec approvals.
+Prefer One run for two or more independent ready tickets with isolation and no active workers.
+Prefer single Implementation for one ticket, critical overlaps or chains. Honor explicit
+requests to coordinate sequentially.
+
+### Review
 
 Review the whole committed branch after the last ticket unless already covered or exempt.
 Pinned implement reviews before committing, so a three-dot diff against HEAD can miss edits.
@@ -126,8 +135,6 @@ Specification, Tickets, Implementation, One run, Ship and Cleanup. Never auto-pu
 | Map | `/wayfinder @<handoff or map path>` |
 | Specification | `/to-spec <agreed design or @map-file>` |
 | Tickets | `/to-tickets @<spec> Follow docs/agents/issue-tracker.md. Propose models and test boundaries with the split. After approval, write local tickets only and update <plan path>. Preserve existing progress and decisions.` |
-| Implementation | `/implement` (see build prompts below) |
-| One run | `/implement-spec` (see build prompts below) |
 | Commit | `Run required checks. If they pass, commit only this fix and explain the root cause in the message.` |
 | Review | `/code-review <target-branch> <if applicable: spec @spec, decisions in @plan Notes>` |
 | Resolve | `Fix findings that need no decision from me. List the rest.` |
@@ -136,11 +143,49 @@ Specification, Tickets, Implementation, One run, Ship and Cleanup. Never auto-pu
 | Ship | `/ship` |
 | Cleanup | `/cleanup` |
 
-Use Opus for Review and One run, the assigned ticket model for Implementation. If unavailable,
-use the coordinator's model and say so. Put the native model selector first when needed and
-supported (Claude Code `/model <name>`).
+## Context and models
 
-For Implementation and One run only, read [build-prompts.md](./build-prompts.md).
-Keep manual work in the current checkout when suitable. For an existing task elsewhere,
-recommend worktree enter. For requested isolation without an existing checkout offer
-worktree create for the checkout alone or start for task routing. Leave occupied trees alone.
+Stay in one session through investigation, interview, spec, tickets and optional what-next.
+Keep context for Short, fixes and ongoing coordination. Prefer fresh context for a new plan
+ticket, One run or independent review. Before suggesting `/clear`, verify that decisions,
+evidence, approved checks, dependencies, progress and required guides survive the reset.
+Address gaps first. Never reset mid-task, just to switch checkout or in fresh context.
+
+Keep the current model for manual implementation, including tickets. Assignments guide
+workers only. Honor user choices. Prefer Opus for coordination and review when available.
+Suggest a native model switch separately only when useful and supported.
+
+## Build prompts
+
+Keep manual work here if suitable. For isolation offer worktree create or start for task
+routing. Respect ownership. Enter the verified task checkout before building.
+
+Resolve target from explicit intent, matching PR base, plan Target or legacy Notes,
+project rules, then remote default. Clarify conflicts. For Build check [build.md](./build.md)
+is accessible in the intended checkout. If missing stop and suggest setup. The executor
+reads it in full. Fill one prompt with actual values.
+
+**Implementation**
+
+```text
+/implement <agreed change or @ticket-path>
+Read and follow @docs/agents/build.md in full before work. Stop if unavailable.
+Project rules override conflicting skill defaults.
+Reuse <branch>. Target <target>. Do not reset or publish.
+```
+
+**One run**
+
+```text
+/implement-spec @.scratch/<slug>/spec.md
+Read and follow @docs/agents/build.md in full before work. Stop if unavailable.
+Project rules override conflicting skill defaults.
+Reuse <branch> for integration. Target <target>. Do not reset, push or open a PR.
+```
+
+For a prepared worktree insert immediately after the command:
+`First verify the initial session root <absolute-path> and branch <branch> before switching,
+editing or delegating. Stop on mismatch.`
+For manual work in a free checkout, adapt the reuse line to switch to a free existing
+branch or create one from the verified target. Include plan path for tickets and One run.
+Add agreed backlog IDs, pending binding, recovery evidence and special constraints as needed.

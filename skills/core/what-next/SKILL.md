@@ -1,56 +1,39 @@
 ---
 name: what-next
-description: >-
-  Tell the user which step of the ai-sdlc flow comes next: the command to type, the prompt to give it and
-  whether to start a new session first, worked out from this conversation, the branch and the files in
-  `.scratch/`. Use when the user asks what to do next, how to go on, which command or prompt follows the
-  one just run, or seems unsure between stages of the flow.
+description: Recommend the next ai-sdlc action, where to run it and a ready prompt when the user asks what comes next or how to continue.
 ---
 
-# The next step of the flow
+# Recommend the next step
 
-Recommend only. Never invoke start or another workflow, claim work, create a branch,
-switch checkouts or change state. Use read-only inspection, including for Git and PR status.
+Read-only. Never run tests or project code, fetch, invoke workflows, switch, claim or write.
+Inspect only this task's project and its linked records. Avoid unrelated roots and broad
+searches. Describe missing evidence without trying to generate it.
+Use the project's `docs/agents/routing.md`. If required guidance is missing or incomplete,
+recommend setup-ai-sdlc in the active CLI. Never invent defaults.
 
-Read the project's `docs/agents/routing.md`. Read `docs/agents/build-prompts.md` only for
-Implementation or One run, in full. Adapt prompts to the actual checkout and task while preserving
-project rules, required checks and approvals. If a required guide is missing or incomplete,
-recommend restoring it via setup-ai-sdlc in the active CLI. Do not invent defaults.
+## Identify the task
 
-Follow the routing guide's checkout choice. For a verified task elsewhere recommend
-worktree enter with its exact path in the active CLI. In the right checkout give the next
-substantive step directly. Never restart a prepared task just to switch.
+Prefer the user's explicit reference, then conversation, verified repository and checkout
+ownership, then matching plan, spec, investigation or PR. An unrelated current branch
+does not override an explicit task. Ask about material ambiguity. Only when idle without
+a task, use the tracker's first eligible backlog item and recommend start by ID.
 
-## 1. Look
+## Inspect only what changes the recommendation
 
-- **This conversation.** Which flow command ran here last and how it ended: an interview that settled one
-  piece of work or several, a spec written, tickets approved, a ticket built, a review with findings left.
-  Nothing ran yet: what the user wants to do.
-- **The branch.** The current one and the default one. Match the repository and branch to the plan’s
-  Implementation row or explicit links before falling back to legacy branch and slug conventions.
-- **The work's folder.** Check `investigation.md` for evidence. Which of `map.md`, `spec.md`, `PLAN.md` exist. In `PLAN.md`: each ticket's
-  status, any legacy `Branch:` line, and Notes marked `Open:`. In `map.md`: whether questions are still open.
-- **Git.** Check the working tree and PR status. Use the matching PR base (the immediate base for a
-  stacked PR). Before a PR exists, resolve `<target-branch>` from explicit intent, the matching
-  Implementation row's `Target`, legacy plan Notes, project rules, then the remote default.
-  Skip missing values and dashes. Ask about conflicts or uncertainty before comparing commits.
-  Use the resolved branch for full reviews and the pre-change commit for scoped follow-ups.
-- **The project.** `docs/agents/issue-tracker.md` missing means the flow is not set up. Whether there is
-  any product code yet, beyond the files the setup wrote. In `.scratch/backlog/BACKLOG.md`, if there is
-  one, the next piece of work is the first eligible row in priority order.
-  Use the tracker document’s lookup and priority rules. Skip blocked or claimed items.
+- For a recent discussion or spec, check decisions and existing decomposition. For build
+  readiness check dependencies, approved Verification, Open notes, inputs and checkout.
+- On resume, match the plan's repository and branch or explicit links before legacy
+  branch or slug conventions. Compare actual edits, worker activity, commits, evidence
+  and remaining checks with recorded progress. Never recommend repeating verified work.
+- For completed work check the original outcome, final diff coverage and PR state.
+  Use the matching PR base, including stacked PRs, and the pre-change commit for scoped
+  follow-ups. Flag stale refs and conflicts. Leave fetch and required binding to Build.
 
-## 2. Answer
+## Answer
 
-Mention uncommitted changes first. Check the original outcome against available evidence.
-If findings conflict with the plan or a decision is open, apply the routing guide before
-recommending a build, commit or publication. Identify affected work, pending binding and
-the next independent step if available. Prioritize finishing eligible edits and checking
-and committing a verified fix before review or a session change. Leave pending glossary and
-ADR changes for the first build on the task branch. Preserve unrelated edits and suggest
-isolation if needed. Ask about ownership only when it affects the next step.
-
-State the route, stage and evidence. Explain whether to continue here,
-reset context or open a fresh session and where. Give one paste-ready English prompt in a
-code block, with the explanation in the user's language. Give two options only when a
-specific condition distinguishes them. Leave placeholders only for facts the user must supply.
+Mention relevant uncommitted work first. Preserve unrelated changes. Explain the next
+step and why in the user's language. Mention context, location, model or blockers only
+when actionable. A fresh session asking only for guidance needs no further reset. Offer
+alternatives only for a meaningful choice. Give one paste-ready English prompt when
+a command is needed. For a verified task elsewhere, recommend entry by exact path.
+Never restart a prepared task just to switch.
