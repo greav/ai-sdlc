@@ -9,8 +9,8 @@ instruction and only the applicable conditions below. Omit empty placeholders.
 Check the plan if present, Git branches and worktrees. Resolve the target before building.
 Use the current checkout by default. If the task branch is checked out elsewhere, check
 ownership and continue there. If the checkout is occupied, use a separate worktree under
-project rules without switching the occupied checkout. Offer start for requested isolation
-when no suitable worktree exists. A context reset alone never requires start.
+project rules without switching the occupied checkout. Use the routing guide for requested isolation.
+A context reset alone never requires start.
 
 Include the applicable instruction in either prompt:
 
@@ -47,6 +47,9 @@ Use fresh context. The coordinator can stay in the current checkout.
 /implement-spec @.scratch/<slug>/spec.md
 Use the integration branch in @.scratch/<slug>/PLAN.md and confirm <target-branch>. Keep local ticket numbers out of commits.
 Run independent tickets in parallel. Serialize overlapping edits. Use assigned models when available, otherwise your own.
+Use the worktree skill to create or prepare each worker from the verified integration tip without switching the coordinator.
+Run project setup and the worktree helper with final --check before dispatch.
+Pass each worker its absolute path, branch, starting SHA and ticket.
 Before edits each worker verifies its root, branch, starting commit against the integration tip,
 project binding and access to instructions, skills, tickets, evidence and domain docs.
 Follow project setup. Stop on mismatch. Never reset.
@@ -77,4 +80,4 @@ Fix only clear defects. List findings that require my decision.
 - Resume: verify prior progress against Git before edits or dispatch. Stop on missing work,
   conflicting status or unclear ownership. Preserve completed work and pending manual checks.
   For One run stop if workers are active. Dispatch only eligible todo tickets.
-- Worker setup requiring the start helper: supply its absolute path and when to use it.
+- For One run include the absolute worktree helper path and required project setup order.

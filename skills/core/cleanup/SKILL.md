@@ -40,9 +40,12 @@ lack a plan. A key or branch suffix alone cannot prove ownership. Stop on multi-
 
 ## 3. Preview and confirm
 
-If inside a linked tree to remove, move the actual session to main and verify its root.
-If unavailable, give an exact switch or relaunch command and task details for resuming there.
-A shell directory change alone cannot move the session.
+If inside the linked tree to remove, use the worktree skill's exit operation to return
+to main, preserving the tree. A lock held by this very session permits this exit only.
+For a manual switch pause and resume with the same task. Verify the physical main root
+and recheck Git locks and ownership before preview. If exit fails or a lock remains,
+stop without partial cleanup. Keep the plan and all task records until Git cleanup succeeds.
+Use absolute paths or git -C for other checkouts.
 
 Show one compact preview with repository, PR, head and merge result on target, proposed switch and update,
 exact worktree and branch names (including remote), task folder and file count, backlog IDs

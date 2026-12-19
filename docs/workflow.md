@@ -9,6 +9,11 @@ Examples use Claude Code syntax. In Codex CLI, invoke skills with `$` instead of
 Call the skills directly in your current checkout. You choose the branch and when to
 change sessions. No `/start` or separate integration worktree is required.
 
+For isolation alone, run `/worktree create feat/payment-retry from develop` before
+`/grill-with-docs` or `/implement`. Follow any switch instructions, then continue here.
+Use `/worktree enter payment-retry` to resume and `/worktree exit` to leave it intact.
+With no arguments, `/worktree` lists checkouts. See the [operations](../skills/core/worktree/SKILL.md).
+
 ```
 idea → Shape → Build → Review → [Follow-up] → Finish → merged PR
 ```
@@ -125,6 +130,7 @@ Reuse the integration branch. For a new plan, create it from the latest verified
 On resume, verify prior work against Git. Stop on discrepancies or active workers.
 Dispatch only ready todo tickets. Preserve completed work and pending manual checks.
 Run independent tickets in parallel. Pass each worker its approved test boundaries.
+Use the worktree skill to prepare and check workers at the integration tip without switching the coordinator.
 Verify worker branches and starting commits against the integration tip. Stop on mismatch. Never reset.
 Only the coordinator updates PLAN.md, glossary and ADRs. Workers report proposed changes.
 Verify merged work before marking tickets done.

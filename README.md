@@ -15,6 +15,7 @@ Ask “what next?” for a read-only recommendation at any stage.
   run `/implement` per ticket or `/implement-spec` for a parallel build.
 
 You can work in your current checkout without running `/start`.
+Use `/worktree` to prepare or switch checkouts without starting a task.
 [Manual workflow and ready-to-use prompts](docs/workflow.md#manual-workflow)
 
 ## Start or resume one task

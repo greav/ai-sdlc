@@ -39,7 +39,7 @@ domain-modeling  tdd  codebase-design  research  prototype  pr  writing-for-agen
 
 **From ai-sdlc (`greav/ai-sdlc`):**
 
-- `start`, `ship`, `cleanup`, `what-next` — always.
+- `start`, `worktree`, `ship`, `cleanup`, `what-next` — always.
 - `sql-persistence` — only in a project built as ports and adapters whose code talks to a database.
 - `http-integration` — only in a project built as ports and adapters whose code calls a remote API.
 
@@ -53,8 +53,8 @@ npx -y skills@latest add greav/ai-sdlc -y -a claude-code -a codex -s <name> …
 ```
 
 Install locally for Claude Code and Codex. Preserve existing project settings and additional
-agent targets. Keep the entire start directory, including `scripts/worktree.py` and
-`agents/openai.yaml`. The helper has no separate skill registration.
+agent targets. Keep `start/agents/openai.yaml` and the entire `worktree/scripts/` directory.
+The helper moved from start to the separate worktree skill.
 
 When the user asks to install ai-sdlc from a local folder, or `skills-lock.json` already gives one as the
 source of `ship`, put its path in place of `greav/ai-sdlc`.
@@ -91,7 +91,7 @@ In personal mode:
   or `AGENTS.md`. When git does not have it there yet — `git diff` shows it as added — move it unchanged
   to `CLAUDE.local.md`, replacing the copy already there. A block git already has belongs to the team:
   leave it.
-- **Share personal documentation through the start helper.** Leave `.worktreeinclude` unchanged,
+- **Share personal documentation through the worktree helper.** Leave `.worktreeinclude` unchanged,
   including on upgrades. Report existing rules that copy personal documents and explain how to
   opt into links by removing those rules. Never copy `.scratch/`. Verify instructions, skills
   and assigned inputs in worker checkouts. Only the coordinator updates the plan and domain docs.
@@ -209,7 +209,8 @@ ownership, explain the conflict and defer that name. Proceed only with independe
 names. Report any blocked prerequisites. Apply these rules to staged copies too.
 
 Before any project writes in personal mode, check whether Git tracks `skills-lock.json`.
-If tracked, stage only approved additions and updates in an isolated temporary project
+If the lockfile is tracked or direct installation would reverse the personal skill layout,
+stage only approved additions and updates in an isolated temporary project
 outside this repository. Use absolute paths for local sources. Inspect the staged result. Install only approved personal
 skill directories into ignored destinations, preserving relative links between the two skill
 roots and leaving no links into the temporary project. Never copy the temporary lockfile or
@@ -218,11 +219,16 @@ setup-ai-sdlc in place and report it. If safe staging or ownership is uncertain,
 writing to the project.
 
 - In personal mode apply and verify the approved exclusions before installing any files.
-- Install only approved missing or outdated skills that passed the ownership checks.
+- Install only approved missing or outdated skills that passed the ownership checks, in the order below.
   Never remove unrelated skills. Use the temporary project above for a tracked personal-mode lockfile.
+- Install or repair worktree first. In both roots verify `worktree/SKILL.md` and
+  `worktree/scripts/worktree.py` against the selected source before upgrading start,
+  cleanup or their dependent guides. If unavailable, defer those upgrades. Preserve the
+  existing real skill root and relative aliases. When staging for layout alone, merge
+  only approved entries into a personal lockfile using the correct source paths.
 - Verify both roots expose `start/SKILL.md` with `disable-model-invocation: true`,
-  `start/agents/openai.yaml` with `policy.allow_implicit_invocation` false and the bundled
-  helper. Keep what-next available for implicit use. Report missing prerequisites.
+  `start/agents/openai.yaml` with `policy.allow_implicit_invocation` false.
+  Keep worktree and what-next available for implicit use. Report missing prerequisites.
 - Only if ownership checks pass and the tracked-lockfile exception does not apply, remove an approved project copy of `setup-ai-sdlc` with `npx -y skills@latest remove setup-ai-sdlc -y`.
 
 **Verify personal installs** after step 3, before any handoff or early exit after writes,

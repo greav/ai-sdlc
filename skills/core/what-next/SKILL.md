@@ -17,8 +17,9 @@ Implementation or One run. Adapt prompts to the actual checkout and task while p
 project rules, required checks and approvals. If a required guide is missing or incomplete,
 recommend restoring it via setup-ai-sdlc in the active CLI. Do not invent defaults.
 
-Continue manual work directly. Suggest start only for requested isolation when no suitable
-worktree exists. Infer where to continue from Git and user intent, regardless of how work began.
+Follow the routing guide's checkout choice. For a verified task elsewhere recommend
+worktree enter with its exact path in the active CLI. In the right checkout give the next
+substantive step directly. Never restart a prepared task just to switch.
 
 ## 1. Look
 

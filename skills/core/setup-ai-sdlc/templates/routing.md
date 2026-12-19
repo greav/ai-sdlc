@@ -139,4 +139,6 @@ use the coordinator's model and say so. Put the native model selector first when
 supported (Claude Code `/model <name>`).
 
 For Implementation and One run only, read [build-prompts.md](./build-prompts.md).
-Choose the checkout instructions from verified Git state and the user's intent.
+Keep manual work in the current checkout when suitable. For an existing task elsewhere,
+recommend worktree enter. For requested isolation without an existing checkout offer
+worktree create for the checkout alone or start for task routing. Leave occupied trees alone.

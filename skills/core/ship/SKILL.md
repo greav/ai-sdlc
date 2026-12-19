@@ -13,6 +13,10 @@ evidence. Report what is blocked and any actions already completed.
 
 ## Identify the change before publishing
 
+If the task is in another verified checkout, stop and suggest worktree enter with its
+exact path. Never switch implicitly. Use absolute paths or git -C for external resources.
+Recheck the root and branch after any possible directory change.
+
 1. Verify the actual Git root, worktree, repository identity, push remote and attached source branch.
    Stop on the default branch, unexpected checkout or ambiguous ownership. Leave other worktrees alone.
 2. Apply the plan lookup and maintenance rules in this repository's `docs/agents/issue-tracker.md`.

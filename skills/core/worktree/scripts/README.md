@@ -4,20 +4,24 @@ Run the installed helper from the main checkout or a linked checkout of the same
 Use the actual main skill path, even if the target cannot yet discover it.
 
 ```sh
-helper=/absolute/main/.agents/skills/start/scripts/worktree.py
+helper=/absolute/main/.agents/skills/worktree/scripts/worktree.py
 python3 "$helper" --base origin/main --branch feat/example --path .claude/worktrees/example --dry-run
 python3 "$helper" --base origin/main --branch feat/example --path .claude/worktrees/example
 python3 "$helper" --base origin/main --branch feat/example --path .claude/worktrees/example --check
 ```
 
-Fetch remote targets first. To restore an existing branch, use its verified tip as the base.
-For later checks the base must still be an ancestor of the branch. Relative paths start at the main
-checkout. For project-specific creation run the project tool first. If it needs an existing checkout, use `--checkout-only` first, run project setup,
-then repeat without that option. The helper never launches project setup. Check mode only verifies.
+Fetch remote targets first. For resumed work or restoration, use the verified existing
+branch tip as the base. Relative paths start at the main checkout. Follow the project's
+creation procedure. If setup needs a checkout, create with `--checkout-only`, run project
+setup, then repeat without that option. The helper never launches project setup.
+
+Use `--check` for read-only diagnostics. It warns on dirty attached trees and still checks
+resources. Locks and unfinished operations block reuse and return failure even if resources
+pass. Setup refuses dirty trees. Verify permissions and assigned inputs in the session.
+
 Use `--dry-run` for unfamiliar setups, unusual links or broad include patterns. It checks
-source ignore rules before creation. Omit `--checkout-only` to preview resources.
-The target's own ignore rules are checked once the checkout exists. Locked worktrees and
-unfinished Git operations block reuse. Verify permissions and assigned inputs in the session.
+source ignore rules before creation and reports links overriding copies. Omit
+`--checkout-only` to preview resources. Target ignore rules require an existing checkout.
 
 Prepare the shared main `.scratch` directory when needed. Keep personal resources ignored in main.
 The helper can add exact local Git exclusions for links when directory-only rules miss them.

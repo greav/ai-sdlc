@@ -83,7 +83,7 @@ def included_copies(main, occupied):
             if not requires_literal_path(rel) or str(rel) in named}
 
 
-def resources(main, target_files, destination):
+def resources(main, target_files, destination, *, dry_run):
     tracked = paths(main, "ls-files", "-z")
     owned = tracked | target_files
     target_owned = target_files | {parent for item in target_files for parent in item.parents}
@@ -126,6 +126,10 @@ def resources(main, target_files, destination):
             if (item.is_file() or item.is_symlink()) and rel not in occupied | copies:
                 links.add(rel)
 
+    if dry_run:
+        overlaps = {part for item in copies for part in (item, *item.parents) if part in links}
+        for rel in sorted(overlaps):
+            print(f"Link takes precedence over .worktreeinclude: {rel}")
     for rel in sorted(links | copies):
         validate_resource_path(rel)
         if any(parent in links for parent in rel.parents):
@@ -172,26 +176,28 @@ def ensure_exclusions(metadata, rules, *, dry_run):
             output.write(b"\n" + b"\n".join(sorted(missing)) + b"\n")
 
 
-def require_idle(path, fields):
+def idle_blocker(path, fields):
     if any(field == "locked" or field.startswith("locked ") for field in fields):
-        raise ValueError(f"Locked worktree: {path}")
+        return f"Locked worktree: {path}"
     gitdir = Path(git(path, "rev-parse", "--absolute-git-dir"))
     for marker in ("MERGE_HEAD", "CHERRY_PICK_HEAD", "REVERT_HEAD", "REBASE_HEAD",
                    "rebase-apply", "rebase-merge", "sequencer", "BISECT_START", "index.lock"):
         if (gitdir / marker).exists():
-            raise ValueError(f"Unfinished Git operation at {path}: {marker}")
+            return f"Unfinished Git operation at {path}: {marker}"
 
 
 def prepare(main, path, metadata, args, preview=None):
     target_files = (paths(main, "ls-tree", "-rz", "--name-only", preview) if preview
                     else paths(path, "ls-files", "-z"))
-    plan = dict(resources(main, target_files, path))
+    plan = dict(resources(main, target_files, path, dry_run=args.dry_run))
     if not preview:
         changes = git(path, "status", "--porcelain", "-z", "--untracked-files=all",
                       "--ignore-submodules=none").split("\0")
         allowed = {"?? " + str(rel) for rel in plan if (path / rel).is_symlink()}
         if any(change and change not in allowed for change in changes):
-            raise ValueError(f"Uncommitted work at {path}")
+            if not args.check:
+                raise ValueError(f"Uncommitted work at {path}")
+            print(f"Warning: uncommitted work at {path}", file=sys.stderr)
 
     pending = []
     excludes = set()
@@ -276,6 +282,8 @@ def worktree_paths(request):
         if component.is_symlink():
             raise ValueError(f"Destination traverses a symlink: {component}")
     path = requested.resolve()
+    if any(tree != main and tree in path.parents for tree in trees):
+        raise ValueError(f"Nested linked checkout: {path}")
     metadata = Path(git(main, "rev-parse", "--absolute-git-dir"))
     if metadata in (path, *path.parents) or ".git" in path.parts:
         raise ValueError(f"Destination inside Git metadata: {path}")
@@ -316,7 +324,11 @@ def checkout(args):
             git(main, "check-ignore", "-q", str(path) + "/")
         start = [path, branch] if exists else ["-b", branch, path, base]
         git(main, "worktree", "add", *start)
-    require_idle(path, trees.get(path, []))
+    blocker = idle_blocker(path, trees.get(path, []))
+    if blocker:
+        if not args.check:
+            raise ValueError(blocker)
+        print(blocker, file=sys.stderr)
     common = git(path, "rev-parse", "--path-format=absolute", "--git-common-dir")
     if (Path(git(path, "rev-parse", "--show-toplevel")) != path
             or Path(common) != metadata):
@@ -340,6 +352,8 @@ def checkout(args):
     git(path, "merge-base", "--is-ancestor", base, "HEAD")
     if not args.checkout_only:
         prepare(main, path, metadata, args)
+    if blocker:
+        raise ValueError("Checkout unavailable for reuse")
     print(f"{path} on {args.branch} (base {base})")
 
 

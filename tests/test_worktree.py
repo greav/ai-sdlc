@@ -5,7 +5,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-SCRIPT = Path(__file__).resolve().parents[1] / "skills/core/start/scripts/worktree.py"
+SCRIPT = Path(__file__).resolve().parents[1] / "skills/core/worktree/scripts/worktree.py"
 
 
 def git(repo, *args):
@@ -28,7 +28,8 @@ class CheckoutTest(unittest.TestCase):
         git(self.main, "switch", "-qc", "triage")
         git(self.main, "commit", "--allow-empty", "-qm", "other")
 
-    def helper(self, *flags, cwd=None, path=None, branch="task", base="base", fails=False):
+    def helper(self, *flags, cwd=None, path=None, branch="task", base="base",
+               fails=False, diagnostics=False):
         result = subprocess.run(
             [sys.executable, SCRIPT, "--base", base, "--path", path or self.tree,
              "--branch", branch, *flags],
@@ -38,7 +39,7 @@ class CheckoutTest(unittest.TestCase):
         if fails:
             self.assertTrue(result.stderr)
             self.assertNotIn("Traceback", result.stderr)
-        return result.stdout
+        return result.stderr if diagnostics else result.stdout
 
     def test_create_from_explicit_base_preserves_main(self):
         (self.main / "file").write_text("staged")
@@ -282,6 +283,7 @@ class CheckoutTest(unittest.TestCase):
         for file in ("copy.txt", "secret.txt", "visible.txt", ".env"):
             (self.main / file).write_text("source")
         preview = self.helper("--dry-run")
+        self.assertIn("Link takes precedence over .worktreeinclude: assets", preview)
         self.assertIn("link assets", preview)
         self.assertIn("copy copy.txt", preview)
         self.assertNotIn("copy assets/data", preview)
@@ -470,6 +472,62 @@ class CheckoutTest(unittest.TestCase):
         for flags in (("--check",), ()):
             self.helper(*flags, fails=True)
         self.assertTrue(alias.samefile(aliases / "team"))
+
+    def test_dirty_check_preserves_index_and_edits_but_setup_stops(self):
+        self.helper()
+        tracked = self.tree / "file"
+        tracked.write_text("staged")
+        git(self.tree, "add", "file")
+        tracked.write_text("draft")
+        (self.tree / "new").write_text("untracked")
+        index = Path(git(self.tree, "rev-parse", "--absolute-git-dir")) / "index"
+        before = index.read_bytes()
+        self.assertIn("uncommitted", self.helper("--check", diagnostics=True))
+        self.helper(fails=True)
+        self.assertEqual(before, index.read_bytes())
+        self.assertEqual(tracked.read_text(), "draft")
+        self.assertEqual((self.tree / "new").read_text(), "untracked")
+
+    def test_locked_check_diagnoses_missing_resource_without_repair(self):
+        self.helper()
+        (self.main / ".scratch").mkdir()
+        with (self.main / ".git/info/exclude").open("a") as stream:
+            stream.write("\n/.scratch\n")
+        git(self.main, "worktree", "lock", self.tree)
+        message = self.helper("--check", fails=True, diagnostics=True)
+        self.assertIn("Locked worktree", message)
+        self.assertIn("Missing link", message)
+        self.assertFalse(os.path.lexists(self.tree / ".scratch"))
+        self.assertIn("locked", git(self.main, "worktree", "list", "--porcelain"))
+
+    def test_setup_adds_new_personal_skill_without_replacing_links(self):
+        self.helper()
+        with (self.main / ".git/info/exclude").open("a") as stream:
+            stream.write("\n/.agents/skills/\n/.claude/skills/\n")
+        for name in ("first", "second"):
+            skill = self.main / ".claude/skills" / name
+            skill.mkdir(parents=True)
+            (skill / "SKILL.md").write_text(name)
+            alias = self.main / ".agents/skills" / name
+            alias.parent.mkdir(parents=True, exist_ok=True)
+            alias.symlink_to("../../.claude/skills/" + name)
+            self.helper("--check", fails=True)
+            self.helper(cwd=self.tree)
+            self.helper("--check")
+            for root in (".agents", ".claude"):
+                self.assertTrue((self.tree / root / "skills" / name).samefile(skill))
+            first = self.tree / ".agents/skills/first"
+            if name == "first":
+                stamp = first.lstat().st_ctime_ns
+            else:
+                self.assertEqual(stamp, first.lstat().st_ctime_ns)
+
+    def test_explicit_nested_worker_is_rejected(self):
+        self.helper()
+        nested = self.tree / ".claude/worktrees/worker"
+        self.helper(cwd=self.tree, path=nested, branch="worker", fails=True)
+        self.assertFalse(nested.exists())
+        self.assertFalse(git(self.main, "branch", "--list", "worker"))
 
     def test_locked_detached_and_attached_worktrees_are_not_reused(self):
         git(self.main, "worktree", "add", "-q", "--detach", self.tree, "base")

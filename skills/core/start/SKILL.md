@@ -58,7 +58,7 @@ verified stage. Resolve status-only requests before preparing a checkout.
 - For interrupted edits, show the affected files and ticket. If they belong to this task
   and the prior session has ended, ask before continuing in place unless the user
   already requested resuming those edits. Preserve the edits and include them in any handoff.
-  Verify setup, root, branch, resources and permissions in place. The helper requires a clean tree.
+  Verify setup, root, branch, resources and permissions in place. Use read-only worktree checks.
   Stop if setup is incomplete or ownership is unclear.
 - If the task branch is open in main and edits are needed, offer a separate worktree or
   continuation in main. Honor an explicit choice. Only release the branch by switching
@@ -91,6 +91,8 @@ Leave worker creation and merging to the one-run coordinator.
 
 ## Prepare for edits
 
+Before taking isolated work, verify the worktree skill and its helper are installed.
+If missing, stop and recommend updating via setup-ai-sdlc.
 After project gates pass, recheck agreed backlog items on branch creation or adoption
 in any checkout. Claim them with one minimal plan or verify existing claims. Stop on conflicts.
 
@@ -99,49 +101,19 @@ in any checkout. Claim them with one minimal plan or verify existing claims. Sto
    for conflicts. Fetch the intended remote branch and use its fetched commit as base.
    In a local-only repository use the verified tip of an unambiguous local target.
    Ask if unclear. Stop on fetch failure. Never inherit an unrelated current branch.
-2. Unless the user explicitly chose this checkout, isolate even trivial edits and probes.
-   Follow project naming and path rules. Otherwise use `<type>/<slug>` and the ignored
-   `.claude/worktrees/<slug>/` across CLIs. Reuse the task slug where possible. Keep an existing
-   scratch slug stable even if project naming differs. Inspect `git worktree list --porcelain`, branch
-   history and ownership. Reuse a clean unclaimed pre-created checkout (even detached) only
-   at the expected location and tip. Stop on unexpected commits, edits or occupancy.
-   Never reset, stash or switch the original checkout automatically.
-3. For new or unprepared linked worktrees only, prepare resources as follows.
-   If records are needed ensure the main checkout's ignored `.scratch/` exists before linking.
-   Use the project's required creation tool if specified. Otherwise create with the bundled
-   helper from the original checkout, using the verified base, branch and absolute path:
-
-   ```sh
-   python3 "<absolute-installed-start-directory>/scripts/worktree.py" --base "<commit>" --branch "<branch>" --path "<absolute-worktree>"
-   ```
-
-   For broad include patterns, unusual links or unfamiliar setup, run the helper with
-   `--dry-run` before applying resource changes. Review the selected paths for sensitive
-   files and conflicts. A preview with `--checkout-only` skips resource discovery.
-
-   If project setup needs an unconfigured checkout first, add `--checkout-only` for the creation step.
-   Run required project setup in the target. After external creation or setup, run the helper
-   normally to fill missing resources. Verify with `--check` before switching.
-4. If outside the chosen checkout, switch the session natively when possible.
-   In Claude Code pass the existing worktree's absolute `path` to EnterWorktree. Expect
-   approval outside `.claude/worktrees/`. If declined, stop. If unavailable, offer a manual
-   switch to the same tree. A shell directory change does not switch sessions.
-   If the user must switch, stop and offer `/cd <absolute-worktree>` in an idle CLI that
-   supports it. If switching fails or skills disappear, offer a fresh launch before reinstalling:
-   `codex -C '<absolute-worktree>'` or `cd '<absolute-worktree>' && claude`. Keep permissions
-   intact. Include a continuation with task, route, evidence, constraints, expected root
-   and branch, checks, remaining steps and any pending binding (issue key and project procedure).
-   No routine HANDOFF.md is needed.
-   Only an explicit user choice permits working via absolute paths from the original session.
-5. Before edits after creation, a switch or restart, verify the real session location, Git root and
-   branch, write permissions, applicable instructions and required skills. Stop on mismatch.
-   Use only needed dependencies. No implicit secret copies, costly jobs or shared services.
-   Verify access to assigned inputs and resolve relative instruction imports from their actual
-   locations in the target, including nested references outside the helper's supported paths.
-   Report missing or inaccessible imports and stop before edits until resolved.
-   For explicitly authorized per-command work, verify the same details in the assigned
-   directory. Reuse verified setup and checks while the environment is unchanged.
-6. Bind the confirmed issue only if required, in that verified worktree before implementation.
+2. Unless the user chose this checkout, use the worktree skill to prepare and enter the
+   task checkout. Pass the verified base, branch and path using
+   project rules or `<type>/<slug>` and `.claude/worktrees/<slug>/`. Keep the scratch slug
+   stable. If records are needed, ensure main's ignored `.scratch/` exists before linking.
+   Reuse existing work and preserve interrupted edits. For a manual switch pause and resume
+   here after verification. Include route, evidence, constraints and pending binding in any
+   fresh-session continuation. Never repeat start, claims or creation just to switch.
+3. Before edits or handoff verify physical root, expected branch, required instructions,
+   imports, skills, inputs and permissions in the chosen checkout. Stop on mismatch.
+   Keep the shell rooted there. Use absolute paths or subshells for shared records.
+   Work by per-command directory only on explicit request. Avoid implicit secret copies,
+   costly jobs and shared services.
+4. Bind the confirmed issue only if required, in that verified worktree before implementation.
    Check for an existing binding first. Reuse a match and stop on a conflict. If verification
    or binding fails, report what remains blocked.
 

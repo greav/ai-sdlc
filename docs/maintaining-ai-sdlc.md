@@ -31,8 +31,8 @@ Each skill is a directory:
 Skills come in two kinds, one folder each, split the way mattpocock/skills splits them:
 
 - **Core skills** (`skills/core/`) implement the workflow. Install `setup-ai-sdlc` globally
-  and `start`, `what-next`, `ship` and `cleanup` per project. Keep `start` manual in both
-  CLIs. Its [worktree helper](../skills/core/start/scripts/README.md) ships inside the skill.
+  and `start`, `worktree`, `what-next`, `ship` and `cleanup` per project. Keep `start` manual in both
+  CLIs. Install `worktree` with its [helper](../skills/core/worktree/scripts/README.md) before updating `start`.
   Edit the [routing template](../skills/core/setup-ai-sdlc/templates/routing.md) for shared
   stage choices and the [build prompts](../skills/core/setup-ai-sdlc/templates/build-prompts.md)
   for implementation handoffs. Both skills read the installed project copies.

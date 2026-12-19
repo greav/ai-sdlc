@@ -81,7 +81,7 @@ skills and instructions from disk without adding them to version control.
   git: the branch and backlog rules, the guidance-skill lines, and the `## Agent skills` block, which the
   setup moves out of the shared file after `/setup-matt-pocock-skills` writes it there. There is no
   `AGENTS.local.md`: with only `AGENTS.md`, `CLAUDE.local.md` starts with the line `@AGENTS.md`.
-- **Prepare each checkout.** The [helper](../skills/core/start/scripts/README.md) honors
+- **Prepare each checkout.** Use `/worktree setup` for an existing linked checkout and `/worktree check` to verify it. The [helper](../skills/core/worktree/scripts/README.md) honors
   configured links and shares scratch, individual personal skills, glossary and standards.
   It links fully personal `docs/adr/` and `docs/agents/` directories so new files survive cleanup.
   In mixed directories it links personal files individually and keeps the branch’s tracked files.
