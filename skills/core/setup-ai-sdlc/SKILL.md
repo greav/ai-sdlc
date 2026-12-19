@@ -1,14 +1,17 @@
 ---
 name: setup-ai-sdlc
-description: On explicit request, install or update the project's ai-sdlc workflow, pinned Matt Pocock skills, local tracker and project guidance. Accept personal or shared mode and an optional source path.
+description: On explicit request, check installation health with status, or install and update the project workflow in personal or shared mode. Accept an optional source path.
 disable-model-invocation: true
 ---
 
 # Set up one project
 
 Run only on explicit request. Use the active CLI's syntax (`/name` or `$name`).
-Inspect, preview, confirm, apply and verify in one session. Never commit, change global
-settings or skills, or invoke upstream setup.
+If the first argument is `status`, read [status.md](references/status.md) before any
+checks. Use `git --no-optional-locks` throughout. Report even with an absent source or
+stale installer, then stop. Ignore installation actions and stop conditions below.
+For installation, inspect, preview, confirm, apply and verify in one session.
+Never commit, change global settings or skills, or invoke upstream setup.
 
 ## 1. Resolve scope before writes
 
@@ -26,10 +29,11 @@ settings or skills, or invoke upstream setup.
   Inspect `npx -y skills@latest list -g --json` and relevant `skills-lock.json` entries.
   Ignore unrelated entries. Resolve conflicting project sources before relying on them.
   Show source changes. Resolve relative lock sources from their project root. For a
-  missing source stop and give its path. Never silently fall back. For GitHub inspect
-  a temporary shallow clone outside the project and install the inspected revision.
+  missing source report its path without fallback. Stop installation only. In status
+  continue local checks. For GitHub installs inspect a temporary shallow clone outside
+  the project and install the inspected revision.
 - Compare this entire running skill with `skills/core/setup-ai-sdlc/` in the chosen
-  source, including references and templates. On mismatch stop before project writes.
+  source, including references and templates. On mismatch block installation only.
   Give the user the matching global reinstall command and ask them to retry setup.
 
 ## 2. Inspect skills and project requirements

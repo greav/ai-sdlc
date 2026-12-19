@@ -112,6 +112,14 @@ What this costs:
   for manual configuration if necessary. Setup can offer to move a verified new,
   unstaged Agent skills block with your approval.
 
+## Check the current installation
+
+Run `/setup-ai-sdlc status` in Claude Code or `$setup-ai-sdlc status` in Codex CLI.
+It checks the source, installed skills, CLI registrations, guides and worktree settings
+for the current checkout without changing files. It reports what it cannot verify
+locally, including versions without a trusted local copy. Run setup separately to
+apply changes.
+
 ## Updating the skills later
 
 Run `/setup-ai-sdlc` in the project. It prefers an explicit source, then the local
