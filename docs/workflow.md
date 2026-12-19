@@ -172,6 +172,8 @@ Make <change> and update @.scratch/<slug>/PLAN.md.
 **Stage 5 — Finish.**
 
 1. Run `/ship` on the feature branch to check the change, push and create or update the PR.
+   New PRs default to Draft unless you or the project specify otherwise. After an interruption,
+   repeat `/ship` to finish the remaining steps.
 2. Merge the PR yourself according to project policy.
 3. Run `/cleanup` on the feature branch or `/cleanup <slug>` from the default branch.
    Check the preview, including any remote branch deletion. After confirmation, a manual
@@ -431,7 +433,7 @@ An issue alone creates no backlog item. If lookup fails, gated work waits for ve
 1. Review the committed changes against the actual target in a fresh session when required.
    An earlier review may have missed uncommitted changes.
 2. Run `/ship` from the feature worktree to check and push the change and create or update its PR.
-   Merge it yourself according to project rules.
+   New PRs default to Draft. Merge it yourself according to project rules.
 3. Run `/cleanup` in the feature worktree or `/cleanup B287` from the main checkout.
    Leave the worktree before removal. Check the preview and confirm the intended actions.
    Removing a separate worktree leaves the main checkout on its current branch without a pull.
