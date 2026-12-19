@@ -6,7 +6,7 @@ a separate Git worktree. Both workflows use the same [project skills](docs/skill
 [Set up a project](#setting-up-a-project) · [Workflow details](docs/workflow.md) · [Reference](#reference)
 
 Examples use Claude Code syntax. In Codex CLI use `$start`, `$implement`, and so on.
-Ask “what next?” for a read-only recommendation at any stage.
+Use `/task-status` for progress, blockers and PR readiness. Ask “what next?” for the next step and prompt.
 
 ## Call skills directly
 

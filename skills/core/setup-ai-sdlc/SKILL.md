@@ -43,7 +43,7 @@ code-review diagnosing-bugs improve-codebase-architecture retro handoff wait-wha
 domain-modeling tdd codebase-design research prototype pr writing-for-agents
 ```
 
-**ai-sdlc** — install `start`, `worktree`, `what-next`, `ship`, `cleanup` from `skills/core/`.
+**ai-sdlc** — install `start`, `worktree`, `what-next`, `task-status`, `ship`, `cleanup` from `skills/core/`.
 Keep setup global. For ports and adapters projects add `skills/guidance/sql-persistence`
 for database access and `http-integration` for external APIs. Infer from code, dependency
 files and project conventions. On first install ask about unresolved choices that affect
@@ -140,15 +140,16 @@ npx -y skills@latest add "<source-or-source#revision>" -y -a claude-code -a code
   routing.md to short prompts. Verify references open and project rules survived.
 - Install dependent skills only with compatible prerequisites, including on first
   install. Start and what-next need matching routing and build instructions, ship needs
-  Review in routing, cleanup needs compatible tracker and worktree rules. If blocked,
+  Review in routing, cleanup needs compatible tracker and worktree rules.
+  Task-status needs the ship checklist and routing guide. If blocked,
   proceed only with independent changes. Never claim a partial upgrade is complete.
 
 ## 6. Verify and report
 
 Compare installed directories in both roots against the selected versions. Check
 `disable-model-invocation: true` and `agents/openai.yaml` with
-`policy.allow_implicit_invocation: false` for start, ship and cleanup. Verify worktree
-and what-next allow implicit use. Check real paths, imports, lock entries, unrelated
+`policy.allow_implicit_invocation: false` for start, ship and cleanup. Verify worktree,
+what-next and task-status allow implicit use. Check real paths, imports, lock entries, unrelated
 files and the installed guides. Reapply personal verification before any exit after writes.
 
 Report changes, skips, blocked capabilities and essential next actions briefly.

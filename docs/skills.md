@@ -46,10 +46,13 @@ The agent can select a skill from its description. A dash means there is no dire
 
 | Skills                                | When                                                                         |
 | ------------------------------------- | ---------------------------------------------------------------------------- |
-| `start`, `worktree`, `ship`, `cleanup`, `what-next`        | always                                                                       |
+| `start`, `worktree`, `ship`, `cleanup`, `what-next`, `task-status`        | always                                                                       |
 | `sql-persistence`, `http-integration` | only in a project built as ports and adapters, and only the ones its code needs |
 
-Invoke `start`, `ship` and `cleanup` explicitly. You or the agent can use `what-next` for
-advice and [worktree](../skills/core/worktree/SKILL.md) for checkout operations.
+Invoke `start`, `ship` and `cleanup` explicitly. Ask for [task-status](../skills/core/task-status/SKILL.md)
+to check the current feature’s progress, blockers, pending decisions and readiness for a PR.
+It reads the current conversation and project evidence without updating records or searching
+other sessions. Use `what-next` for the next prompt and [worktree](../skills/core/worktree/SKILL.md)
+for checkout operations.
 Start prepares the task checkout, the One run prompt prepares workers and cleanup uses
 worktree exit before removal.
