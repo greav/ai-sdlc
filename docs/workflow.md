@@ -65,8 +65,7 @@ Project rules override conflicting skill defaults.
 Create <type>/<slug> from <target-branch>. Do not reset or publish.
 ```
 
-The build guide starts independent review after the commit. Address the findings,
-then follow Stage 5 below.
+After the commit, follow Stage 3 for review and Stage 5 to finish.
 
 ### 3. The Full route
 
@@ -129,23 +128,21 @@ Preserve worker branches, local edits and evidence until reconciled. A ticket is
 when integrated on the feature branch and verified. Complete outstanding manual checks
 before shipping.
 
-**Stage 3 — Review.** With `docs/agents/build.md`, the current session starts independent
-Standards and Spec reviewers after the final commit. If the review is missing or incomplete,
-use the suggested prompt in a fresh session unless the project exempts the change.
+**Stage 3 — Review.** By default, `/start` and builds using `docs/agents/build.md`
+run one independent review after the standalone commit or the last integration.
+Trivial edits can skip it if project rules allow. A bare `/implement` may review
+before committing, so check that the review included the implementation.
+
+If required review is incomplete, use a fresh session. Include any agreed deviations.
 
 ```
 /code-review <target-branch> spec: @.scratch/<slug>/spec.md, already decided: the Notes in @.scratch/<slug>/PLAN.md
-<ask the agent to fix what the review found>
 ```
 
-- In Claude Code, use `/model opus` for review if available and not already selected.
-- Check `git status --short` for missing files before review. A bare `/implement` can
-  review before committing, so verify that the review covers the final committed diff.
-- The Notes in `PLAN.md` hold the deviations already decided during Build. Naming them keeps the review
-  from raising them again.
-- The review will list findings that are yours to decide. Ask the agent to fix only the rest.
-- Review any further changes. Consider `/retro` after fixing a recurring problem, a systemic
-  issue or a major defect missed during implementation.
+During implementation the agent fixes confirmed defects, mandatory violations and
+material test gaps within scope. It checks the corrections and reports remaining risks.
+Another round needs your decision unless project rules require it. Consider `/retro`
+for recurring problems or significant defects missed during implementation.
 
 `/retro` looks at one session and proposes changes around the code, not to it: a check, a rule for the
 reviewer, a pointer to a file. It changes nothing until you pick a proposal. Drop any proposal you cannot
@@ -162,11 +159,10 @@ Make <change> and update @.scratch/<slug>/PLAN.md.
 
 - Without a plan, use `Make <change> on the current feature branch.`
 - For a planned feature, add a new ticket for a change that needs its own tests and build it as in Stage 2.
-- If the change alters behaviour, review it in a new session. Give `/code-review` the commit before the
-  change, and it checks only what came after:
+- For a focused review of later changes, use the last reviewed ancestor as the base.
 
 ```
-/code-review <commit-before-the-change> spec: @.scratch/<slug>/spec.md
+/code-review <last-reviewed-commit> spec: @.scratch/<slug>/spec.md
 ```
 
 **Stage 5 — Finish.**
@@ -287,8 +283,7 @@ For a standalone bug with an unknown cause that you want fixed:
    Explain the root cause in the commit message.
    ```
 
-1. After the commit, run `/code-review <target-branch>` in fresh context and address the findings.
-   Skip review only when project rules exempt this fix.
+1. After the commit, follow Stage 3. For a manual fix without review, run `/code-review <target-branch>` if required.
 1. `/ship`, merge the PR, `/cleanup`. Without a `.scratch/` folder they skip the plan's steps.
 
 - **First it builds a command that shows the bug**: a test or a script that fails on it. It does not
@@ -431,8 +426,7 @@ An issue alone creates no backlog item. If lookup fails, gated work waits for ve
 
 ### Review, ship and clean up
 
-1. Check the automatic review of the final commit. If independent review is still
-   required, use the suggested `/code-review` prompt in a fresh session.
+1. Check the review outcome and verification of any corrections as in Stage 3.
 2. Run `/ship` from the feature worktree to check and push the change and create or update its PR.
    New PRs default to Draft. Merge it yourself according to project rules.
 3. Run `/cleanup` in the feature worktree or `/cleanup B287` from the main checkout.

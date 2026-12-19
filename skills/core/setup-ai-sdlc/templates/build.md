@@ -75,7 +75,7 @@ The coordinator alone maintains shared records and domain docs during parallel w
 
 Keep the current model. Implement only the assigned change. Check and commit
 on the intended branch. Defer the skill’s branch review until the standalone change
-or last ticket is committed, then run [Review](routing.md#review).
+or last ticket is committed, then apply [Review](routing.md#review).
 
 ## Coordinator
 
@@ -102,8 +102,8 @@ or last ticket is committed, then run [Review](routing.md#review).
    updating progress. Run the full required suite and agreed final verification. Reuse costly
    results only for unchanged inputs when permitted. Follow [Review](routing.md#review) for the
    final integration commit. Prefer Opus for complex conflicts when available.
-   Fix only clear defects and re-review changes. Report remaining decisions and manual checks.
-6. After successful completion and review, unless asked to retain, remove only temporary
+   Apply that policy to findings. Report remaining decisions and manual checks.
+6. After successful completion and any required review, unless asked to retain, remove only temporary
    workers you created this run. Verify exact merged tip, ownership, inactivity, clean state,
    no locks or operations, and no unique files including ignored artifacts. Inspect links
    without following them. Recheck refs. Use `git worktree remove` without force then

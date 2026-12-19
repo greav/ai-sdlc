@@ -23,7 +23,7 @@ After agreement update only affected artifacts. Never restart the whole plan by 
 | Specification written | Tickets here. |
 | Tickets approved, Map advanced or a change committed | Use project state below. See context rules before switching. |
 | Standalone bug fixed and reproduction verified but changes uncommitted | Commit here. Inside a ticket resume that ticket instead. |
-| Review found problems | Resolve here. Offer Retro after fixes for recurring or systemic issues or a major missed defect. |
+| Review found problems | Apply [After review](#after-review). Offer Retro after fixes for recurring or systemic issues or a major missed defect. |
 | Session went badly, searched too long or lacked information | Retro before clearing context. |
 | Test failure still unexplained after one or two attempts | Diagnosis here. |
 
@@ -46,7 +46,7 @@ Offer to address feedback. Act only on request. Stop if just waiting for review.
 | Only manual checks remain | User checks and reports back. |
 | Ready approved tickets | Next eligible ticket per tracker or One run below. Pending manual checks alone need not block others. |
 | Other unfinished tickets | Identify blockers or resume confirmed unfinished work. Never restart workers blindly. |
-| All tickets done or standalone work verified | Review unless covered or exempt. Offer Ship for unpublished changes or a missing PR. Otherwise report remaining steps and leave merge to the user. |
+| All tickets done or standalone work verified | Apply [Review](#review). Once satisfied, offer Ship for unpublished changes or a missing PR. Otherwise report remaining steps and leave merge to the user. |
 | Idle default branch with no explicit or contextual task | Recommend start for the first eligible backlog item per tracker. |
 
 ### Recovery and dispatch
@@ -63,12 +63,11 @@ requests to coordinate sequentially.
 
 ### Review
 
-After committing a standalone change or integrating the last ticket, the implementer
-or coordinator automatically runs `code-review` on the whole committed branch.
-Skip only for a project exemption or independent coverage of the same final diff.
-Status, advice and Ship never launch review. For requested follow-ups use Revision
-in a fresh session. Review later changes against the last reviewed ancestor only
-when the earlier work is covered.
+Project requirements take precedence. By default run **one automatic round** of
+`code-review` per task, after the standalone commit or final integration, never per
+ticket. Count a completed independent review of the whole committed implementation
+across sessions. Skip trivial low-risk changes (typos, formatting, obvious documentation)
+when permitted. If unsure, run the initial review. Status, advice and Ship never launch it.
 
 Verify the checkout, clean state, HEAD and comparison base. Use the verified remote
 target (including a stacked PR’s parent) over a stale local branch. Respect explicit
@@ -84,6 +83,26 @@ If reviewers cannot read Git, pass the complete verified diff inline when safe a
 Wait for both reports. Verify coverage and unchanged refs, then report the range
 and findings. If isolation, inputs or coverage are missing, mark review incomplete
 and give the Review prompt for a fresh session with the verified base and scope.
+
+#### After review
+
+During implementation, fix confirmed defects, mandatory standards violations and
+material test gaps within scope. Assess likelihood and impact of hypothetical risks.
+Leave cosmetic preferences alone. Keep review-only requests read-only. Ask before changing
+requirements, architecture or scope.
+
+Inspect the follow-up diff, verify fixes with relevant tests and required project
+checks, then commit within authorization. Assess remaining risk using existing
+unit, regression, integration, property-based test and eval results. If the approach
+fails or new material problems emerge, stop and recommend next steps.
+
+A reviewed implementation with verified corrections and no unresolved material
+findings satisfies Review. Do not automatically repeat it after fixes. For substantial
+behaviour or architecture changes, security or data integrity risks, systemic issues
+or significant gaps in verification, explain the risk and recommend a focused review.
+Let the user decide unless the project mandates it. Use the last reviewed ancestor
+for a focused review when earlier work is covered. For a new request use Revision in
+a fresh session and assess its scope separately.
 
 ## Readiness
 

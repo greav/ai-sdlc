@@ -53,17 +53,17 @@ report. Skip pre-push checks for record repair.
   Stop on missing or failed requirements unless explicitly waived where allowed. Report
   confirmed baseline failures accurately and proceed only if policy permits. Defer QA and
   CI due after publication.
-- Unless exempt, apply Review in `docs/agents/routing.md` to the final committed diff.
-  If evidence is unclear, ask whether this version was reviewed and accept confirmation
-  where allowed. For outstanding review stop and give the CLI’s fresh-session command
-  `/code-review <base>` (Codex `$code-review <base>`). Use the last reviewed ancestor SHA
-  as the sole base for a focused follow-up, otherwise the fetched target ref. Never launch it.
+- Apply Review in `docs/agents/routing.md` as a checklist only. Verify the reviewed
+  range, subsequent diff, checks and resolution of material findings. Accept verified
+  corrections without another review when the policy permits. Clarify missing evidence
+  with the user where allowed. Stop for unresolved blockers or a pending risk decision.
+  If required review is missing, stop and give the fresh-session Review prompt.
 
 ## Publish once
 
 1. Recheck checkout, clean state and verified source and target tips before writing.
    Stop on changes. Push only a new or fast-forward source branch with upstream tracking.
-   Skip identical tips. Verify the remote branch tip equals the reviewed commit.
+   Skip identical tips. Confirm the remote tip matches the HEAD checked above.
 2. Recheck host state, source, head and destination. Stop on unexpected changes.
    - If absent, create a Draft unless user or project specifies otherwise. Write the body
      using project conventions and `pr`. Include outcome, evidence and actual check results.
