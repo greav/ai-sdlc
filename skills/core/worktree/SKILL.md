@@ -81,7 +81,7 @@ checkout reuse successful checks while inputs are unchanged. For creation or mis
   requested, stop and offer the fresh launch below. Never broaden permissions or retry
   the same failed switch.
 - If switching fails, is unavailable or skills disappear, offer a fresh launch in the intended root:
-  `codex -C '<path>'`, `cd '<path>' && claude` or `cd '<path>' && pi` (Pi unverified).
+  `codex -C '<path>'` or `cd '<path>' && claude`.
   Give a self-contained continuation with task, branch, root, checks and next action.
   Preserve permissions. Never clear context automatically.
 

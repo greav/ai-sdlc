@@ -149,8 +149,8 @@ Check the original outcome when possible. Disclose gaps and never claim an unres
 
 ## Prompts
 
-Render commands as `/implement` in Claude Code, `$implement` in Codex CLI or
-`/skill:implement` in Pi. Substitute the skill, actual paths and arguments.
+Render commands as `/implement` in Claude Code or `$implement` in Codex CLI.
+Substitute the skill, actual paths and arguments.
 Check the selected skill's installed `SKILL.md` through links, CLI discovery and policy.
 A glob miss is inconclusive. After switching try a fresh launch before repair.
 If missing, recommend setup-ai-sdlc, offer permitted alternatives and wait for a choice.
