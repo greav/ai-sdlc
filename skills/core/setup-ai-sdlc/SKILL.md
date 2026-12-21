@@ -62,7 +62,7 @@ neither ownership nor intact contents. Defer foreign collisions, unverifiable ve
 broken links and divergent copies. Offer removal of an obsolete project setup copy only
 if proven owned, unmodified and independent of the running copy.
 
-Inspect project worktree instructions, bootstrap scripts (e.g. `link-local.sh`), copy rules
+Inspect project worktree instructions, bootstrap scripts, copy rules
 and configured links against `skills/core/worktree/scripts/README.md` in the selected
 source. Check whether both skill roots and personal inputs will survive preparation.
 Report gaps and distinguish project bootstrap alone from setup completed by the helper.
@@ -102,7 +102,7 @@ Render from this skill's `templates/` using actual project choices.
   shared files.
 - **Tracker.** In `docs/agents/issue-tracker.md` integrate `plan-format.md` and
   `backlog-format.md` as Feature plan and Backlog for local records. Preserve external
-  bindings, transitions and project fields such as `Jira: NBSART-<n>`, including inside
+  bindings, transitions and project fields such as `Jira: TEAM-<n>`, including inside
   examples. Keep heading-like lines inside fences and nested headings in their section.
   Never rewrite actual plans or backlog.
 - **Guides.** Compare `docs/agents/build.md` and `routing.md` to their matching templates.
