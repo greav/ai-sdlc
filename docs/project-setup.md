@@ -4,14 +4,34 @@
 
 Start with the [installation steps](../README.md#setting-up-a-project). See the [skill reference](skills.md) for the installed commands.
 
+Choose `shared` for versioned project files or `personal` for local additions. Without a
+mode, setup checks existing ownership and ignore rules and asks if unclear. It preserves
+the project's skill layout, including projects where Claude Code holds the directories
+and Codex uses relative links.
+
+For local Markdown, setup reads the pinned upstream templates and prepares the tracker,
+domain guidance and instruction pointers in one preview. Keep any external tracker rules.
+Use `/setup-matt-pocock-skills` separately only if the installer identifies a gap requiring
+manual configuration. Review its proposed writes before accepting.
+
+If the Claude Code built-in `ship-local` conflicts with `/ship`, setup can offer a
+project-only override in ignored `.claude/settings.local.json`. File checks alone cannot
+confirm which command a running CLI will use.
+
 ## Files created or updated by setup
 
 | What it sets up                | In a new project                          | In a project that already has instructions                          |
 | ------------------------------ | ----------------------------------------- | ------------------------------------------------------------------- |
-| agent instructions             | creates `CLAUDE.md` from a template       | adds only the branch and backlog rules and the guidance-skill lines |
+| agent instructions             | creates `CLAUDE.md` from a template       | adds missing branch, backlog, domain document and guidance rules |
 | `CODING_STANDARDS.md`          | creates it                                | creates it, pointing at the project's own rules                     |
-| `docs/agents/issue-tracker.md` | appends the `PLAN.md` and backlog formats | the same                                                            |
+| `docs/agents/issue-tracker.md` | seeds local Markdown with plan and backlog rules | merges local sections while keeping tracker integrations |
+| `docs/agents/domain.md` | adds domain documentation guidance | keeps equivalent project rules |
+| `docs/agents/routing.md` | installs stage choices and commands | offers a diff and preserves declined changes |
+| `docs/agents/build.md` | installs implementation rules | offers a diff and preserves declined changes |
 | `.gitignore`                   | adds `.scratch/`                          | the same; when the flow is personal, `.git/info/exclude` instead    |
+
+When upgrading from `build-prompts.md`, review local additions in the proposed `build.md`
+before adopting the new routing guide. Setup keeps the old file for existing references.
 
 Afterwards it tells you what is left for you: placeholders to fill in a new `CLAUDE.md`, or instructions
 that do not name the checks required before a change is done (`/ship` runs what they name).
@@ -33,7 +53,10 @@ CLAUDE.md or AGENTS.md           rules for writing code, plus the Agent skills b
 CODING_STANDARDS.md              pointers for the reviewer
 .gitignore                       contains .scratch/
 skills-lock.json                 written by the installer: which skills are installed, and from where
-.claude/skills/                  the skills from mattpocock/skills and from here, your guidance skills
+.agents/skills/                  project skills for Codex CLI
+.claude/skills/                  Claude Code skills, including links to the shared installation
+docs/agents/routing.md           project routes for start and what-next
+docs/agents/build.md             shared rules for implement and implement-spec
 docs/agents/issue-tracker.md     how tickets are tracked, with the PLAN.md and backlog formats at the end
 docs/agents/domain.md            how the skills use the glossary and ADRs
 ```
@@ -42,8 +65,8 @@ docs/agents/domain.md            how the skills use the glossary and ADRs
 
 | Lives as long as | Files                                                                          | Where                               |
 | ---------------- | ------------------------------------------------------------------------------ | ----------------------------------- |
-| the feature      | `spec.md`, `PLAN.md`, tickets                                                  | `.scratch/<slug>/`, ignored by git  |
-| until taken on   | backlog items, `BACKLOG.md`                                                    | `.scratch/backlog/`, ignored by git |
+| the feature      | `investigation.md`, `spec.md`, `PLAN.md`, tickets                                                  | `.scratch/<slug>/`, ignored by git  |
+| until resolved   | backlog items, `BACKLOG.md`                                                    | `.scratch/backlog/`, ignored by git |
 | the project      | `CLAUDE.md`, `CODING_STANDARDS.md`, `GLOSSARY.md`, `docs/adr/`, `docs/agents/` | the project's git                   |
 | this repository  | skills, practices                                                              | here                                |
 
@@ -60,42 +83,49 @@ Choose **personal** in `/setup-ai-sdlc` to keep the flow local to your clone. Th
 skills and instructions from disk without adding them to version control.
 
 - **Files are hidden through `.git/info/exclude`, not `.gitignore`.** It works the same way, but it is not
-  committed, so nobody else sees it. The skills, `skills-lock.json`, `.scratch/`, `docs/agents/`,
-  `CODING_STANDARDS.md`, `GLOSSARY.md` and `docs/adr/` go there. A file the team has already committed
-  stays shared. Claude Code asks your permission before writing there: it treats every file in `.git/`
-  as sensitive.
-- **The rules go into `CLAUDE.local.md`**, which Claude Code loads next to `CLAUDE.md` and keeps out of
-  git: the branch and backlog rules, the guidance-skill lines, and the `## Agent skills` block, which the
-  setup moves out of the shared file after `/setup-matt-pocock-skills` writes it there. There is no
-  `AGENTS.local.md`: with only `AGENTS.md`, `CLAUDE.local.md` starts with the line `@AGENTS.md`.
-- **`.worktreeinclude` copies the glossary, the ADRs, `docs/agents/` and `CODING_STANDARDS.md`** into the
-  working copy of each subagent `/implement-spec` starts. The rules and the skills reach a subagent
-  without it.
-- **`/ship` writes the glossary and ADRs but does not commit them.**
+  committed, so nobody else sees it. In mixed directories setup excludes individual personal
+  paths. A rule like `/.claude/skills/start` covers both a directory and a symlink.
+- Setup checks both skill locations before installation and skips conflicting names. It
+  preserves tracked team skills and the team lockfile. Before reporting success it checks
+  the installed links and compares Git changes with the state before setup.
+- Personal instructions live in `CLAUDE.local.md` or an ignored `CLAUDE.md`.
+  Team instructions remain unchanged. For direct builds in Codex, use the full prompt
+  from `/what-next` if the project does not load the build rules automatically.
+- **Prepare each checkout.** Use `/worktree setup` for an existing linked checkout and `/worktree check` to verify it. The [helper](../skills/core/worktree/scripts/README.md) honors
+  configured links and shares scratch, individual personal skills, glossary and standards.
+  It links fully personal `docs/adr/` and `docs/agents/` directories so new files survive cleanup.
+  In mixed directories it links personal files individually and keeps the branch’s tracked files.
+- Setup leaves `.worktreeinclude` unchanged. Existing copy rules still apply unless a configured
+  link takes precedence. Reconcile edited copies before cleanup. To use shared links in new
+  worktrees, remove unwanted copy rules for personal documents.
+- During parallel builds workers send glossary and ADR proposals to their coordinator. Across
+  features, re-read shared files and check ADR numbers before writing. These checks reduce
+  collisions but do not lock files.
 
 What this costs:
 
 - No history of the glossary, the ADRs or the rules. A fresh clone or another machine needs the setup
   again, and `git clean -x` removes all of it.
-- A change a subagent makes to the glossary or an ADR in its working copy is lost when its branch is
-  merged.
-- Re-running `/setup-matt-pocock-skills` writes the `## Agent skills` block into the shared file again.
-  Run `/setup-ai-sdlc` after it to move the block back.
+- Running upstream setup separately may write to team files. Use an isolated copy
+  for manual configuration if necessary. Setup can offer to move a verified new,
+  unstaged Agent skills block with your approval.
+
+## Check the current installation
+
+Run `/setup-ai-sdlc status` in Claude Code or `$setup-ai-sdlc status` in Codex CLI.
+It checks the source, installed skills, CLI registrations, guides and worktree settings
+for the current checkout without changing files. It reports what it cannot verify
+locally, including versions without a trusted local copy. Run setup separately to
+apply changes.
 
 ## Updating the skills later
 
-```
-npx skills update -g    # /setup-ai-sdlc itself, first
-/setup-ai-sdlc          # then in each project
-```
+Run `/setup-ai-sdlc` in the project. It prefers an explicit source, then the local
+source of the global installer, then the project lockfile, then `greav/ai-sdlc`.
+If the selected source is unavailable or the installer differs, resolve that first.
+To refresh only the global installer, repeat the [installation command](../README.md#once-per-machine)
+with the intended repository or absolute local path.
 
-- In a project, `/setup-ai-sdlc` compares the skills from this repository with the repository and
-  reinstalls the ones that changed. It also shows how each section it wrote earlier differs from the
-  current template, as a diff per section, and replaces only the ones you accept. It cannot tell your own
-  edit of a line from a change in the flow, so read each diff before you accept it.
-- If `/setup-ai-sdlc` itself is older than this repository, it says so and stops: update it first.
-- The skills from mattpocock/skills stay at their pinned commit; `update` does not move them.
-- `npx skills update -g` does not update a skill installed from a local folder: run its `add` command
-  again.
-- Run `/setup-ai-sdlc` again also after re-running `/setup-matt-pocock-skills` or when the project needs
-  another guidance skill.
+Review the proposed diffs. You can decline individual changes. Setup defers dependent
+upgrades if the retained guides or skills would be incompatible. Matt's skills stay
+at the pinned commit.

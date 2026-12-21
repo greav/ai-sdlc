@@ -3,6 +3,8 @@
 [Back to ai-sdlc](../README.md#reference)
 
 [setup-ai-sdlc](../skills/core/setup-ai-sdlc/SKILL.md) pins 21 skills from [mattpocock/skills](https://github.com/mattpocock/skills/tree/49dd158d1076134a641b33efb035946536778336).
+We checked the workflow on 2026-10-10 against version 1.3.1 plus the changes queued after that release.
+
 In Claude Code, you can run all 21 with `/name`. The agent can also invoke 10 of them.
 
 ## Manual only
@@ -44,5 +46,13 @@ The agent can select a skill from its description. A dash means there is no dire
 
 | Skills                                | When                                                                         |
 | ------------------------------------- | ---------------------------------------------------------------------------- |
-| `ship`, `cleanup`, `what-next`        | always                                                                       |
+| `start`, `worktree`, `ship`, `cleanup`, `what-next`, `task-status`        | always                                                                       |
 | `sql-persistence`, `http-integration` | only in a project built as ports and adapters, and only the ones its code needs |
+
+Invoke `start`, `ship` and `cleanup` explicitly. Ask for [task-status](../skills/core/task-status/SKILL.md)
+to check the current feature’s progress, blockers, pending decisions and readiness for a PR.
+It reads the current conversation and project evidence without updating records or searching
+other sessions. Use `what-next` for the next prompt and [worktree](../skills/core/worktree/SKILL.md)
+for checkout operations.
+Start prepares the task checkout, the One run prompt prepares workers and cleanup uses
+worktree exit before removal.

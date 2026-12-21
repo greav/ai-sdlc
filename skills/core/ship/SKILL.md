@@ -1,68 +1,89 @@
 ---
 name: ship
-description: >-
-  Finish a piece of work and put it up for merge: confirm the checks pass, and — when the work has a
-  `.scratch/<slug>/` folder — that every ticket in PLAN.md is done and that what should outlive it is in
-  GLOSSARY.md, docs/adr/ and the backlog; then push the branch and open a pull request. Run once, after the
-  review.
+description: On explicit request, verify one feature checkout, push its reviewed changes and create or update the pull request. Leave merging and cleanup to the user.
 disable-model-invocation: true
 ---
 
-# Ship a feature
+# Ship one reviewed change
 
-Everything up to the open PR; merging stays with the user, and removing the leftovers belongs to
-`/cleanup`.
+In Codex also read `CLAUDE.md` and `CLAUDE.local.md` when present.
+Explicit invocation authorizes routine checks, push and PR creation or update (including
+merge requests), subject to project rules and required approvals. Use the project's host
+integration. On every attempt reconcile Git, host and plan first. Resume only missing steps.
+On a blocker, report completed actions, the blocker and a concrete next step. Never fix code
+or tests, merge, remove worktrees or run cleanup.
 
-"PR" here means whatever the project's hosting service calls a request to merge a branch: a pull request
-on GitHub, a merge request on GitLab. Use the command-line tool for the service the remote points at.
+## Identify the change
 
-## Find the feature
+1. Verify the actual Git root, worktree, repository, push remote and attached feature branch.
+   Allow the main checkout. Stop on detached HEAD, the default branch, uncertain ownership
+   or the wrong checkout. Suggest `worktree enter <exact path>` for work elsewhere.
+   Never switch implicitly.
+   Use absolute paths or `git -C` for external resources. Require a clean index and tree
+   including untracked files. Never stash, discard or commit pending changes.
+2. Follow `docs/agents/issue-tracker.md` for plan lookup and maintenance. A standalone change
+   needs no plan. Stop on inaccessible expected scratch, ambiguous matches or multi-repository plans.
+3. Check any recorded PR and query the host by source repository and branch including drafts.
+   Verify head, state and destination repository. Resolve target from explicit intent, open PR,
+   plan row and Notes, project rules, then remote default. For stacks use the immediate unmerged
+   parent. Reassess after parent merge. Stop on conflicting targets, multiple matches, host
+   failure or a closed or merged PR. Never retarget or reopen. Suggest cleanup after verified merge.
+4. Fetch the actual target. Inspect the proposed PR diff and commits. If empty, report PR
+   state and stop. If the target advanced, reassess checks and review. Block on merge
+   conflicts or unmet freshness requirements. Stop if the remote source is ahead of HEAD,
+   diverged or unexpectedly missing. Never pull, rebase, reset or force-push.
 
-1. **The slug comes from the branch** `<type>/<slug>`. On the default branch, or on a name without a `/`,
-   stop and ask — never guess which work is meant.
-1. **See whether the work has a plan.** With `.scratch/<slug>/PLAN.md`, do every step below. With no
-   `.scratch/<slug>/` folder at all, the work was done without a plan: skip the steps marked *with a plan*.
-   A folder without a PLAN.md is neither: stop and ask.
+If the open PR, remote tip and description already match HEAD, go straight to Verify and
+report. Skip pre-push checks for record repair.
 
-## Check before anything leaves the machine
+## Before publication
 
-3. ***With a plan:* every ticket in PLAN.md is done.** If one is not, stop and name it. Do not finish it
-   here: unfinished work goes back to a build session.
-1. **The working tree is clean.** Uncommitted changes are either the user's or leftovers from a session;
-   either way they are not yours to commit or discard. Stop and show them.
-1. **The project's checks pass.** Run what the project's instructions name as required before a change is
-   done — `CLAUDE.md` or `AGENTS.md`, and any file they point to for it. The full test suite at least,
-   plus type checks and linters if they list them. If anything fails, stop and report it. Do not fix it
-   here.
+- Verify scope, acceptance and dependencies against actual changes and relevant records.
+  Require all tickets done, including legacy tables, and blockers resolved. Even for
+  publication-only criteria, stop and return the ticket to the implementer for resolution
+  under tracker rules before retrying. Never repair ticket status here. Return unresolved
+  investigations, unbuilt specs and missing required regression tests to implementation.
+- Consider only relevant findings. For new terms or lasting decisions check the glossary or
+  ADRs. Propose documentation belonging in this PR before final checks. Commit only approved
+  shared documentation separately if permitted, using `domain-modeling` formats and staging
+  individual files. Keep scratch, personal files and private data out of Git and PR text.
+- Show source, target and commits. Verify required pre-push checks and manual approvals
+  on the final diff, including documentation. Reuse verifiable results only for equivalent
+  code, inputs and environment when permitted. Run missing routine checks. For costly or external
+  runs without prior authorization, explain why and request approval with the command.
+  Stop on missing or failed requirements unless explicitly waived where allowed. Report
+  confirmed baseline failures accurately and proceed only if policy permits. Defer QA and
+  CI due after publication.
+- Apply Review in `docs/agents/routing.md` as a checklist only. Verify the reviewed
+  range, subsequent diff, checks and resolution of material findings. Accept verified
+  corrections without another review when the policy permits. Clarify missing evidence
+  with the user where allowed. Stop for unresolved blockers or a pending risk decision.
+  If required review is missing, stop and give the fresh-session Review prompt.
 
-## Keep what should outlive the feature
+## Publish once
 
-6. ***With a plan:* compare `spec.md` with `GLOSSARY.md` and `docs/adr/`.** Look for domain terms the spec
-   relies on that the glossary lacks, and for decisions that pass the ADR test: hard to reverse,
-   surprising without context, the result of a real trade-off. Most were captured while grilling, so
-   expect few. Propose them, then write only what the user accepts, in the `domain-modeling` skill's
-   formats. Commit the additions on their own, before pushing, so they are merged together with the
-   feature. If git ignores `GLOSSARY.md` and `docs/adr/`, the flow is personal in this project: write
-   them and commit nothing.
-1. ***With a plan:* move work left for later to the backlog.** Read the Notes in PLAN.md and the ticket
-   files for work kept out of this feature: an idea set aside, a bug found and not fixed, a check the user
-   dropped, a change deferred. Each one `.scratch/backlog/` does not already hold is a candidate: `/cleanup`
-   deletes `.scratch/<slug>/` after the merge, and with it whatever was not moved out. Propose them, then
-   write only what the user accepts, in the format of the `## Backlog` section of
-   `docs/agents/issue-tracker.md`. Nothing to commit: `.scratch/` is ignored by git.
-1. **The backlog index matches its files.** If `.scratch/backlog/` exists, name every item file without a
-   row in `BACKLOG.md` and every row without a file, and fix them with the user.
-1. **Ask whether anything is worth keeping beyond this project.** Name the candidate and stop there; it is
-   the user's to carry into their practices, not yours to write outside the repository.
+1. Recheck checkout, clean state and verified source and target tips before writing.
+   Stop on changes. Push only a new or fast-forward source branch with upstream tracking.
+   Skip identical tips. Confirm the remote tip matches the HEAD checked above.
+2. Recheck host state, source, head and destination. Stop on unexpected changes.
+   - If absent, create a Draft unless user or project specifies otherwise. Write the body
+     using project conventions and `pr`. Include outcome, evidence and actual check results.
+   - For an open PR, patch only stale details in the latest body. Keep its format, manual
+     edits, links and checklists. Skip unchanged content. Preserve title, state, discussions,
+     reviewers and metadata unless separately requested or required by policy. Always get
+     explicit approval before marking ready.
 
-## Open the pull request
+## Verify and report
 
-10. **Confirm the PR target before pushing.** Use the user's stated target, plan Notes and project
-    rules. For stacked changes, use the immediate parent branch. If unclear or conflicting, ask.
-    Show the source, target and commits since the target.
-1. **Push the branch with upstream tracking.** Never force-push.
-1. **Open the PR against that target and follow the project's merge policy.** Describe what a user
-   can now do in the title, using the project's domain language. Let the `pr` skill shape the body.
-1. **Nothing in the PR points into `.scratch/`.** It is ignored by git, so a link to it is broken for
-   everyone, and it is about to be deleted.
-1. **Stop at the open PR.** Report its URL. Do not merge it and do not touch `.scratch/`.
+Verify URL, state, source, head and target on the host. Re-read any plan and record
+the verified PR in the matching Implementation row or legacy location if missing.
+Preserve concurrent edits and claims. Follow tracker rules without duplicating hooks.
+Report sync failures separately. After uncertain writes check actual state before retrying.
+
+Report URL, state, branches, checks, review, CI and remaining actions briefly.
+Wait for CI only when required. Never claim merge readiness with outstanding checks.
+Leave the checkout for feedback.
+
+Offer optional follow-ups only after publication. Suggest where to preserve useful findings.
+Check related backlog entries and index for duplicates before proposing deferred work.
+Write only approved updates under project rules.
