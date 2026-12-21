@@ -1,6 +1,6 @@
 #!/bin/bash
 # Claude Code status line
-# Shows: model + effort/thinking | context usage | 5h session usage % + reset | 7d weekly usage % | cwd | git branch | session lines +added/-removed | session cost + duration/api duration | session name
+# Shows: model + effort/thinking | context usage | 5h session usage % + reset | 7d weekly usage % | cwd | git branch | session lines +added/-removed | session cost + duration/api duration | session name | session id
 
 input=$(cat)
 
@@ -30,7 +30,8 @@ fields=$(printf '%s' "$input" | jq -r '
     (.cost.total_cost_usd // "" | tostring),
     (.cost.total_duration_ms // "" | tostring),
     (.cost.total_api_duration_ms // "" | tostring),
-    (.session_name // "")
+    (.session_name // ""),
+    (.session_id // "")
   ] | .[]
 ' 2>/dev/null)
 
@@ -61,13 +62,40 @@ total_cost_usd="${vals[12]}"
 total_duration_ms="${vals[13]}"
 total_api_duration_ms="${vals[14]}"
 session_name="${vals[15]}"
+session_id="${vals[16]}"
 
 dir_name=$(basename "$cwd")
 
-# Git branch (skip optional locks so we never block on a concurrent git op)
+# Git branch and location (skip optional locks so we never block on a
+# concurrent git op). Location is the main clone's folder name, plus
+# ":<worktree>" inside a linked worktree: --git-common-dir points at the main
+# clone's .git even from a worktree, wherever the worktree lives. Outside git
+# it stays the cwd's folder name.
 branch=""
+sub_path=""
 if git -C "$cwd" --no-optional-locks rev-parse --is-inside-work-tree >/dev/null 2>&1; then
   branch=$(git -C "$cwd" --no-optional-locks branch --show-current 2>/dev/null)
+  git_info=$(git -C "$cwd" --no-optional-locks rev-parse --path-format=absolute --git-common-dir --show-toplevel 2>/dev/null)
+  # Path of the cwd inside the work tree ("src/pkg/", empty at the root).
+  prefix=$(git -C "$cwd" --no-optional-locks rev-parse --show-prefix 2>/dev/null)
+  common_dir=$(printf '%s\n' "$git_info" | sed -n 1p)
+  toplevel=$(printf '%s\n' "$git_info" | sed -n 2p)
+  if [ -n "$common_dir" ] && [ -n "$toplevel" ]; then
+    main_root=$(dirname "$common_dir")
+    dir_name=$(basename "$main_root")
+    if [ "$main_root" != "$toplevel" ]; then
+      dir_name="${dir_name}:$(basename "$toplevel")"
+    fi
+    # Subfolder shown after the name only off the root; deeper than two
+    # levels it keeps the last two: "/…/fixtures/pages".
+    prefix="${prefix%/}"
+    if [ -n "$prefix" ]; then
+      sub_path=$(printf '%s' "$prefix" | awk -F/ '{
+        if (NF > 2) { printf "/\xe2\x80\xa6/%s/%s", $(NF-1), $NF }
+        else { printf "/%s", $0 }
+      }')
+    fi
+  fi
 fi
 
 format_tokens() {
@@ -163,6 +191,9 @@ fi
 printf "\n"
 
 printf "${BLUE}%s${RESET}" "$dir_name"
+if [ -n "$sub_path" ]; then
+  printf "${DIM}%s${RESET}" "$sub_path"
+fi
 
 if [ -n "$branch" ]; then
   printf " ${DIM}|${RESET} ${GREEN}%s${RESET}" "$branch"
@@ -185,11 +216,20 @@ if [ -n "$cost_str" ] || [ -n "$duration_str" ]; then
   printf "${RESET}"
 fi
 
-# Session name (custom via --name/--rename, or an AI-generated title); omitted
-# when absent, e.g. a session started without one.
-if [ -n "$session_name" ]; then
+# Last line: session name (custom via --name/--rename, or an AI-generated
+# title) and session id (e.g. for `claude --resume <id>`); each is omitted
+# when absent, the line too when both are.
+if [ -n "$session_name" ] || [ -n "$session_id" ]; then
   printf "\n"
-  printf "${WHITE}%s${RESET}" "$session_name"
+  if [ -n "$session_name" ]; then
+    printf "${WHITE}%s${RESET}" "$session_name"
+  fi
+  if [ -n "$session_name" ] && [ -n "$session_id" ]; then
+    printf " ${DIM}|${RESET} "
+  fi
+  if [ -n "$session_id" ]; then
+    printf "${DIM}%s${RESET}" "$session_id"
+  fi
 fi
 
 printf "\n"

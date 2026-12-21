@@ -6,7 +6,8 @@ Run the commands below from the repository root.
 
 The [tools](../tools/) directory contains optional utilities for your local setup.
 
-- [Status lines](../tools/statusline/) for Claude Code and Codex CLI show context usage, limits and Git status.
+- [Status lines](../tools/statusline/) for Claude Code and Codex CLI show context usage, limits, Git status
+  (the repository, the worktree and the folder inside it) and the session name and id.
 - [Claude Code profiles](../tools/setup-claude-profiles.sh) let you use separate logins while sharing history,
   skills and plugins. Run `./tools/setup-claude-profiles.sh --help` from the repository root for options.
 
