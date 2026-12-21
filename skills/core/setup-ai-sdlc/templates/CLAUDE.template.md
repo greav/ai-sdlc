@@ -2,6 +2,12 @@
 
 <One or two sentences: what this is and who uses it.>
 
+## Implementation
+
+For `implement` and `implement-spec`, including direct calls, read and follow
+`docs/agents/build.md` in full before switching branches, editing or delegating.
+Stop if unavailable. Project rules override conflicting skill defaults.
+
 ## Structure
 
 \<Project-specific: the layers or modules, what may depend on what, how things are named.>

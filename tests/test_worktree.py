@@ -435,6 +435,44 @@ class CheckoutTest(unittest.TestCase):
         self.assertTrue((self.tree / ".claude/rules/local.md").samefile(root / "local.md"))
         self.assertFalse((self.tree / ".claude/rules/team.md").exists())
 
+    def test_personal_skill_promoted_to_team_cannot_leak_into_older_branch(self):
+        rel = Path(".claude/skills/example")
+        source = self.main / rel
+        source.mkdir(parents=True)
+        (source / "SKILL.md").write_text("personal")
+        with (self.main / ".git/info/exclude").open("a") as f:
+            f.write(f"\n/{rel}\n")
+        self.helper()
+        self.helper("--check")
+        (source / "SKILL.md").write_text("only in main")
+        git(self.main, "add", "-f", str(rel))
+        git(self.main, "commit", "-qm", "promote skill")
+        for flags in (("--check",), ("--dry-run",), ()):
+            self.assertIn(str(rel), self.helper(*flags, fails=True, diagnostics=True))
+            self.assertTrue((self.tree / rel).samefile(source))
+        (self.tree / rel).unlink()
+        self.helper("--check")
+        self.helper()
+        self.assertFalse(os.path.lexists(self.tree / rel))
+
+    def test_include_preserves_owner_execute_without_granting_other_access(self):
+        with (self.main / ".git/info/exclude").open("a") as f:
+            f.write("\n/local/\n")
+        (self.main / ".worktreeinclude").write_text("local/\n")
+        folder = self.main / "local"
+        folder.mkdir()
+        for name, mode in (("dev.sh", 0o755), ("data", 0o644)):
+            (folder / name).write_text("input")
+            (folder / name).chmod(mode)
+        self.helper()
+        self.helper("--check")
+        script = self.tree / "local/dev.sh"
+        self.assertEqual(script.stat().st_mode & 0o777, 0o700)
+        self.assertEqual((self.tree / "local/data").stat().st_mode & 0o777, 0o600)
+        script.chmod(0o600)
+        self.helper()
+        self.assertEqual(script.stat().st_mode & 0o777, 0o600)
+
     def test_ignored_alias_follows_target_team_skill_and_skips_removed_skill(self):
         for name in ("team", "removed"):
             skill = self.main / ".agents/skills" / name

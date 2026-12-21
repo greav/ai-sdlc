@@ -28,7 +28,11 @@ Put personal rules and pointers directly in ignored `CLAUDE.local.md`. With only
 `AGENTS.md`, include `@AGENTS.md` once at the top. With no instructions, use a private
 ignored `CLAUDE.md` from the template. Do not shadow team instructions or create
 `AGENTS.override.md`. Preserve existing imports. Our workflow skills read local rules in
-Codex too. Direct upstream invocations may need an explicit pointer from the user.
+Codex too. For direct upstream calls, use an existing personal Codex instruction
+file or, if no team or inherited rules would be shadowed, offer an ignored root
+`AGENTS.md` containing just the Implementation rule. Check exclusions and include
+it in the preview. Never change team files for this. If a CLI cannot load the rule
+automatically, report the gap and recommend the full build prompt from `what-next`.
 
 If a manual upstream run added an Agent skills block to a shared file, offer a targeted
 transfer only with proof of that origin, an unstaged addition absent from both HEAD and

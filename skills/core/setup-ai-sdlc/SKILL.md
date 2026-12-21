@@ -87,7 +87,10 @@ Render from this skill's `templates/` using actual project choices.
 - **Agent instructions.** In shared mode extend the existing rule owner, following
   import-only files. For a new project use `CLAUDE.template.md`. Keep an existing Agent
   skills block even if it is the file's only section. Preserve project branch and backlog
-  conventions. Fill gaps in Branches, Backlog, Domain document edits and Guidance skills.
+  conventions. Fill gaps in Implementation, Branches, Backlog, Domain document edits
+  and Guidance skills. On installs and upgrades ensure both CLIs load the Implementation
+  rule from `CLAUDE.template.md` at startup. Reuse imports. In shared mode add the
+  rule to `AGENTS.md` for Codex if needed. Respect personal ownership rules.
   Include only installed guidance. Never invent architecture or duplicate routing rules.
 - **Python.** Detect Python from sources, project files or instructions. Add tooling from
   `python.md` only without an existing tool. For new Python ports and adapters projects
@@ -154,7 +157,9 @@ Compare installed directories in both roots against the selected versions. Check
 `disable-model-invocation: true` and `agents/openai.yaml` with
 `policy.allow_implicit_invocation: false` for start, ship and cleanup. Verify worktree,
 what-next and task-status allow implicit use. Check real paths, imports, lock entries, unrelated
-files and the installed guides. Reapply personal verification before any exit after writes.
+files and the installed guides. Check each CLI’s instruction path to the Implementation
+rule and readable `docs/agents/build.md`. Report missing coverage for direct calls.
+Reapply personal verification before any exit after writes.
 
 Report changes, skips, blocked capabilities and essential next actions briefly.
 Group by outcome. For unchanged projects give just status and outstanding blockers.

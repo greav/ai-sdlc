@@ -130,8 +130,9 @@ before shipping.
 
 **Stage 3 — Review.** By default, `/start` and builds using `docs/agents/build.md`
 run one independent review after the standalone commit or the last integration.
-Trivial edits can skip it if project rules allow. A bare `/implement` may review
-before committing, so check that the review included the implementation.
+Trivial edits can skip it if project rules allow. For direct calls, check that setup installed the
+Implementation rule for your CLI. Otherwise use the full prompt above. Without
+the guide, `/implement` can review before committing and miss the implementation.
 
 If required review is incomplete, use a fresh session. Include any agreed deviations.
 

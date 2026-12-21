@@ -26,12 +26,14 @@ source ignore rules before creation and reports links overriding copies. Omit
 Prepare the shared main `.scratch` directory when needed. Keep personal resources ignored in main.
 The helper can add exact local Git exclusions for links when directory-only rules miss them.
 An ignored alias to a tracked skill points to the target checkout's version. If that branch
-removed the skill, the alias stays absent. The helper refuses conflicting existing links.
+removed the skill, the alias stays absent. If a personal skill becomes tracked in main,
+the helper rejects stale links in older checkouts and leaves them for inspection.
 It links personal skills individually, shares scratch and reads Claude's project and local
 `worktree.symlinkDirectories`. The helper accepts repository-relative files and directories,
 reports absent optional paths and rejects broken links. Keep mixed roots out of that setting.
 Configured links take precedence over `.worktreeinclude`, which copies selected ignored regular
-files independently and preserves existing copies. Other personal documents are linked.
+files independently and preserves existing copies. New copies are private and retain
+the source owner's execute bit. Other personal documents are linked.
 Ignored `docs/agents/` and `docs/adr/` are linked as directories when neither branch tracks
 their contents and no copy is selected. Mixed directories, existing real directories in the
 destination and source directories containing symlinks use individual links by default.

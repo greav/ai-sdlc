@@ -89,8 +89,14 @@ def resources(main, target_files, destination, *, dry_run):
     target_owned = target_files | {parent for item in target_files for parent in item.parents}
     occupied = target_owned | tracked | {parent for item in tracked for parent in item.parents}
     links = configured_links(main)
-    for root in (".agents", ".claude", ".pi", ".codex"):
-        folder = main / root / "skills"
+    skill_roots = {Path(root, "skills") for root in (".agents", ".claude", ".pi", ".codex")}
+    # A formerly personal link can outlive promotion to a tracked skill in main.
+    # Such links disappear from the setup plan, so validate them before filtering.
+    for rel in occupied - target_owned:
+        if rel.parent in skill_roots and (destination / rel).is_symlink():
+            raise ValueError(f"Stale link to main-only team skill: {destination / rel}")
+    for root in sorted(skill_roots):
+        folder = main / root
         if folder.is_dir():
             for item in folder.iterdir():
                 rel = item.relative_to(main)
@@ -263,6 +269,8 @@ def prepare(main, path, metadata, args, preview=None):
             with tempfile.NamedTemporaryFile(dir=dest.parent) as output:
                 with (main / rel).open("rb") as source:
                     shutil.copyfileobj(source, output)
+                    if os.fstat(source.fileno()).st_mode & stat.S_IXUSR:
+                        os.fchmod(output.fileno(), 0o700)
                 output.flush()
                 os.link(output.name, dest)
 

@@ -19,6 +19,7 @@ Never use a remote alias or checkout folder name alone. Use `—` for missing ce
 # <Feature title>
 
 Follow the plan maintenance rules in `docs/agents/issue-tracker.md`.
+Before implementation read and follow `docs/agents/build.md` in full. Stop if unavailable.
 
 Backlog: B287
 External issue: TEAM-123

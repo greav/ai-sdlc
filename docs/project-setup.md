@@ -91,8 +91,9 @@ skills and instructions from disk without adding them to version control.
 - Personal rules and tracker pointers go directly into `CLAUDE.local.md` beside team
   instructions. With only `AGENTS.md`, it imports that file. A project with no existing
   instructions gets an ignored `CLAUDE.md`. In Codex the ai-sdlc workflow skills
-  explicitly read local rules. For a direct upstream command include the relevant
-  instruction file in the prompt if the session has not loaded it.
+  explicitly read local rules. For direct builds, setup can offer a private
+  `AGENTS.md` with the build rule where safe. If team instructions prevent this,
+  use the full prompt from `what-next` so the executor loads `docs/agents/build.md`.
 - **Prepare each checkout.** Use `/worktree setup` for an existing linked checkout and `/worktree check` to verify it. The [helper](../skills/core/worktree/scripts/README.md) honors
   configured links and shares scratch, individual personal skills, glossary and standards.
   It links fully personal `docs/adr/` and `docs/agents/` directories so new files survive cleanup.

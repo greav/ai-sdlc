@@ -173,7 +173,7 @@ Specification, Tickets, Implementation, One run, Ship and Cleanup. Never auto-pu
 | Handoff | `/handoff The next session will chart a wayfinder map.` |
 | Map | `/wayfinder @<handoff or map path>` |
 | Specification | `/to-spec <agreed design or @map-file>` |
-| Tickets | `/to-tickets @<spec> Follow docs/agents/issue-tracker.md. Propose models and test boundaries with the split. After approval, write local tickets only and update <plan path>. Preserve existing progress and decisions.` |
+| Tickets | `/to-tickets @<spec> Follow docs/agents/issue-tracker.md. Propose models and test boundaries with the split. After approval, write local tickets only and update <plan path>. Preserve existing progress and decisions. For the next build use the full prompt from docs/agents/routing.md.` |
 | Commit | `Run required checks. If they pass, commit only this fix and explain the root cause in the message.` |
 | Review | `/code-review <verified-base> <if applicable: spec @spec, decisions in @plan Notes>` |
 | Resolve | `Fix findings that need no decision from me. List the rest.` |
