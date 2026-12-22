@@ -123,6 +123,10 @@ Project rules override conflicting skill defaults.
 Reuse <branch> for integration. Target <target>. Do not reset, push or open a PR.
 ```
 
+When implementation finishes or hits a blocker, the agent summarizes what changed,
+whether the whole task is ready to ship and what to do next. Use `/task-status`
+for a fresh read-only assessment later.
+
 For an interrupted build, use `/what-next` to inspect progress or `/start <slug>` to resume.
 Preserve worker branches, local edits and evidence until reconciled. A ticket is done
 when integrated on the feature branch and verified. Complete outstanding manual checks

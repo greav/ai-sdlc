@@ -34,15 +34,10 @@ Flag discrepancies and distinguish agreed decisions from proposals.
 
 Lead with task, stage, recorded progress if available and **ready for ship**.
 
-- **No** if any blocker is known, even with other evidence missing. Examples include
-  an unfinished ticket, a missing required push remote or a required review known to be pending.
-- **Unknown** only if no blocker is known but required evidence is missing. Say what
-  would resolve the uncertainty. Missing proof alone does not establish a skipped check.
-- **Yes** when all applicable prerequisites are met.
-
-For an existing PR report its verified state, pending feedback,
-checks and any unpublished changes instead. Distinguish readiness to publish from
-readiness to merge.
+Use only **Ship readiness** from `docs/agents/routing.md` for the verdict.
+If unavailable, report No for known blockers, Unknown for missing evidence and Yes
+only for verified readiness. For an existing PR report its state and outstanding work.
+Missing proof alone does not establish a skipped check.
 
 Summarize completed work, remaining blockers and gaps, and any stale records. For each
 material user decision ask a concrete question, state whether it blocks publication,

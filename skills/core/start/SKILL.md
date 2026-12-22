@@ -158,5 +158,6 @@ For Direct changes and authorized standalone fixes completed by Diagnosis, run r
 checks, inspect the diff and commit only this change once checks pass and project gates allow.
 Explain the root cause in fix commits. Respect explicit limits. Inside a ticket, return to
 its workflow without a separate automatic commit.
-Report the checkout, branch, commit and checks. Run the routing guide’s Review automatically
-after committing. Never publish, integrate feature work or clean up.
+Run the routing guide’s Review automatically after committing. On completion or a blocker,
+use its Implementation summary and Ship readiness rules. Include checkout, branch,
+commit and checks briefly. Never publish, integrate feature work or clean up.

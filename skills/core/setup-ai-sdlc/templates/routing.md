@@ -107,6 +107,33 @@ Let the user decide unless the project mandates it. Use the last reviewed ancest
 for a focused review when earlier work is covered. For a new request use Revision in
 a fresh session and assess its scope separately.
 
+## Implementation summary
+
+When implementation ends or pauses on a blocker, the coordinator or single implementer
+reports once for the whole task, including review fixes. Fold automatic review findings
+into this summary, keeping Standards and Spec distinct. Skip per-ticket reports during
+a coordinated build. First update any existing plan with progress, decisions,
+checks and review coverage by commit. Never create a plan just to report.
+
+- Start with what changed for the user and [Ship readiness](#ship-readiness). Use existing
+  evidence. Never invoke status, rerun checks or repeat review just for this summary.
+- Separate fixes, new regressions, baseline issues and verification gaps. State the impact.
+  For visual work show 1–3 existing before/after examples including regressions when present.
+  Explain what to look for, compare approved references when relevant and link the full report.
+- For each decision ask a specific question, explain whether it blocks publication and
+  recommend an option with a reason. End with one next step and a ready command if needed.
+- Omit empty sections. Use a sentence or two for trivial edits, 5–10 lines for ordinary
+  fixes and a structured summary for complex work.
+
+### Ship readiness
+
+Assess publication of the whole task. Local completion alone cannot establish readiness.
+Use **No** for any known blocker, including unfinished tickets, a pending required review,
+a missing push remote or a project prohibition on publication. Otherwise use **Unknown**
+for missing evidence and say what would resolve it. Use **Yes** only when all applicable
+ship prerequisites are met. For an existing PR report its last verified state, checks, pending
+feedback and unpublished changes instead. Distinguish publication from merge readiness.
+
 ## Readiness
 
 Check relevant code, tests and history. Revisit only doubtful findings. Separate symptoms,

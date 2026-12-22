@@ -72,6 +72,10 @@ Mark done only after committing on the integration branch and passing approved c
 No target merge or PR is needed. Re-read updates. Leave outstanding manual checks unticked and tickets in-progress.
 The coordinator alone maintains shared records and domain docs during parallel work.
 
+Before the final reply or a pause, follow [Implementation summary](routing.md#implementation-summary).
+Verify that the existing plan records check and review results for the relevant commit,
+including deferred review. A status change alone is insufficient.
+
 ## Single implementation
 
 Keep the current model. Implement only the assigned change. Check and commit
@@ -106,7 +110,7 @@ or last ticket is committed, then apply [Review](routing.md#review).
    updating progress. Run the full required suite and agreed final verification. Reuse costly
    results only for unchanged inputs when permitted. Apply [Review](routing.md#review)
    to the whole integration branch against the verified target, including commits
-   predating worker dispatch. Report remaining decisions and manual checks.
+   predating worker dispatch.
 6. After successful completion and any required review, unless asked to retain, remove only temporary
    workers you created this run. Verify exact merged tip, ownership, inactivity, clean state,
    no locks or operations, and no unique files including ignored artifacts. Inspect links
