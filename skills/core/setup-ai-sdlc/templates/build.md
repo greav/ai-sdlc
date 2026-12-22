@@ -73,8 +73,9 @@ No target merge or PR is needed. Re-read updates. Leave outstanding manual check
 The coordinator alone maintains shared records and domain docs during parallel work.
 
 Before the final reply or a pause, follow [Implementation summary](routing.md#implementation-summary).
-Verify that the existing plan records check and review results for the relevant commit,
-including deferred review. A status change alone is insufficient.
+In existing plan Notes record checks by commit and any deferred review. For each
+completed round keep the base and reviewed HEAD, isolation, Standards and Spec results,
+material findings, fix commits, verification and remaining risks. Preserve prior coverage.
 
 ## Single implementation
 

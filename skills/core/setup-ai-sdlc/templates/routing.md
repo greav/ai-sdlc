@@ -66,21 +66,25 @@ requests to coordinate sequentially.
 
 ### Review
 
-Project requirements take precedence. By default run **one automatic round** of
-`code-review` per task, after the standalone commit or final integration, never per
-ticket. Count a completed independent review of the whole committed implementation
-across sessions. Skip trivial low-risk changes (typos, formatting, obvious documentation)
-when permitted. If unsure, run the initial review. Status, advice and Ship never launch it.
+Project rules take precedence. Run **one automatic round** of `code-review` per task
+after the standalone commit or final integration. A new ticket, session or build
+invocation does not restart the count. Skip permitted trivial low-risk edits.
+Status, advice and Ship never launch review.
 
 Verify the checkout, clean state, HEAD and comparison base. Use the verified remote
 target (including a stacked PR’s parent) over a stale local branch. Respect explicit
 pins and local-only targets. Stop on ambiguity or unexpected changes.
+Check prior independent review evidence (including plan Notes) against Git across
+sessions. Verify base, reviewed tip and scope even if refs moved. If a full round
+is established, assess later changes under [After review](#after-review) instead
+of dispatching again. Otherwise run the initial review during implementation.
 
-Coordinate here. Launch the skill's Standards and Spec reviewers in parallel, read-only,
-without implementation history. Use new non-fork subagents in Claude Code and
-`fork_turns="none"` for each Codex reviewer. Pass the checkout, base and HEAD SHAs,
-commits, agreed scope, decisions and evidence. Use the original request as the spec
-when no document exists. Omit implementation reasoning and expected conclusions.
+Before launching either reviewer, check isolation settings for **both** calls.
+Use fresh non-fork agents in Claude Code and explicit `fork_turns="none"` on each
+Codex call. If isolation is unavailable, skip dispatch and use the fallback below.
+Launch Standards and Spec in parallel, read-only. Pass only checkout, base and HEAD
+SHAs, commits, agreed scope, decisions and evidence pointers. Use the original request
+when no spec exists. Omit implementation history, reasoning and expected conclusions.
 If reviewers cannot read Git, pass the complete verified diff inline when safe and feasible.
 
 Wait for both reports. Verify coverage and unchanged refs, then report the range
@@ -103,9 +107,11 @@ A reviewed implementation with verified corrections and no unresolved material
 findings satisfies Review. Do not automatically repeat it after fixes. For substantial
 behaviour or architecture changes, security or data integrity risks, systemic issues
 or significant gaps in verification, explain the risk and recommend a focused review.
-Let the user decide unless the project mandates it. Use the last reviewed ancestor
-for a focused review when earlier work is covered. For a new request use Revision in
-a fresh session and assess its scope separately.
+Name the range from the last independently reviewed ancestor to HEAD. Distinguish
+verified corrections from new work. A recommendation alone never blocks Ship.
+Let the user decide unless project policy requires review. Missing required review
+or unresolved material findings block publication. For a new request use
+Revision in a fresh session and assess its scope separately.
 
 ## Implementation summary
 

@@ -57,7 +57,8 @@ report. Skip pre-push checks for record repair.
 - Apply Review in `docs/agents/routing.md` as a checklist only. Verify the reviewed
   range, subsequent diff, checks and resolution of material findings. Accept verified
   corrections without another review when the policy permits. Clarify missing evidence
-  with the user where allowed. Stop for unresolved blockers or a pending risk decision.
+  with the user where allowed. Stop for unresolved blockers or required decisions.
+  An optional review recommendation needs no waiver.
   If required review is missing, stop and give the fresh-session Review prompt.
 
 ## Publish once

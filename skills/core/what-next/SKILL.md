@@ -31,7 +31,8 @@ Never recommend repeating verified work.
   Check dependencies, approved Verification, open decisions and required inputs for the next ticket.
 - Review: check the actual commit range, previous coverage and subsequent changes
   against the routing policy. Use the matching PR base (immediate parent for stacks) or the
-  last reviewed ancestor for a focused follow-up. Flag stale refs and conflicts.
+  last independently reviewed ancestor for a focused follow-up. Flag stale refs and conflicts.
+  Include the optional review command in the recommendation. Running it is the user's choice.
 - Before recommending Ship, check the installed ship prerequisites against the plan
   and project rules. Any unfinished ticket blocks Ship, even for publication alone.
   Recommend resolving it per the tracker first. Never delegate ticket completion to ship.
