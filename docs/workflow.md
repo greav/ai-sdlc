@@ -378,12 +378,17 @@ it prepares the checkout and gives you the next manual command.
 take the suggested item. Resume by an unambiguous task slug such as `/start export` for
 `.scratch/export/`, or supply an issue key, URL, spec, ticket or investigation.
 
-A bare reference to an unexplained bug stops after diagnosis. Say what should happen
-after investigation. Manual commands, tracker approvals and publication still require your action.
+For a bug, choose how far the agent should go.
 
-After `/start B287 diagnosis only`, reply “Fix it” here or use `/start B287 fix` in a
-later session. For a standalone fix completed during diagnosis or through Direct, the agent
-checks and commits the fix unless you request otherwise or project rules prevent it.
+| Request | What happens after diagnosis |
+| --- | --- |
+| `/start B287 diagnosis only` | Save useful findings, recommend a next step and stop. |
+| `/start B287` | Clarify open decisions and propose a fix. Reply “Fix it” to proceed. |
+| `/start B287 auto` | Fix a confirmed standalone defect when the solution and checks are clear. Run the regression test, commit and review under project rules. |
+
+The agent can read evidence across repositories. It asks simple questions directly
+and starts `grilling` for interdependent decisions. Even with `auto`, scope changes
+need approval, manual skills stay manual and publication stays separate.
 
 ### Move to the prepared checkout
 
@@ -416,7 +421,7 @@ its own branch, base and access to the shared inputs before editing.
 ### Resume work
 
 After a pause use `/start B287` or the same plan path. If the diagnosis still holds,
-a bare ID shows the findings and offers a fix. Use `/start B287 fix` to request it.
+reuse the findings with `/start B287 auto` to request a fix.
 If the task branch is already open in the main checkout, choose whether to continue
 there or move the branch to a separate worktree. For interrupted work, identify the
 edits you want to resume and make sure the previous session has stopped.

@@ -1,7 +1,7 @@
 # Choosing the next step
 
 Respect the requested scope, route and project gates. Flag material risks and clarify
-conflicts, ownership or cross-repository work. Verify relevant progress against Git and the PR host as needed.
+conflicts, ownership or cross-repository changes. Verify relevant progress against Git and the PR host as needed.
 Use the first applicable step, then Readiness if none fits. Current decisions clarify stale records.
 
 ## Before recommending or starting work
@@ -11,6 +11,9 @@ to resolve them. Continue independent work.
 If the original symptom persists or new evidence undermines the approach, pause affected
 work even after approval or passing tests. Preserve progress, flag affected results for
 recheck and recommend the next investigation. Ask before changing agreed behaviour, scope, architecture or checks.
+Address regressions caused by the current work within agreed scope. Propose separate
+tasks for independent defects, other components or substantial scope growth. Never create
+external issues without authorization.
 After agreement update only affected artifacts. Never restart the whole plan by default.
 
 ## After a command
@@ -128,15 +131,16 @@ demonstrates a clear correctness, safety or contract violation.
 | One or two simple questions only the user can answer | Ask directly. |
 | Interdependent product or design choices | Interview. Use Terminology for lasting decisions. Offer manual Design for an explicit interview with docs. |
 
-Handle routine engineering choices locally. When asking, explain trade-offs and recommend
-an option when evidence supports it. After investigation reassess here in the same session.
+After diagnosis, summarize the cause and evidence. If unconfirmed, report uncertainty
+and stop before a fix. Otherwise reassess here within scope. Resolve routine choices locally.
+When asking, explain trade-offs and recommend an option when evidence supports it.
 Skip interviews when decisions are settled.
 
-For a bare bug reference or diagnosis alone, reuse valid findings, report the cause or
-uncertainty and stop before fixing. Suggest a fix when supported. An explicit fix request
-permits the full Diagnosis cycle within scope. For manual standalone fixes use the existing
-fix branch or create `fix/<slug>` from the verified target before diagnostic edits.
-Inside a ticket stay on its branch.
+For an authorized standalone fix (including `/start <task> auto`), continue Diagnosis
+through TDD and repair when the remedy is unambiguous, verification boundaries are
+settled and no decomposition is needed. Otherwise resolve decisions or offer Full.
+For manual fixes reuse the fix branch or create `fix/<slug>` from the verified
+target before edits. Inside a ticket stay on its branch.
 
 Choose by outcome regardless of issue, file, test or acceptance criterion count.
 Check the original outcome when possible. Disclose gaps and never claim an unresolved fix.
