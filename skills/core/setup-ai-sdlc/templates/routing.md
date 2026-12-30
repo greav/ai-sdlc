@@ -133,12 +133,19 @@ checks and review coverage by commit. Never create a plan just to report.
 
 ### Ship readiness
 
-Assess publication of the whole task. Local completion alone cannot establish readiness.
-Use **No** for any known blocker, including unfinished tickets, a pending required review,
-a missing push remote or a project prohibition on publication. Otherwise use **Unknown**
-for missing evidence and say what would resolve it. Use **Yes** only when all applicable
-ship prerequisites are met. For an existing PR report its last verified state, checks, pending
-feedback and unpublished changes instead. Distinguish publication from merge readiness.
+Match each required acceptance criterion across the whole task to applicable evidence
+or an explicit, permitted waiver. A done label or passing suite alone cannot establish
+coverage. Report gaps and their impact, including any decision needed.
+
+- **No** for any known blocker, even with evidence gaps. Examples include an unmet
+  criterion, a required check known to be skipped (including a restricted holdout),
+  unfinished tickets, pending required review, a missing push remote or prohibited publication.
+- **Unknown** if no blocker is known but evidence is missing or stale. Say what would
+  resolve it. Missing proof alone does not establish a skipped check.
+- **Yes** only when all applicable ship prerequisites are met.
+
+For an existing PR report its last verified state, checks, pending feedback and
+unpublished changes instead. Distinguish publication from merge readiness.
 
 ## Readiness
 

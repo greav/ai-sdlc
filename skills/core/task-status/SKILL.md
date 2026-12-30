@@ -32,14 +32,16 @@ Flag discrepancies and distinguish agreed decisions from proposals.
 
 ## Answer briefly
 
-Lead with task, stage, recorded progress if available and **ready for ship**.
+In 2–3 short lines give the task, original problem and outcome in the user's terms.
+Distinguish product changes from evaluation changes. Include stage, recorded progress,
+ship readiness or PR state and what the user needs to do now, even if nothing.
 
 Use only **Ship readiness** from `docs/agents/routing.md` for the verdict.
 If unavailable, report No for known blockers, Unknown for missing evidence and Yes
 only for verified readiness. For an existing PR report its state and outstanding work.
-Missing proof alone does not establish a skipped check.
 
-Summarize completed work, remaining blockers and gaps, and any stale records. For each
+Check every criterion internally. Summarize passing checks together. Expand only on
+blockers, gaps, stale records and decisions. For each
 material user decision ask a concrete question, state whether it blocks publication,
 and recommend an option with a reason. If evidence is insufficient, recommend how to
 resolve the uncertainty. Mention alternatives only for meaningful trade-offs.
