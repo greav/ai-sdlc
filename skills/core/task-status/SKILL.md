@@ -20,9 +20,9 @@ feature, including other tickets and acceptance criteria.
 ## Reconcile evidence
 
 On every invocation, use tools to check the current branch, HEAD and working tree
-with Git and read the matching plan if present. Read the installed `ship/SKILL.md`
-prerequisites from disk each time, even on resume. Use them as a checklist only.
-Leave live publication checks to ship.
+with Git. Read any matching plan and investigation for review evidence.
+Read the installed `ship/SKILL.md` prerequisites from disk each time, even on resume.
+Use them as a checklist only. Leave live publication checks to ship.
 
 Compare the actual diff and push remote with the task, acceptance criteria and
 project gates. Apply the project's routing and review rules. Reuse session evidence

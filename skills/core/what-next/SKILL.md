@@ -29,10 +29,10 @@ Never recommend repeating verified work.
 
 - Build or resume: compare branch, edits, commits and worker activity with progress.
   Check dependencies, approved Verification, open decisions and required inputs for the next ticket.
-- Review: check the actual commit range, previous coverage and subsequent changes
-  against the routing policy. Use the matching PR base (immediate parent for stacks) or the
-  last independently reviewed ancestor for a focused follow-up. Flag stale refs and conflicts.
-  Include the optional review command in the recommendation. Running it is the user's choice.
+- Review: verify prior coverage and later changes under the routing guide’s Review
+  rules. Flag stale refs and conflicts. Missing required review blocks Ship. Give the
+  fresh-session command with the verified base. Only label a focused follow-up optional
+  when project rules permit it. Include its command when recommending it.
 - Before recommending Ship, check the installed ship prerequisites against the plan
   and project rules. Any unfinished ticket blocks Ship, even for publication alone.
   Recommend resolving it per the tracker first. Never delegate ticket completion to ship.

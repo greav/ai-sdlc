@@ -74,10 +74,17 @@ Status, advice and Ship never launch review.
 Verify the checkout, clean state, HEAD and comparison base. Use the verified remote
 target (including a stacked PR’s parent) over a stale local branch. Respect explicit
 pins and local-only targets. Stop on ambiguity or unexpected changes.
-Check prior independent review evidence (including plan Notes) against Git across
-sessions. Verify base, reviewed tip and scope even if refs moved. If a full round
-is established, assess later changes under [After review](#after-review) instead
-of dispatching again. Otherwise run the initial review during implementation.
+
+Check plan Notes and any matching `.scratch/<slug>/investigation.md` for prior review.
+Verify isolation and both results. Match task, base, tip and scope against Git.
+During implementation run the initial round if none was done. After a full independent
+round assess later changes under [After review](#after-review).
+
+A moving target, rebase or squash alone warrants no repeat review. Compare the old
+and current feature diffs locally without subagents (e.g. `git range-diff` for a rebase,
+net diffs for a squash). Carry coverage forward for equivalent changes. Inspect conflict
+resolutions and target interactions, rechecking affected behaviour when executing.
+If coverage cannot be established, use the incomplete-review fallback below.
 
 Before launching either reviewer, check isolation settings for **both** calls.
 Use fresh non-fork agents in Claude Code and explicit `fork_turns="none"` on each
@@ -88,8 +95,9 @@ when no spec exists. Omit implementation history, reasoning and expected conclus
 If reviewers cannot read Git, pass the complete verified diff inline when safe and feasible.
 
 Wait for both reports. Verify coverage and unchanged refs, then report the range
-and findings. If isolation, inputs or coverage are missing, mark review incomplete
-and give the Review prompt for a fresh session with the verified base and scope.
+and findings. If isolation, inputs or coverage are missing, flag incomplete review.
+For uncovered work give a fresh-session Review prompt with the verified base and
+scope. Status reports the gap only.
 
 #### After review
 
@@ -107,19 +115,25 @@ A reviewed implementation with verified corrections and no unresolved material
 findings satisfies Review. Do not automatically repeat it after fixes. For substantial
 behaviour or architecture changes, security or data integrity risks, systemic issues
 or significant gaps in verification, explain the risk and recommend a focused review.
-Name the range from the last independently reviewed ancestor to HEAD. Distinguish
-verified corrections from new work. A recommendation alone never blocks Ship.
-Let the user decide unless project policy requires review. Missing required review
-or unresolved material findings block publication. For a new request use
-Revision in a fresh session and assess its scope separately.
+Use the last independently reviewed ancestor or its verified equivalent through HEAD.
+If no such boundary exists, use the verified target and identify the new work.
+Let the user decide unless project policy requires review. Recommendations alone
+never block Ship. Missing required review or unresolved material findings do.
+For a new request use Revision in a fresh session and assess its scope separately.
 
 ## Implementation summary
 
 When implementation ends or pauses on a blocker, the coordinator or single implementer
 reports once for the whole task, including review fixes. Fold automatic review findings
 into this summary, keeping Standards and Spec distinct. Skip per-ticket reports during
-a coordinated build. First update any existing plan with progress, decisions,
-checks and review coverage by commit. Never create a plan just to report.
+a coordinated build. Update progress and decisions in any existing plan first.
+
+Keep compact evidence in plan Notes. Record checks by commit and deferred review.
+For completed rounds preserve the base and reviewed HEAD, isolation, Standards and
+Spec results, material findings, verified fix commits and remaining risks. Without a
+plan, append this review evidence to the task’s ignored `.scratch/<slug>/investigation.md`
+before handoff or completion, creating it only for a substantive review. Identify the
+repository and branch. Never create a plan just to report.
 
 - Start with what changed for the user and [Ship readiness](#ship-readiness). Use existing
   evidence. Never invoke status, rerun checks or repeat review just for this summary.

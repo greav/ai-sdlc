@@ -72,10 +72,8 @@ Mark done only after committing on the integration branch and passing approved c
 No target merge or PR is needed. Re-read updates. Leave outstanding manual checks unticked and tickets in-progress.
 The coordinator alone maintains shared records and domain docs during parallel work.
 
-Before the final reply or a pause, follow [Implementation summary](routing.md#implementation-summary).
-In existing plan Notes record checks by commit and any deferred review. For each
-completed round keep the base and reviewed HEAD, isolation, Standards and Spec results,
-material findings, fix commits, verification and remaining risks. Preserve prior coverage.
+Before finishing or pausing, read and follow [Implementation summary](routing.md#implementation-summary).
+Save review coverage and verification so the next session can reuse them.
 
 ## Single implementation
 

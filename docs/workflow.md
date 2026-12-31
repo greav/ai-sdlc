@@ -50,7 +50,8 @@ Use `/grill-with-docs` for open design choices. Skip the interview when requirem
   of its own. No skill is needed.
 
 For manual `/code-review`, use the verified PR target (for example, `origin/develop`)
-or the last reviewed commit for a focused follow-up.
+or the last reviewed ancestor for a focused follow-up. After a rebase or squash,
+verify equivalent changes before reusing coverage. A new SHA alone needs no new review.
 
 ### 2. The Short route
 
@@ -164,7 +165,8 @@ Make <change> and update @.scratch/<slug>/PLAN.md.
 
 - Without a plan, use `Make <change> on the current feature branch.`
 - For a planned feature, add a new ticket for a change that needs its own tests and build it as in Stage 2.
-- For a focused review of later changes, use the last reviewed ancestor as the base.
+- For a focused review use the last reviewed ancestor or its verified equivalent.
+  If neither exists, use the verified target and specify which changes to inspect.
 
 ```
 /code-review <last-reviewed-commit> spec: @.scratch/<slug>/spec.md
