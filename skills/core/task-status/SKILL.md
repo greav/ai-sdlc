@@ -20,9 +20,9 @@ feature, including other tickets and acceptance criteria.
 ## Reconcile evidence
 
 On every invocation, use tools to check the current branch, HEAD and working tree
-with Git and read the matching plan if present. Read the installed `ship/SKILL.md`
-prerequisites from disk each time, even on resume. Use them as a checklist only.
-Leave live publication checks to ship.
+with Git. Read any matching plan and investigation for review evidence.
+Read the installed `ship/SKILL.md` prerequisites from disk each time, even on resume.
+Use them as a checklist only. Leave live publication checks to ship.
 
 Compare the actual diff and push remote with the task, acceptance criteria and
 project gates. Apply the project's routing and review rules. Reuse session evidence
@@ -32,19 +32,16 @@ Flag discrepancies and distinguish agreed decisions from proposals.
 
 ## Answer briefly
 
-Lead with task, stage, recorded progress if available and **ready for ship**.
+In 2–3 short lines give the task, original problem and outcome in the user's terms.
+Distinguish product changes from evaluation changes. Include stage, recorded progress,
+ship readiness or PR state and what the user needs to do now, even if nothing.
 
-- **No** if any blocker is known, even with other evidence missing. Examples include
-  an unfinished ticket, a missing required push remote or a required review known to be pending.
-- **Unknown** only if no blocker is known but required evidence is missing. Say what
-  would resolve the uncertainty. Missing proof alone does not establish a skipped check.
-- **Yes** when all applicable prerequisites are met.
+Use only **Ship readiness** from `docs/agents/routing.md` for the verdict.
+If unavailable, report No for known blockers, Unknown for missing evidence and Yes
+only for verified readiness. For an existing PR report its state and outstanding work.
 
-For an existing PR report its verified state, pending feedback,
-checks and any unpublished changes instead. Distinguish readiness to publish from
-readiness to merge.
-
-Summarize completed work, remaining blockers and gaps, and any stale records. For each
+Check every criterion internally. Summarize passing checks together. Expand only on
+blockers, gaps, stale records and decisions. For each
 material user decision ask a concrete question, state whether it blocks publication,
 and recommend an option with a reason. If evidence is insufficient, recommend how to
 resolve the uncertainty. Mention alternatives only for meaningful trade-offs.

@@ -17,7 +17,12 @@ If the guide is missing, recommend setup-ai-sdlc and stop.
 Read `docs/agents/issue-tracker.md` from the active repository root for plan lookup, backlog
 and maintenance rules. Use the user’s wording to determine scope. Clarify conflicts first.
 
-**Only for `/start next`:** Ignore any task from the conversation. Use the tracker’s
+A trailing `auto` after a task requests all permitted steps, including a standalone
+fix. Accept equivalent user wording such as “fix it”. A bug ID alone authorizes
+diagnosis and clarification only. Explicit limits take precedence. Preserve intent
+across checkout switches.
+
+**For `/start next` even with `auto`:** Ignore any task from the conversation. Use the tracker’s
 priority rules to find the first eligible backlog item. Skip blocked or claimed items.
 Show its ID, title, reason and the CLI-specific command to start it, or report that none
 qualify. Stop here. Never claim, write files, create a branch or worktree, or begin the task.
@@ -36,8 +41,9 @@ qualify. Stop here. Never claim, write files, create a branch or worktree, or be
   investigations and Git refs. Avoid scanning all of `.scratch/`, logs or generated data.
   A shared issue key alone cannot identify a task. Confirm
   which references belong to this task before claiming. For unrelated tasks suggest
-  separate sessions and ask which to start. For another required repository report the
-  dependency and ask whether a separately verifiable local task can proceed.
+  separate sessions and ask which to start. Read relevant evidence across repositories
+  during diagnosis without asking which repository to fix first. Keep edits in the
+  selected repository.
 
 Use tracker requirements, agreed spec, plan decisions, investigation evidence and backlog
 context to apply the routing guide’s readiness checks before selecting a solution.
@@ -87,7 +93,7 @@ Reuse findings, decisions, specs and tickets. Do not repeat decomposition on res
 Use the routing guide for open decisions, recommendations and manual invocation.
 Run eligible specialist stages within scope. During an interview, use the guide's Terminology
 action for new terms or lasting decisions. Follow project rules for glossary and ADR edits.
-For manual stages give the guide's next prompt and stop. Never run it for the user.
+For manual stages give the guide's next prompt and stop, even with `auto`.
 
 For Implementation and One run use the guide's short prompts, checkout guard and context
 rules. Check `docs/agents/build.md` is accessible. Leave worker preparation and merging to the coordinator.
@@ -124,14 +130,16 @@ in any checkout. Claim them with one minimal plan or verify existing claims. Sto
 
 ## Investigation and diagnosis
 
-For an identified defect, begin permitted diagnosis without asking again. Explore
-local questions directly. Use diagnosing-bugs for substantial diagnosis within the
-guide's scope and stopping rules. Without a fix request, limit the specialist to
-diagnosis or investigate directly to avoid unintended edits. Isolate probes and always
-remove them. Report evidence, cause or uncertainty.
-Save findings per tracker rules when needed for a decision or later work,
-including deferred fixes and useful failed hypotheses. Reading or saving alone needs no claim
-or branch. Accept an explicit follow-up to fix in this session or via a later start.
+Begin permitted diagnosis without asking again. Reuse valid findings. For substantial
+investigations use diagnosing-bugs within scope or investigate directly if the skill
+would exceed it. Isolate and remove probes. Save useful evidence, uncertainties and
+rejected hypotheses per tracker rules. Findings alone need no claim or branch.
+
+Apply Readiness in this session. For “diagnosis only”, stop after reporting findings
+and a recommendation. Otherwise start `grilling` when Readiness calls for Interview.
+If the requested work spans repositories or needs a scope split, propose the split
+and wait for user agreement before even the local fix. Reading evidence elsewhere
+alone needs no approval. Without fix authorization, offer the next step and stop.
 
 For an authorized bug fix, add a regression test where feasible, verify it fails before the
 fix and passes after, then rerun the original scenario. Explain any testing gap. Apply this to
@@ -146,9 +154,10 @@ refresh the target. Use `git merge --ff-only <verified-sha>` only if strictly be
 idle and free of untracked files, unique commits, locks, Git operations, workers and files at risk. Recheck
 HEAD, instructions, resources and assumptions after updating. Preserve divergent work.
 Make only the requested low-risk change. No routine plan or implementation command.
-For Direct changes and explicitly requested standalone fixes completed by Diagnosis, run required
+For Direct changes and authorized standalone fixes completed by Diagnosis, run required
 checks, inspect the diff and commit only this change once checks pass and project gates allow.
 Explain the root cause in fix commits. Respect explicit limits. Inside a ticket, return to
 its workflow without a separate automatic commit.
-Report the checkout, branch, commit and checks. Run the routing guide’s Review automatically
-after committing. Never publish, integrate feature work or clean up.
+Run the routing guide’s Review automatically after committing. On completion or a blocker,
+use its Implementation summary and Ship readiness rules. Include checkout, branch,
+commit and checks briefly. Never publish, integrate feature work or clean up.

@@ -25,7 +25,7 @@ Only you can invoke it.
 | Route | Example | What happens |
 | --- | --- | --- |
 | Direct | `/start Fix the typo in the login label` | Isolate, check and commit a clear low-risk edit. No plan needed. |
-| Bug | `/start B287 diagnosis only` | Save findings and stop before a fix. Ask explicitly to fix the bug to include a regression test and repair. |
+| Bug | `/start B287` | Diagnose and clarify. Use `/start B287 auto` to also fix a confirmed, unambiguous bug. |
 | Short | `/start Add the approved export filter` | Resolve remaining questions and offer a manual `/implement` prompt for one ready change. |
 | Full | `/start @.scratch/export/PLAN.md` | Resume the approved plan. Run `/implement` per ticket or use the supplied `/implement-spec` prompt for isolated parallel work. |
 

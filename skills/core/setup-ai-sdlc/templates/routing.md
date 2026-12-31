@@ -1,7 +1,7 @@
 # Choosing the next step
 
 Respect the requested scope, route and project gates. Flag material risks and clarify
-conflicts, ownership or cross-repository work. Verify relevant progress against Git and the PR host as needed.
+conflicts, ownership or cross-repository changes. Verify relevant progress against Git and the PR host as needed.
 Use the first applicable step, then Readiness if none fits. Current decisions clarify stale records.
 
 ## Before recommending or starting work
@@ -11,6 +11,9 @@ to resolve them. Continue independent work.
 If the original symptom persists or new evidence undermines the approach, pause affected
 work even after approval or passing tests. Preserve progress, flag affected results for
 recheck and recommend the next investigation. Ask before changing agreed behaviour, scope, architecture or checks.
+Address regressions caused by the current work within agreed scope. Propose separate
+tasks for independent defects, other components or substantial scope growth. Never create
+external issues without authorization.
 After agreement update only affected artifacts. Never restart the whole plan by default.
 
 ## After a command
@@ -63,26 +66,38 @@ requests to coordinate sequentially.
 
 ### Review
 
-Project requirements take precedence. By default run **one automatic round** of
-`code-review` per task, after the standalone commit or final integration, never per
-ticket. Count a completed independent review of the whole committed implementation
-across sessions. Skip trivial low-risk changes (typos, formatting, obvious documentation)
-when permitted. If unsure, run the initial review. Status, advice and Ship never launch it.
+Project rules take precedence. Run **one automatic round** of `code-review` per task
+after the standalone commit or final integration. A new ticket, session or build
+invocation does not restart the count. Skip permitted trivial low-risk edits.
+Status, advice and Ship never launch review.
 
 Verify the checkout, clean state, HEAD and comparison base. Use the verified remote
 target (including a stacked PR’s parent) over a stale local branch. Respect explicit
 pins and local-only targets. Stop on ambiguity or unexpected changes.
 
-Coordinate here. Launch the skill's Standards and Spec reviewers in parallel, read-only,
-without implementation history. Use new non-fork subagents in Claude Code and
-`fork_turns="none"` for each Codex reviewer. Pass the checkout, base and HEAD SHAs,
-commits, agreed scope, decisions and evidence. Use the original request as the spec
-when no document exists. Omit implementation reasoning and expected conclusions.
+Check plan Notes and any matching `.scratch/<slug>/investigation.md` for prior review.
+Verify isolation and both results. Match task, base, tip and scope against Git.
+During implementation run the initial round if none was done. After a full independent
+round assess later changes under [After review](#after-review).
+
+A moving target, rebase or squash alone warrants no repeat review. Compare the old
+and current feature diffs locally without subagents (e.g. `git range-diff` for a rebase,
+net diffs for a squash). Carry coverage forward for equivalent changes. Inspect conflict
+resolutions and target interactions, rechecking affected behaviour when executing.
+If coverage cannot be established, use the incomplete-review fallback below.
+
+Before launching either reviewer, check isolation settings for **both** calls.
+Use fresh non-fork agents in Claude Code and explicit `fork_turns="none"` on each
+Codex call. If isolation is unavailable, skip dispatch and use the fallback below.
+Launch Standards and Spec in parallel, read-only. Pass only checkout, base and HEAD
+SHAs, commits, agreed scope, decisions and evidence pointers. Use the original request
+when no spec exists. Omit implementation history, reasoning and expected conclusions.
 If reviewers cannot read Git, pass the complete verified diff inline when safe and feasible.
 
 Wait for both reports. Verify coverage and unchanged refs, then report the range
-and findings. If isolation, inputs or coverage are missing, mark review incomplete
-and give the Review prompt for a fresh session with the verified base and scope.
+and findings. If isolation, inputs or coverage are missing, flag incomplete review.
+For uncovered work give a fresh-session Review prompt with the verified base and
+scope. Status reports the gap only.
 
 #### After review
 
@@ -100,9 +115,51 @@ A reviewed implementation with verified corrections and no unresolved material
 findings satisfies Review. Do not automatically repeat it after fixes. For substantial
 behaviour or architecture changes, security or data integrity risks, systemic issues
 or significant gaps in verification, explain the risk and recommend a focused review.
-Let the user decide unless the project mandates it. Use the last reviewed ancestor
-for a focused review when earlier work is covered. For a new request use Revision in
-a fresh session and assess its scope separately.
+Use the last independently reviewed ancestor or its verified equivalent through HEAD.
+If no such boundary exists, use the verified target and identify the new work.
+Let the user decide unless project policy requires review. Recommendations alone
+never block Ship. Missing required review or unresolved material findings do.
+For a new request use Revision in a fresh session and assess its scope separately.
+
+## Implementation summary
+
+When implementation ends or pauses on a blocker, the coordinator or single implementer
+reports once for the whole task, including review fixes. Fold automatic review findings
+into this summary, keeping Standards and Spec distinct. Skip per-ticket reports during
+a coordinated build. Update progress and decisions in any existing plan first.
+
+Keep compact evidence in plan Notes. Record checks by commit and deferred review.
+For completed rounds preserve the base and reviewed HEAD, isolation, Standards and
+Spec results, material findings, verified fix commits and remaining risks. Without a
+plan, append this review evidence to the task’s ignored `.scratch/<slug>/investigation.md`
+before handoff or completion, creating it only for a substantive review. Identify the
+repository and branch. Never create a plan just to report.
+
+- Start with what changed for the user and [Ship readiness](#ship-readiness). Use existing
+  evidence. Never invoke status, rerun checks or repeat review just for this summary.
+- Separate fixes, new regressions, baseline issues and verification gaps. State the impact.
+  For visual work show 1–3 existing before/after examples including regressions when present.
+  Explain what to look for, compare approved references when relevant and link the full report.
+- For each decision ask a specific question, explain whether it blocks publication and
+  recommend an option with a reason. End with one next step and a ready command if needed.
+- Omit empty sections. Use a sentence or two for trivial edits, 5–10 lines for ordinary
+  fixes and a structured summary for complex work.
+
+### Ship readiness
+
+Match each required acceptance criterion across the whole task to applicable evidence
+or an explicit, permitted waiver. A done label or passing suite alone cannot establish
+coverage. Report gaps and their impact, including any decision needed.
+
+- **No** for any known blocker, even with evidence gaps. Examples include an unmet
+  criterion, a required check known to be skipped (including a restricted holdout),
+  unfinished tickets, pending required review, a missing push remote or prohibited publication.
+- **Unknown** if no blocker is known but evidence is missing or stale. Say what would
+  resolve it. Missing proof alone does not establish a skipped check.
+- **Yes** only when all applicable ship prerequisites are met.
+
+For an existing PR report its last verified state, checks, pending feedback and
+unpublished changes instead. Distinguish publication from merge readiness.
 
 ## Readiness
 
@@ -128,15 +185,16 @@ demonstrates a clear correctness, safety or contract violation.
 | One or two simple questions only the user can answer | Ask directly. |
 | Interdependent product or design choices | Interview. Use Terminology for lasting decisions. Offer manual Design for an explicit interview with docs. |
 
-Handle routine engineering choices locally. When asking, explain trade-offs and recommend
-an option when evidence supports it. After investigation reassess here in the same session.
+After diagnosis, summarize the cause and evidence. If unconfirmed, report uncertainty
+and stop before a fix. Otherwise reassess here within scope. Resolve routine choices locally.
+When asking, explain trade-offs and recommend an option when evidence supports it.
 Skip interviews when decisions are settled.
 
-For a bare bug reference or diagnosis alone, reuse valid findings, report the cause or
-uncertainty and stop before fixing. Suggest a fix when supported. An explicit fix request
-permits the full Diagnosis cycle within scope. For manual standalone fixes use the existing
-fix branch or create `fix/<slug>` from the verified target before diagnostic edits.
-Inside a ticket stay on its branch.
+For an authorized standalone fix (including `/start <task> auto`), continue Diagnosis
+through TDD and repair when the remedy is unambiguous, verification boundaries are
+settled and no decomposition is needed. Otherwise resolve decisions or offer Full.
+For manual fixes reuse the fix branch or create `fix/<slug>` from the verified
+target before edits. Inside a ticket stay on its branch.
 
 Choose by outcome regardless of issue, file, test or acceptance criterion count.
 Check the original outcome when possible. Disclose gaps and never claim an unresolved fix.
